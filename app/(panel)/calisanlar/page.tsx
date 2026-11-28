@@ -46,13 +46,16 @@ export default async function CalisanlarSayfasi({ searchParams }: PageProps<"/ca
   const supabase = await sunucuIstemcisi();
 
   // Hangi satırların döneceğine RLS karar verir: amir yalnızca kendi bölümlerini görür.
-  let sorgu = supabase
-    .from("calisan")
-    .select("id, sicil_no, ad, soyad, ise_giris_tarihi, isten_cikis_tarihi, aktif, departman:departman_id(ad)")
-    .order("sicil_no");
+  // Admin calisan tablosunu okuyamaz; v_calisan_admin yalnızca aktif çalışanın sicil, ad, soyad ve
+  // departmanını verir (T-80, veritabanı).
+  const tablo = admin ? "v_calisan_admin" : "calisan";
+  const alanlar = admin
+    ? "id, sicil_no, ad, soyad, departman_ad"
+    : "id, sicil_no, ad, soyad, ise_giris_tarihi, isten_cikis_tarihi, aktif, departman:departman_id(ad)";
+  let sorgu = supabase.from(tablo).select(alanlar).order("sicil_no");
 
   if (departmanId) sorgu = sorgu.eq("departman_id", departmanId);
-  if (!tumu) sorgu = sorgu.eq("aktif", true);
+  if (!tumu && !admin) sorgu = sorgu.eq("aktif", true);
   // Her kelime sicil, ad ya da soyaddan birinde geçmeli ("elif şen" iki kelime de eşleşmeli).
   for (const k of kelimeler) {
     sorgu = sorgu.or(`sicil_no.ilike.*${k}*,ad.ilike.*${k}*,soyad.ilike.*${k}*`);
@@ -62,7 +65,10 @@ export default async function CalisanlarSayfasi({ searchParams }: PageProps<"/ca
 
   if (calisanSonucu.error) throw new Error(`Çalışanlar okunamadı: ${calisanSonucu.error.message}`);
 
-  const calisanlar = (calisanSonucu.data ?? []) as unknown as CalisanSatiri[];
+  const satirlar = (calisanSonucu.data ?? []) as unknown as (CalisanSatiri & { departman_ad?: string | null })[];
+  const calisanlar: CalisanSatiri[] = admin
+    ? satirlar.map((c) => ({ ...c, departman: c.departman_ad ? { ad: c.departman_ad } : null }))
+    : satirlar;
   const suzgecVar = Boolean(araMetni || departmanId || tumu);
   const bugunTarih = bugun();
 

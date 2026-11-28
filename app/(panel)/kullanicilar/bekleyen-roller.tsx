@@ -17,6 +17,7 @@ export type RolOnerisi = {
   yeni_hesap: boolean;
   aktif_yap: boolean;
   oneri_zamani: string;
+  calisan_id: number | null;
   kullanici: { ad_soyad: string; eposta: string } | null;
   calisan: { sicil_no: string; ad: string; soyad: string } | null;
   oneren: { ad_soyad: string } | null;

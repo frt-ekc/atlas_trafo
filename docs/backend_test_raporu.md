@@ -20,7 +20,7 @@ Veritabanını (backend) 13 adımda, yalnızca yerel Supabase'te ve sahte veriyl
 
 Her fonksiyonu ekranın çağırdığı RPC ile ve ilgili rolün kullanıcısıyla (rol taklidi) çağırdık; son sürüm kodunu veritabanından okuduk. Yalnızca 8–13. adımlarda 940'tan fazla çağrı yapıldı, her biri sonda geri alındı. Yeni bulunan her sorun için Kasım ayı uçtan uca oynandı: gece işi, amir soruları, İK kararları, itirazlar, fazla mesai havuzu, ay kilidi, sonraki aya fark satırı ve ERP aktarımı.
 
-107 bulgu çıktı (103'ü test adımlarında; T-104 ekran PR'larının incelemesinde, T-105, T-106 ve T-108 düzeltmeler sırasında): 1 Kritik, 19 Yüksek, 34 Orta, 34 Düşük, 19 Görüş. 28 Kasım itibarıyla 75'i düzeltildi (Kritik ve Yüksek'lerin hepsi), 26'sı kararla sınırlılık olarak kabul edildi, 6'sı açık. Kritik bulgu (ekrandan dosya yüklenemiyordu, T-31) test sırasında düzeltildi (PR #35). Ekran tarafında T-37 ve T-38 düzeltildi (PR #40, #37); T-34'ün ekran tarafı düzeltildi, veritabanı tarafı açık (PR #40); T-89 ekranda ve veritabanında düzeltildi (PR #39, #49). Bulgular 16 kök neden grubunda toplandı; açık olanlar düzeltme listesinde, sınırlılıklar "Bilinen sınırlılıklar" bölümünde.
+107 bulgu çıktı (103'ü test adımlarında; T-104 ekran PR'larının incelemesinde, T-105, T-106 ve T-108 düzeltmeler sırasında): 1 Kritik, 19 Yüksek, 34 Orta, 34 Düşük, 19 Görüş. 28 Kasım itibarıyla 76'sı düzeltildi (Kritik ve Yüksek'lerin hepsi), 26'sı kararla sınırlılık olarak kabul edildi, 5'i açık. Kritik bulgu (ekrandan dosya yüklenemiyordu, T-31) test sırasında düzeltildi (PR #35). Ekran tarafında T-37 ve T-38 düzeltildi (PR #40, #37); T-34'ün ekran tarafı düzeltildi, veritabanı tarafı açık (PR #40); T-89 ekranda ve veritabanında düzeltildi (PR #39, #49). Bulgular 16 kök neden grubunda toplandı; açık olanlar düzeltme listesinde, sınırlılıklar "Bilinen sınırlılıklar" bölümünde.
 
 ### Güncel özet tablo
 
@@ -29,9 +29,9 @@ Her fonksiyonu ekranın çağırdığı RPC ile ve ilgili rolün kullanıcısıy
 | Kritik | 1 | 1 | 0 | 0 |
 | Yüksek | 19 | 19 | 0 | 0 |
 | Orta | 34 | 25 | 8 | 1 |
-| Düşük | 34 | 21 | 11 | 2 |
+| Düşük | 34 | 22 | 11 | 1 |
 | Görüş | 19 | 9 | 7 | 3 |
-| **Toplam** | **107** | **75** | **26** | **6** |
+| **Toplam** | **107** | **76** | **26** | **5** |
 
 Her bulgunun altındaki "Durum" satırından betikle sayıldı (25 Kasım). "Açık" sütununda T-85 (Düşük) ve T-96 (Görüş) de var: veritabanı tarafları hazır, ekranları açık.
 
@@ -315,7 +315,7 @@ Karar çıkana kadar hepsi "Bilinen sınırlılıklar"da durur.
 | T-77 | Orta | 9 | 15 dakikanın altındaki plansız çalışma hiçbir yere yazılmıyor | K4 | Mehmet | Sınırlılık (karar İK / mevzuat) |
 | T-78 | Görüş | 9 | Pazar vardiyası amirin tek kararıyla FM100 oluyor | K4 | Mehmet | Sınırlılık (karar İK / mevzuat) |
 | T-79 | Yüksek | 11 (Adım 10 betiğinde yeniden doğrulandı) | Planı olmayan günde (ör. Cumartesi) yapılan çalışma hiçbir yere yazılmıyor | K4 | Yusuf | ✅ Düzeltildi (feature/T79-plansiz-gun) |
-| T-80 | Düşük | 11 (Adım 10 betiğinde yeniden doğrulandı) | Admin `calisan` tablosunun bütün satırlarını ve sütunlarını görüyor | K6 | Yusuf + Fırat (CLAUDE.md) | Düzelt (karar verildi) |
+| T-80 | Düşük | 11 (Adım 10 betiğinde yeniden doğrulandı) | Admin `calisan` tablosunun bütün satırlarını ve sütunlarını görüyor | K6 | Yusuf + Fırat (CLAUDE.md) | ✅ Düzeltildi (feature/T80-admin-calisan) |
 | T-81 | Orta | 10 | Kart paylaşımı şüphesinde karar verilemiyor | K11 | Yusuf + Gökalp | ✅ Düzeltildi (#101, #103) |
 | T-82 | Orta | 10 | İK kendine asıl kart tanımlayabiliyor | K6 | Yusuf | ✅ Düzeltildi (feature/T82-kart-tanimlayan) |
 | T-83 | Düşük | 10 | Geçici kart zimmeti yalnızca "şu an" girilebiliyor | K11 | — | ✅ Sınırlılık (karar verildi) |
@@ -3203,7 +3203,12 @@ Yeniden görülen eski bulgular: T-68 (çıkmış çalışana kart ve geçici ka
 - **Kanıt:** `a10_kart_isg_sonuc.txt` #151 `admin: calisan satırları / sütunlar | OK 99 satır; örnek: {"id":…,"sicil_no":"S10X","ad":"AdX","soyad":"Deneme","departman_id":…,"ise_giris_tarihi":"2025-01-01","isten_cikis_tarihi":"2026-11-20","aktif":false,…}` · #152 `gun_kaydi / kart / isg_belge / uyari / gecici_kart_zimmet: 0 / 0 / 0 / 0 / 0` · #153 `bölge yetkisi / geçmişi: 4 / 6`. Adım 3 RLS matrisi: `calisan` admin 76.
 - **Sade dille:** Sistem yöneticisi kimin ne zaman işten ayrıldığını görebiliyor. Bu bilgi ona iş için gerekmiyor; yalnızca kime hesap açacağını bilmesi yeterli. Büyük bir sızıntı değil (maaş, sağlık ya da puantaj yok), ama proje belgesi "admin çalışan kaydı görmez" dediği için sunumda soru çıkarır.
 - **Öneri:** (a) `calisan` üzerindeki `admin_okur` politikası kaldırılsın; yerine yalnızca `id, sicil_no, ad, soyad, departman_id` ve "hesabı var mı" döndüren, yalnızca aktif çalışanları listeleyen `security definer` bir fonksiyon (ör. `hesap_acilacak_calisanlar()`), ya da (b) bilinçli kabul edilip CLAUDE.md ve `docs/veritabani.md`'deki cümle düzeltilsin. Öneri (a); T-72 ile birlikte ele alınabilir.
-- **Durum:** Açık
+- **Durum:** ✅ Düzeltildi (feature/T80-admin-calisan). Migration `20261231230000_admin_calisan.sql`, test `admin_calisan_testi.sql` (10 test).
+  - Öneri (a) uygulandı: `calisan`'daki `admin_okur` politikası kaldırıldı. Admin çalışanları yalnızca `v_calisan_admin` görünümünden okur: aktif çalışanlar; sicil, ad, soyad, departman, hesabı var mı. İşe giriş / çıkış tarihi ve aktiflik yok; görünüm başka rollere boş döner.
+  - Ekran: Çalışanlar listesi, Kullanıcılar sayfası (kullanıcının sicili, rol önerileri, hesap açarken çalışan listesi) ve hesap açarken sicilden bulma görünüme geçti. Ayrılmış çalışanın pasif hesabında sicil boş görünür. İK ve diğer rollerin ekranı değişmedi. `kullanici_ekle` değişmedi.
+  - Yerel API'de (PostgREST) admin oturumuyla denendi: `calisan` 0 satır; görünüm 76 aktif çalışan, arama / süzgeç / sicilden bulma çalışıyor; görünümden tarih istenince "sütun yok". Ekranda admin girişiyle denenmedi (demo şifreleri repoda yok).
+  - Eski kuralı doğrulayan iki test güncellendi (`organizasyon_roller_testi`, `rls_hizi_testi`).
+  - CLAUDE.md'deki "admin çalışan kayıtlarını görmez" cümlesi artık veritabanıyla uyumlu (hesap açmak için yalnızca aktif çalışanın adı, sicili ve departmanı).
 
 ### T-33 ile karşılaştırma
 T-33 (kullanıcı değişikliğinin izi yok) Adım 11'de üç yeni sonuçla ağırlaştı: çıkmış çalışanın hesabını yeniden açmak (T-71), başka çalışana bağlı İK / admin hesabı açmak (T-72) ve amirin rolünü değiştirip departmanı sahipsiz bırakmak (T-70). Üçü de yalnızca `kullanici` tablosunu değiştiriyor; sonradan "kim yaptı" sorusunun cevabı yok (G#157–158: geçmiş tablosu yok; sütunlarda kim/ne zaman değiştirdi yok).
