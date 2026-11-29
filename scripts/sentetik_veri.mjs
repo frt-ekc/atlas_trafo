@@ -490,9 +490,254 @@ planlar.forEach(({ k, d, v }) => {
   }
 });
 
+// ---------------------------------------------------------------------
+// 6b. Sunum senaryoları (yalnızca --kurulum)
+//    Gerçek veride kendiliğinden pek oluşmayan durumlar, belirli kişilere ve günlere elle konur.
+//    Ana üretimden SONRA, kendi üreteciyle (tohum + 2) uygulanır: ana üretecin sırası değişmez, bu yüzden
+//    senaryo dışındaki bütün kayıtlar eskisiyle birebir aynı kalır. Günler --bit'ten bağımsız seçilir.
+// ---------------------------------------------------------------------
+const senaryolar = []; // ozet.md "Sunum senaryoları" tablosu
+const silinecek = new Set(); // senaryonun kaldırdığı okutmalar
+const SENARYO_GK = ["GK-34", "GK-35", "GK-36", "GK-37", "GK-38", "GK-39"]; // yalnızca senaryolar kullanır
+if (KURULUM) {
+  const sr = uretec(TOHUM + 2);
+  const sAralik = (alt, ust) => alt + Math.floor(sr() * (ust - alt + 1));
+  const sSec = (dizi) => dizi[Math.floor(sr() * dizi.length)];
+  if (zimmetler.some((z) => SENARYO_GK.includes(z.kart))) throw new Error("Senaryo geçici kartı rastgele zimmette kullanılmış");
+
+  const planKodu = new Map(planlar.map((p) => [`${p.k.sicil}|${gunMetni(p.d)}`, p.v]));
+  const zimmetGunu = new Set(zimmetler.map((z) => `${z.sicil}|${z.verilis.slice(0, 10)}`));
+  // Geçici kart senaryolarının kişileri başka zimmet almamış olmalı (açık zimmet aynı kişiye yenisini engeller)
+  const zimmetsizKisi = (k) => !zimmetler.some((z) => z.sicil === k.sicil);
+  const izinli = (k, d) => k.izin && d >= k.izin.bas && d <= k.izin.bit;
+  const okutmaGunu = (kart, tarih) => okutmalar.filter((o) => o.kart === kart && gunMetni(o.zaman) === tarih && !silinecek.has(o));
+  const sayi = (o, kaynak, yon) => o.filter((x) => x.kaynak === kaynak && x.yon === yon).length;
+  const yasakGun = new Set(); // arıza günleri: o gün başka senaryo konmaz
+  const kullanilanGun = new Set();
+
+  // Kişi seçimi: kadro dışı, dönemin tamamında çalışan, servissiz (saatler kapıya göre kurulur);
+  // mümkünse her senaryo başka departmandan
+  const kullanilan = new Set();
+  const kullanilanDep = new Set();
+  const temelAday = (k, servisOlabilir = false) => !k.kadro && !k.eski && k.ise_giris < donemBas && !k.isten_cikis
+    && (servisOlabilir || !k.servis) && !kullanilan.has(k);
+  const gunduzcu = (k) => ["G", "G8", "BY"].includes(k.duzen);
+  function kisiSec(filtre = gunduzcu, bosOlabilir = false, servisOlabilir = false) {
+    const aday = aktifKisiler.filter((k) => temelAday(k, servisOlabilir) && filtre(k)).sort((a, b) => a.sicil.localeCompare(b.sicil));
+    const yeniDep = aday.filter((k) => !kullanilanDep.has(k.dep.ad));
+    const k = sSec(yeniDep.length ? yeniDep : aday);
+    if (!k) { if (bosOlabilir) return null; throw new Error("Senaryo için uygun kişi yok"); }
+    kullanilan.add(k);
+    kullanilanDep.add(k.dep.ad);
+    return k;
+  }
+  // Senaryonun bozmadığı, olağan bir gün: planlı, izinsiz, geçici kartsız; bir PDKS girişi ve bir çıkışı var
+  function olaganGun(k, d) {
+    const t = gunMetni(d);
+    if (!planKodu.has(`${k.sicil}|${t}`) || izinli(k, d) || zimmetGunu.has(`${k.sicil}|${t}`)) return false;
+    const o = okutmaGunu(k.kart, t);
+    return sayi(o, "pdks", "giris") === 1 && sayi(o, "pdks", "cikis") === 1 && sayi(o, "kapi", "cikis") === 1;
+  }
+  const gunListesi = (bas, bit, kosul = () => true) => donemGunleri.filter((d) => d >= gun(bas) && d <= gun(bit)
+    && !ARIFE.has(gunMetni(d)) && !yasakGun.has(gunMetni(d)) && kosul(d));
+  function gunSec(k, bas, bit, kosul = (d) => olaganGun(k, d)) {
+    const d = sSec(gunListesi(bas, bit, (x) => !kullanilanGun.has(`${k.sicil}|${gunMetni(x)}`) && kosul(x)));
+    if (!d) throw new Error(`Senaryo günü bulunamadı: ${k.sicil} ${bas}–${bit}`);
+    kullanilanGun.add(`${k.sicil}|${gunMetni(d)}`);
+    return d;
+  }
+  const EKIM = ["2026-10-05", "2026-10-30"];
+  const KASIM = ["2026-11-02", "2026-11-27"];
+  const senaryoYaz = (no, durum, k, kart, gunMetinleri, beklenen) => senaryolar.push({
+    no, durum, kisi: k ? `${k.ad} ${k.soyad}` : "—", sicil: k?.sicil ?? "—", departman: k?.dep.ad ?? "—",
+    kart, gunler: [gunMetinleri].flat(), beklenen });
+  // Bir günün okutmalarını geçici karta çevirir ve zimmeti yazar (güvenlik ilk okutmadan önce verir)
+  function geciciGun(k, d, gk, iadeEdildi) {
+    const o = okutmaGunu(k.kart, gunMetni(d));
+    o.forEach((x) => { x.kart = gk; });
+    const zamanlar = o.map((x) => x.zaman.getTime());
+    const verilis = dkEkle(new Date(Math.min(...zamanlar)), -sAralik(2, 5));
+    const iade = dkEkle(new Date(Math.max(...zamanlar)), sAralik(1, 4));
+    zimmetler.push({ kart: gk, sicil: k.sicil, verilis: zamanMetni(verilis), iade: iadeEdildi ? zamanMetni(iade) : "" });
+    return o;
+  }
+  // Bir günü baştan kurar: kapı → PDKS giriş, PDKS → kapı çıkış (saatler yerel)
+  function gunKur(k, giris, cikis) {
+    ekle("kapi", k.kapi, k.kart, dkEkle(giris, -sAralik(2, 6) - sr()), "giris");
+    ekle("pdks", k.dep.pdks, k.kart, giris, "giris");
+    ekle("pdks", k.dep.pdks, k.kart, cikis, "cikis");
+    ekle("kapi", k.kapi, k.kart, dkEkle(cikis, sAralik(2, 5) + sr()), "cikis");
+  }
+
+  // 8. Okuyucu arızası: PDKS okuyucusu gündüz sustu, kapı kayıtları normal (önce seçilir, o güne başka senaryo konmaz)
+  for (const [okuyucu, [bas, bit]] of [["PDKS-3", EKIM], ["PDKS-2", KASIM]]) {
+    const d = sSec(gunListesi(bas, bit, (x) => haftaGunu(x) <= 5 && !RESMI_TATIL.has(gunMetni(x))));
+    const t = gunMetni(d);
+    const o = okutmalar.filter((x) => x.kaynak === "pdks" && x.okuyucu === okuyucu && gunMetni(x.zaman) === t);
+    const sus = o.filter((x) => x.zaman >= saatte(d, "05:30") && x.zaman < saatte(d, "18:00"));
+    sus.forEach((x) => silinecek.add(x));
+    yasakGun.add(t);
+    senaryoYaz(8, `Okuyucu arızası: ${okuyucu} 05:30–18:00 arası okutma göndermedi (${o.length} okutmadan ${o.length - sus.length} kaldı)`,
+      null, okuyucu, t, "ariza_suphesi uyarısı ve otomatik arıza kaydı; etkilenen günler kapı kanıtıyla düzeltilir ya da amire sorulur");
+  }
+
+  // 1. Geçici kart zimmetliyken asıl kart da okutuldu (öğlen kartını bulup yemekhanede onu okuttu)
+  for (const [gk, [bas, bit]] of [["GK-35", EKIM], ["GK-36", KASIM]]) {
+    const k = kisiSec((x) => gunduzcu(x) && zimmetsizKisi(x));
+    const d = gunSec(k, bas, bit);
+    const o = geciciGun(k, d, gk, true);
+    const yemek = o.find((x) => x.kaynak === "yemekhane");
+    if (yemek) yemek.kart = k.kart;
+    else ekle("yemekhane", "YMK-1", k.kart, dkEkle(saatte(d, "12:00"), sAralik(10, 40) + sr()), null);
+    senaryoYaz(1, "Geçici kart zimmetliyken asıl kart da okutuldu (yemekhane)", k, `${gk} · asıl ${k.kart}`, gunMetni(d), "gecici_kart_cakisma");
+  }
+
+  // 2. Geçici kart iade edilmedi (zimmet açık kalır; ertesi iş günü asıl kartıyla gelir)
+  for (const [gk, [bas, bit]] of [["GK-37", EKIM], ["GK-38", KASIM]]) {
+    const k = kisiSec((x) => gunduzcu(x) && zimmetsizKisi(x));
+    const d = gunSec(k, bas, bit);
+    geciciGun(k, d, gk, false);
+    senaryoYaz(2, "Geçici kart iade edilmedi (zimmet açık)", k, gk, gunMetni(d),
+      "gecici_kart_iade_edilmedi; ertesi iş günü asıl kart okutulunca gecici_kart_cakisma");
+  }
+
+  // 3. Aynı ayda 3 kez kart unutma
+  {
+    const k = kisiSec((x) => gunduzcu(x) && zimmetsizKisi(x));
+    const g3 = [0, 1, 2].map(() => gunSec(k, ...KASIM)).sort((a, b) => a - b);
+    g3.forEach((d) => geciciGun(k, d, "GK-39", true));
+    senaryoYaz(3, "Aynı ayda 3 kez kart unuttu (3 zimmet)", k, "GK-39", g3.map(gunMetni), "sik_kart_unutma (3. zimmetin günü)");
+  }
+
+  // 4. Zimmetsiz geçici kart okutması (GK-34 hiç kimseye verilmedi)
+  for (const [bas, bit] of [EKIM, KASIM]) {
+    const d = sSec(gunListesi(bas, bit, (x) => haftaGunu(x) <= 5 && !RESMI_TATIL.has(gunMetni(x))));
+    ekle("pdks", "PDKS-1", "GK-34", dkEkle(saatte(d, "07:40"), sAralik(0, 15) + sr()), "giris");
+    yasakGun.add(gunMetni(d));
+    senaryoYaz(4, "Zimmetsiz geçici kart okutuldu (PDKS-1)", null, "GK-34", gunMetni(d), "gecici_kart_zimmetsiz; okutma bilinmeyen_kart işaretlenir, kimseye yazılmaz");
+  }
+
+  // 5. İptal edilmiş (kayıp) kartla okutma: önce eski kartı okutur, sonra yenisini
+  {
+    const eskiKart = new Map();
+    kartlar.filter((c) => c.durum === "iptal" && c.neden !== "isten_cikis").forEach((c) => eskiKart.set(c.sicil, c));
+    for (const [bas, bit] of [EKIM, KASIM]) {
+      // Eski kartı okutmak saatleri değiştirmez: vardiyalı ve servisle gelen de olabilir
+      const k = kisiSec((x) => eskiKart.get(x.sicil)?.neden === "kayip", true, true)
+        ?? kisiSec((x) => eskiKart.has(x.sicil), false, true);
+      const d = gunSec(k, bas, bit);
+      const pg = okutmaGunu(k.kart, gunMetni(d)).find((x) => x.kaynak === "pdks" && x.yon === "giris");
+      ekle("pdks", pg.okuyucu, eskiKart.get(k.sicil).no, snEkle(pg.zaman, -sAralik(8, 25)), "giris");
+      senaryoYaz(5, `İptal edilmiş (${eskiKart.get(k.sicil).neden}) eski kartla okutma, ardından yeni kart`, k,
+        `eski ${eskiKart.get(k.sicil).no}`, gunMetni(d), "iptal_kart_okutma (İK); okutma iptal_kart işaretlenir, gün yeni kartla işlenir");
+    }
+  }
+
+  // 6. Hiçbir çalışana ait olmayan kart numarası
+  for (const [okuyucu, [bas, bit]] of [["PDKS-1", EKIM], ["PDKS-3", KASIM]]) {
+    let no;
+    do no = String(sAralik(1_000_000, 16_777_215)).padStart(10, "0"); while (kullanilanKart.has(no));
+    kullanilanKart.add(no);
+    const d = sSec(gunListesi(bas, bit, (x) => haftaGunu(x) <= 5 && !RESMI_TATIL.has(gunMetni(x))));
+    ekle("pdks", okuyucu, no, dkEkle(saatte(d, "10:00"), sAralik(0, 240) + sr()), "giris");
+    yasakGun.add(gunMetni(d));
+    senaryoYaz(6, `Tanımsız kart numarası okutuldu (${okuyucu})`, null, no, gunMetni(d), "uyarı yok; okutma bilinmeyen_kart işaretlenir, kimseye yazılmaz");
+  }
+
+  // 7. Vardiya uyuşmazlığı: gündüzcü (08–17) akşam vardiyası saatinde (16–24) geldi. Çıkış gece yarısını
+  //    geçer: ertesi gün de planlı iş günü olmalı (yoksa 00:05 okutması plansız güne düşer)
+  for (const [bas, bit] of [EKIM, KASIM]) {
+    const k = kisiSec((x) => x.duzen === "G");
+    const d = gunSec(k, bas, bit, (x) => olaganGun(k, x) && planKodu.has(`${k.sicil}|${gunMetni(gunEkle(x, 1))}`));
+    okutmaGunu(k.kart, gunMetni(d)).forEach((x) => silinecek.add(x));
+    gunKur(k, dkEkle(saatte(d, "16:00"), -sAralik(6, 15) - sr()), dkEkle(saatte(gunEkle(d, 1), "00:00"), sAralik(1, 8) + sr()));
+    ekle("yemekhane", "YMK-1", k.kart, dkEkle(saatte(d, "19:30"), sAralik(0, 30) + sr()), null);
+    senaryoYaz(7, "Gündüzcü (08–17) akşam vardiyası saatinde geldi (≈16:00–00:05)", k, k.kart, gunMetni(d), "amir sorusu vardiya_uyusmazligi (öneri: 16-24)");
+  }
+
+  // 9. İzinli günde okutma
+  for (const [bas, bit] of [EKIM, KASIM]) {
+    // Servisle gelen de olabilir (o gün kendi aracıyla geldi); izin günlerinden biri aralıkta olmalı
+    const k = kisiSec((x) => gunduzcu(x) && x.izin && x.izin.bas <= gun(bit) && x.izin.bit >= gun(bas), false, true);
+    const d = gunSec(k, bas, bit, (x) => izinli(k, x) && planKodu.has(`${k.sicil}|${gunMetni(x)}`));
+    const [bs, bt] = VARDIYA[planKodu.get(`${k.sicil}|${gunMetni(d)}`)];
+    gunKur(k, dkEkle(saatte(d, bs), -sAralik(5, 15) - sr()), dkEkle(saatte(d, bt), sAralik(1, 8) + sr()));
+    senaryoYaz(9, `İzinli günde (${k.izin.tur}) okutma`, k, k.kart, gunMetni(d), "izin_gununde_okutma; gün izinli kalır");
+  }
+
+  // 10. Cumartesi plansız çalışma (5 Aralık dahil)
+  for (const [bas, bit] of [EKIM, KASIM, ["2026-12-05", "2026-12-05"]]) {
+    const k = kisiSec((x) => x.duzen === "G" || x.duzen === "G8");
+    const d = gunSec(k, bas, bit, (x) => haftaGunu(x) === 6);
+    gunKur(k, dkEkle(saatte(d, "08:00"), -sAralik(3, 12) - sr()), dkEkle(saatte(d, "13:00"), sAralik(1, 15) + sr()));
+    senaryoYaz(10, "Cumartesi plansız çalışma (≈08:00–13:00)", k, k.kart, gunMetni(d), "plansiz_gun_calismasi; süre fazla mesai havuzunda İK kararı bekler");
+  }
+
+  // 11. Günlük 11 saati aşan çalışma (08:00 vardiyası, çıkış ≈20:45: net ≈11 sa 45 dk). Gündüz vardiyasının
+  //     okutma penceresi 21:00'de kapanır; daha geç çıkış görülmez, gün "çıkış yok" sorusuna düşer.
+  for (const [bas, bit] of [EKIM, KASIM]) {
+    const k = kisiSec((x) => x.duzen === "G");
+    const d = gunSec(k, bas, bit);
+    const o = okutmaGunu(k.kart, gunMetni(d));
+    const cikis = dkEkle(saatte(d, "20:35"), sAralik(0, 15) + sr());
+    o.find((x) => x.kaynak === "pdks" && x.yon === "cikis").zaman = cikis;
+    o.find((x) => x.kaynak === "kapi" && x.yon === "cikis").zaman = dkEkle(cikis, sAralik(2, 5) + sr());
+    senaryoYaz(11, "Günlük 11 saati aşan çalışma (≈07:50–20:45)", k, k.kart, gunMetni(d),
+      "fm_gunluk_sinir_asildi; vardiya sonrası süre fm_plansiz_calisma / fm_onay_yok ve havuz");
+  }
+
+  // 12. Kart paylaşımı: Bobinaj'da aynı vardiyadaki iki kişinin kartı PDKS-2'de 2–3 sn arayla okutuldu
+  {
+    const paylasimGunu = (a, b, d) => {
+      const t = gunMetni(d);
+      if (yasakGun.has(t) || !planKodu.has(`${a.sicil}|${t}`) || !planKodu.has(`${b.sicil}|${t}`) || izinli(a, d) || izinli(b, d)) return null;
+      const ao = okutmaGunu(a.kart, t).filter((x) => x.kaynak === "pdks" && x.yon === "giris");
+      const bo = okutmaGunu(b.kart, t).filter((x) => x.kaynak === "pdks" && x.yon === "giris");
+      if (ao.length !== 1 || bo.length !== 1) return null;
+      const aZaman = new Date(Math.floor(ao[0].zaman.getTime() / 1000) * 1000);
+      // Aradan başka bir okutma girmemeli (okuyucu sırası)
+      const arada = okutmalar.some((x) => x.okuyucu === ao[0].okuyucu && x !== ao[0] && x !== bo[0] && !silinecek.has(x)
+        && x.zaman >= snEkle(aZaman, -1) && x.zaman <= snEkle(aZaman, 6));
+      return arada ? null : { a: ao[0], b: bo[0], aZaman };
+    };
+    const bobinaj = aktifKisiler.filter((k) => temelAday(k) && k.dep.ad === "Bobinaj" && "ABC".includes(k.duzen) && !k.izin)
+      .sort((x, y) => x.sicil.localeCompare(y.sicil));
+    const ciftler = [];
+    bobinaj.forEach((a, i) => bobinaj.slice(i + 1).forEach((b) => { if (a.duzen === b.duzen) ciftler.push([a, b]); }));
+    const aralikGunleri = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"].map(gun);
+    let secim = null;
+    while (ciftler.length && !secim) {
+      const [a, b] = ciftler.splice(Math.floor(sr() * ciftler.length), 1)[0];
+      if (planKodu.get(`${a.sicil}|2026-12-07`) !== "V1") continue; // demo günü sabah vardiyasında olsunlar
+      const kasim = gunListesi(...KASIM, (d) => paylasimGunu(a, b, d));
+      if (kasim.length >= 6 && aralikGunleri.every((d) => paylasimGunu(a, b, d))) secim = { a, b, kasim };
+    }
+    if (!secim) throw new Error("Kart paylaşımı için uygun çift bulunamadı");
+    const { a, b } = secim;
+    const kasimGunleri = [];
+    while (kasimGunleri.length < 6) {
+      const d = sSec(secim.kasim.filter((x) => !kasimGunleri.includes(x)));
+      kasimGunleri.push(d);
+    }
+    kasimGunleri.sort((x, y) => x - y);
+    for (const d of [...kasimGunleri, ...aralikGunleri]) {
+      const p = paylasimGunu(a, b, d);
+      p.b.zaman = snEkle(p.aZaman, sAralik(2, 3));
+      const kapi = okutmaGunu(b.kart, gunMetni(d)).find((x) => x.kaynak === "kapi" && x.yon === "giris" && x.okuyucu === b.kapi);
+      if (kapi && kapi.zaman > p.b.zaman) kapi.zaman = dkEkle(p.b.zaman, -sAralik(2, 5) - sr());
+    }
+    kullanilan.add(a); kullanilan.add(b);
+    const demo = planKodu.get(`${a.sicil}|2026-12-07`);
+    senaryoYaz(12, `Kart paylaşımı şüphesi: ${a.ad} ${a.soyad} (${a.sicil}, ${a.kart}) ile aynı vardiyada; PDKS-2'de 2–3 sn arayla. 7 Aralık planı: ${demo}`,
+      b, `${b.kart} · ${a.kart}`, [...kasimGunleri, ...aralikGunleri].map(gunMetni),
+      "Kasım: 5. günde kart_paylasim_suphesi (İK kararı). 1–4 Aralık: 4 gün, uyarı yok; 5. gün 7 Aralık demosunda");
+  }
+  senaryolar.sort((x, y) => x.no - y.no || x.gunler[0].localeCompare(y.gunler[0]));
+}
+
 // Aynı okuyucu + kart + zaman (saniye) iki kez olamaz (veritabanında unique)
 const benzersiz = new Map();
-okutmalar.forEach((o) => {
+okutmalar.filter((o) => !silinecek.has(o)).forEach((o) => {
   o.zaman = new Date(Math.floor(o.zaman.getTime() / 1000) * 1000);
   benzersiz.set(`${o.okuyucu}|${o.kart}|${o.zaman.getTime()}`, o);
 });
@@ -764,7 +1009,9 @@ select c.id, b.tur, b.gecerlilik_bitis, b.belge_no, ${kullaniciSec(SICIL_ISG, "i
 from s_isg b join pdks.calisan c on c.sicil_no = b.sicil_no;
 ${fmOnaySql}
 -- Geçici kartlar ve zimmetler: kurallar gereği önce verilir, sonra iade alınır (sırayla)
-insert into pdks.gecici_kart (kart_no) select distinct gecici_kart_no from s_zimmet on conflict (kart_no) do nothing;
+${KURULUM ? `-- Güvenliğin geçici kart havuzu GK-10 … GK-39 (zimmetsiz okutma senaryosu için hepsi tanımlı)
+insert into pdks.gecici_kart (kart_no) select 'GK-' || n from generate_series(10, 39) n on conflict (kart_no) do nothing;
+` : ""}insert into pdks.gecici_kart (kart_no) select distinct gecici_kart_no from s_zimmet on conflict (kart_no) do nothing;
 do $$
 declare
     r record;
@@ -855,5 +1102,14 @@ const kadroOzeti = KURULUM ? `
 |---|---|---|---|---|---|
 ${[...kadro].sort((a, b) => a.sicil.localeCompare(b.sicil)).map((x) => `| ${x.ad} ${x.soyad} | ${x.gorev} | ${x.rol} | ${x.departman} | ${x.sicil} | ${x.ise_giris.getUTCFullYear()} |`).join("\n")}
 ` : "";
-writeFileSync(join(CIKTI, "ozet.md"), ozet + kadroOzeti, "utf8");
-console.log(ozet + kadroOzeti);
+const senaryoOzeti = KURULUM ? `
+## Sunum senaryoları
+
+Ana üretimden sonra kendi üreteciyle (tohum + 2) konur; senaryo dışındaki kayıtlar değişmez. Beklenen sonuçlar gece işinden sonraki uyarı (\`pdks.uyari.tur\`) ya da amir sorusudur (\`pdks.amir_sorusu.soru_turu\`). **Kalın** günler bu kurulumun \`--bit\` gününden (${BIT}) sonradır, bu kurulumda yoktur.
+
+| No | Durum | Kişi | Sicil | Departman | Kart | Gün | Beklenen |
+|---|---|---|---|---|---|---|---|
+${senaryolar.map((x) => `| ${x.no} | ${x.durum} | ${x.kisi} | ${x.sicil} | ${x.departman} | ${x.kart} | ${x.gunler.map((g) => (g > BIT ? `**${g}**` : g)).join(", ")} | ${x.beklenen} |`).join("\n")}
+` : "";
+writeFileSync(join(CIKTI, "ozet.md"), ozet + kadroOzeti + senaryoOzeti, "utf8");
+console.log(ozet + kadroOzeti + senaryoOzeti);
