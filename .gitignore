@@ -25,3 +25,7 @@ npm-debug.log*
 
 # Sentetik veri çıktısı (scripts/sentetik_veri.mjs her seferinde aynısını üretir)
 /veri/
+
+# Postman yerel ortamı (şifre ve anahtar içerir; scripts/postman_yerel_hazirla.mjs üretir)
+/postman/ortam.yerel.json
+/postman/sonuc/
