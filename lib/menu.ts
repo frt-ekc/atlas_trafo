@@ -27,6 +27,8 @@ export type MenuOgesi = { baslik: string; yol: string; simge: MenuSimgesi; grup:
 const ANA_SAYFA: MenuOgesi = { baslik: "Ana sayfa", yol: "/", simge: "ana", grup: "Genel" };
 const DEPARTMANLAR: MenuOgesi = { baslik: "Departmanlar", yol: "/departmanlar", simge: "departman", grup: "Kayıtlar" };
 const UYARILAR: MenuOgesi = { baslik: "Uyarılar", yol: "/uyarilar", simge: "uyari", grup: "Günlük işler" };
+// Amir Uyarılar sayfasında yalnızca ekibinin plansız çalışmalarını görür; menüde de bu adla çıkar
+const PLANSIZ_CALISMALAR: MenuOgesi = { ...UYARILAR, baslik: "Plansız çalışmalar" };
 const SORULAR: MenuOgesi = { baslik: "Sorular", yol: "/sorular", simge: "soru", grup: "Günlük işler" };
 const SORULARIM: MenuOgesi = { ...SORULAR, baslik: "Sorularım" };
 const ITIRAZLAR: MenuOgesi = { baslik: "İtirazlar", yol: "/itirazlar", simge: "itiraz", grup: "Günlük işler" };
@@ -45,7 +47,7 @@ const AYARLAR: MenuOgesi = { baslik: "Ayarlar", yol: "/ayarlar", simge: "ayar", 
 // Sayfaların kendisi de rolGerekli(...) ile aynı listeyi kontrol eder.
 // Not: menüde görünmemek yetki değildir; asıl kontrol veritabanında (RLS) yapılır.
 export const MENU: Record<Rol, MenuOgesi[]> = {
-  amir: [ANA_SAYFA, UYARILAR, SORULARIM, ITIRAZLAR, VARDIYA_PLANI, FAZLA_MESAI, DEPARTMANLAR, CALISANLAR],
+  amir: [ANA_SAYFA, PLANSIZ_CALISMALAR, SORULARIM, ITIRAZLAR, VARDIYA_PLANI, FAZLA_MESAI, DEPARTMANLAR, CALISANLAR],
   ik: [ANA_SAYFA, UYARILAR, SORULAR, ITIRAZLAR, PUANTAJ, IZINLER, VARDIYA_PLANI, FAZLA_MESAI, DEPARTMANLAR, CALISANLAR, GECICI_KARTLAR, ISG, VERI_AKTARIMI, KULLANICILAR],
   guvenlik: [ANA_SAYFA, GECICI_KARTLAR, CALISANLAR],
   yonetici: [ANA_SAYFA, DEPARTMANLAR, UYARILAR, SORULAR, ITIRAZLAR, VARDIYA_PLANI, FAZLA_MESAI, CALISANLAR, GECICI_KARTLAR, ISG, VERI_AKTARIMI],
