@@ -210,8 +210,8 @@ where vp.tarih <= (select max(islenen_gun) from pdks.gece_isi)
 
 ## 12. Son ayarlar
 - **Supabase → Authentication → Sign In / Providers → "Allow new users to sign up" kapalı** (`supabase/config.toml` yalnızca yereli etkiler).
-- **Authentication → URL Configuration → Site URL** canlı Vercel adresi.
-- **Vercel:** güncel `main` yayında; fonksiyon bölgesi Supabase'e yakın (Frankfurt, `fra1`); ortam değişkenleri tanımlı.
+- **Authentication → URL Configuration → Site URL** `http://localhost:3000`: proje canlıya alınmaz, demo yerel bilgisayardan açılır.
+- **Vercel:** kapsam dışı. Demoyu açan bilgisayarın `.env.local` dosyasında sunum projesinin adresi ve anahtarları olmalıdır.
 
 ## Yeni proje ile kurulum (boş Supabase projesi)
 Mevcut projeye dokunmadan, aynı yapıda yeni bir proje açmak için (29 Kasım 2026'da **atlas-pdks-sunum** böyle kuruldu, `main` `bd9179a`). Yukarıdaki yoldan farkları: yedek alınmaz, `drop schema pdks` ve migration kaydı temizliği yoktur, Exposed schemas ve 25 Auth hesabı elle açılır. Veri ve sayılar aynıdır.
@@ -247,7 +247,7 @@ Mevcut projeye dokunmadan, aynı yapıda yeni bir proje açmak için (29 Kasım 
    Beklenen: `Sonuç: 25 açıldı, 0 zaten vardı, 0 hata.` Hesaplar e-posta onaylı açılır, onay e-postası gitmez. Betik var olan hesabı atlar, eski projenin ref'iyle çalışmaz. Sonra 10. adımdaki sorguyla bağlanır (25 bağlı, 0 bağsız).
 8. **Şema yenileme:** 9. adım.
 9. **Doğrulama:** 11. adım; ayrıca yapı yerel `main` ile karşılaştırılır (29 Kasım'da her ikisinde: 39 tablo, 12 görünüm, 166 fonksiyon, 85 trigger, 91 index, 39 tablonun 39'unda RLS, 72 politika; fonksiyon gövdeleri, politikalar ve trigger adları aynı). 29 Kasım kurulumunda 11. adımdaki sayıların hepsi tuttu, yalnızca **uyarı 114** çıktı (tablodaki 115, 25 Kasım'daki migration'larla ölçülmüştü).
-10. **Son ayarlar:** 12. adım; Vercel ortam değişkenleri yeni projenin adresi ve anahtarlarıyla güncellenir.
+10. **Son ayarlar:** 12. adım; demoyu açan bilgisayarın `.env.local` dosyası yeni projenin adresi ve anahtarlarıyla güncellenir.
 
 ## Bir şey ters giderse
 **Ana yol: kurulumu baştan çalıştırmak.** Veri sentetiktir ve aynı tohumla birebir aynı çıkar; kaybedilecek gerçek veri yoktur. 2. adımdan (cron) başlanıp 12. adıma kadar yeniden uygulanır. Giriş hesapları `auth.users`'ta korunur, 10. adımda yeniden bağlanır. `yukle.sql` tek işlemdir; yalnızca o hata verdiyse hiçbir şey yazılmamıştır, dosya üretilip 6. adım tekrarlanır.
