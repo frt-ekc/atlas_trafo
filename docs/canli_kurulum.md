@@ -213,6 +213,42 @@ where vp.tarih <= (select max(islenen_gun) from pdks.gece_isi)
 - **Authentication → URL Configuration → Site URL** canlı Vercel adresi.
 - **Vercel:** güncel `main` yayında; fonksiyon bölgesi Supabase'e yakın (Frankfurt, `fra1`); ortam değişkenleri tanımlı.
 
+## Yeni proje ile kurulum (boş Supabase projesi)
+Mevcut projeye dokunmadan, aynı yapıda yeni bir proje açmak için (29 Kasım 2026'da **atlas-pdks-sunum** böyle kuruldu, `main` `bd9179a`). Yukarıdaki yoldan farkları: yedek alınmaz, `drop schema pdks` ve migration kaydı temizliği yoktur, Exposed schemas ve 25 Auth hesabı elle açılır. Veri ve sayılar aynıdır.
+
+**Kurallar:** Eski projeye hiçbir komut gitmez. Her CLI çıktısında `Target: project <yeni proje adı> (<yeni ref>)` görülmeden devam edilmez. Bağlantı adresi yalnızca Fırat'ın terminalinde `SUNUM_DB_URL` değişkenindedir (`CANLI_DB_URL` ile karışmasın diye ayrı ad).
+
+1. **Bağlanma** (Fırat'ın terminalinde; şifreyi CLI sorar):
+   ```bash
+   supabase link --project-ref <YENİ_REF>
+   ```
+   ```bash
+   read -s "SUNUM_DB_URL?Yeni projenin bağlantı adresi: " && export SUNUM_DB_URL && echo " tamam"
+   ```
+   `supabase projects list` çıktısında yeni projede `linked: true`, eskisinde `false` olmalı. **Bundan sonra `--remote` komutları yeni projeye gider;** eski projeyle çalışmak için yeniden `supabase link --project-ref <ESKİ_REF>` gerekir.
+2. **Migration'lar:** `supabase db push --remote --dry-run` 81 dosyayı listeler; sonra `supabase db push --remote`. Ardından cron kapatılır (2. adımdaki sorgu; migration'lar işi açık zamanlar) ve `supabase/scripts/canli_migration_kontrol.sql` çalıştırılır (79 satır `evet/evet`, `roller_ve_yetkiler` ve `sema_temizligi` `—`).
+3. **Exposed schemas:** Supabase → Project Settings → Data API → Exposed schemas'a `pdks` eklenir, kaydedilir. Eklenmezse ekranlar (PostgREST) `pdks` tablolarını ve fonksiyonlarını göremez.
+4. **Yapı:** `supabase/canli/kurulum.sql` (psql komutu içermez; `supabase db query --remote -f supabase/canli/kurulum.sql` de olur). Beklenen: 19 departman, 15 okuyucu, 2 bölge, 17 tatil (2026).
+5. **Veri:** 0. adımdaki komutla üretilir, 6. adımdaki komut `"$SUNUM_DB_URL"` ile çalıştırılır. Sonra `analyze;`.
+6. **Gece işi:** 8. adımdaki komut `"$SUNUM_DB_URL"` ile; `basarili | 60`.
+7. **Auth hesapları:** Admin API secret anahtar ister; anahtar ve şifre yalnızca Fırat'ın terminalinde, ekranda görünmeden girilir:
+   ```bash
+   read -s "SUNUM_SECRET_KEY?Secret anahtar: " && export SUNUM_SECRET_KEY && echo " tamam"
+   ```
+   ```bash
+   read -s "SUNUM_SIFRE?25 hesabın ilk şifresi: " && export SUNUM_SIFRE && echo " tamam"
+   ```
+   ```bash
+   node scripts/auth_hesap_ac.mjs <YENİ_REF> veri/kurulum/kullanicilar.csv
+   ```
+   ```bash
+   unset SUNUM_SECRET_KEY SUNUM_SIFRE
+   ```
+   Beklenen: `Sonuç: 25 açıldı, 0 zaten vardı, 0 hata.` Hesaplar e-posta onaylı açılır, onay e-postası gitmez. Betik var olan hesabı atlar, eski projenin ref'iyle çalışmaz. Sonra 10. adımdaki sorguyla bağlanır (25 bağlı, 0 bağsız).
+8. **Şema yenileme:** 9. adım.
+9. **Doğrulama:** 11. adım; ayrıca yapı yerel `main` ile karşılaştırılır (29 Kasım'da her ikisinde: 39 tablo, 12 görünüm, 166 fonksiyon, 85 trigger, 91 index, 39 tablonun 39'unda RLS, 72 politika; fonksiyon gövdeleri, politikalar ve trigger adları aynı). 29 Kasım kurulumunda 11. adımdaki sayıların hepsi tuttu, yalnızca **uyarı 114** çıktı (tablodaki 115, 25 Kasım'daki migration'larla ölçülmüştü).
+10. **Son ayarlar:** 12. adım; Vercel ortam değişkenleri yeni projenin adresi ve anahtarlarıyla güncellenir.
+
 ## Bir şey ters giderse
 **Ana yol: kurulumu baştan çalıştırmak.** Veri sentetiktir ve aynı tohumla birebir aynı çıkar; kaybedilecek gerçek veri yoktur. 2. adımdan (cron) başlanıp 12. adıma kadar yeniden uygulanır. Giriş hesapları `auth.users`'ta korunur, 10. adımda yeniden bağlanır. `yukle.sql` tek işlemdir; yalnızca o hata verdiyse hiçbir şey yazılmamıştır, dosya üretilip 6. adım tekrarlanır.
 
