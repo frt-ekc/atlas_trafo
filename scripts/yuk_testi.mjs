@@ -1,8 +1,8 @@
 // Yük testi ölçümleri (YALNIZCA YEREL). Canlıya ya da sunum projesine asla gitmez.
 //
 // Ölçer:
-//   1. Gece işi: Ekim 2026'nın 1–30'u psql'den (pg_cron gibi, süre sınırı yok), gün gün süre.
-//      31 Ekim ekrandaki düğmeyle aynı yoldan: İK oturumuyla HTTP gece_isi_tetikle (8 sn sınırı geçerli).
+//   1. Gece işi: Ekim 2026, --http-gun'den önceki günler psql'den (pg_cron gibi, süre sınırı yok), gün gün süre.
+//      --http-gun (varsayılan 31 Ekim) ekrandaki düğmeyle aynı yoldan: İK oturumuyla HTTP gece_isi_tetikle (8 sn sınırı).
 //   2. Ekran sorguları: ekranların okuduğu tablo / görünümler, rol başına, bütün sayfalar
 //      (PostgREST sayfa başına en çok 1000 satır verir; ekran da sayfa sayfa okur). 5 tekrar.
 //   3. Eşzamanlı kullanıcı: N sanal kullanıcı (İK, amir, yönetici dönüşümlü) D saniye boyunca
@@ -23,6 +23,8 @@ const ETIKET = arg('etiket', 'olcum');
 const VU = arg('vu', '25,100').split(',').map(Number);
 const SURE = Number(arg('sure', '30'));
 const TEKRAR = 5;
+// Düğmenin (HTTP) deneneceği gün; ondan önceki Ekim günleri psql'den işlenir (varsayılan: 31 Ekim)
+const HTTP_GUN = arg('http-gun', '2026-10-31');
 const atla = (ad) => process.argv.includes(`--${ad}-atla`);
 
 // --- Yerel adres denetimi ------------------------------------------------------------------
@@ -104,7 +106,7 @@ console.log(`[${ETIKET}] veri:`, sonuc.veri);
 
 // --- 1) Gece işi ----------------------------------------------------------------------------
 if (!atla('gece')) {
-  const gunler = Array.from({ length: 30 }, (_, i) => `2026-10-${String(i + 1).padStart(2, '0')}`);
+  const gunler = Array.from({ length: 31 }, (_, i) => `2026-10-${String(i + 1).padStart(2, '0')}`).filter((g) => g < HTTP_GUN);
   // --gece-psql-atla: günler daha önce işlendiyse yalnızca süreleri okunur
   if (!atla('gece-psql')) {
     const betik = gunler.map((g) => `select pdks.gece_isi_calistir('${g}');`).join('\n');
@@ -114,20 +116,21 @@ if (!atla('gece')) {
   // Gün süreleri gece_isi tablosundan (başlangıç–bitiş): psql çıktısı ayrıştırılmaz
   const gunSure = JSON.parse(sql(`select coalesce(json_agg(json_build_object('gun', islenen_gun, 'durum', durum,
       'ms', round(extract(epoch from bitis - baslangic) * 1000)) order by islenen_gun), '[]')
-    from pdks.gece_isi where islenen_gun between '2026-10-01' and '2026-10-30'`));
+    from pdks.gece_isi where islenen_gun between '2026-10-01' and '${gunler.at(-1)}'`));
   if (gunSure.length !== gunler.length) { console.error(`İşlenen gün sayısı tutmadı: ${gunSure.length} / ${gunler.length}`); process.exit(1); }
   // 31 Ekim: ekrandaki düğmenin yolu. Uzun süre boşta kalan bağlantı yeniden kullanılmasın diye yeni oturum
   // ve "Connection: close"; ağ hatasında bir kez daha denenir.
-  const ikGiris = await fetch(`${ortam.url}/auth/v1/token?grant_type=password`, {
+  const giris = () => fetch(`${ortam.url}/auth/v1/token?grant_type=password`, {
     method: 'POST', headers: { apikey: ortam.anahtar, 'Content-Type': 'application/json', Connection: 'close' },
     body: JSON.stringify({ email: E(HESAP.ik), password: ortam.sifre }),
   });
+  const ikGiris = await giris().catch(() => giris());
   token.ik = (await ikGiris.json()).access_token;
   const tetikle = () => fetch(`${ortam.url}/rest/v1/rpc/gece_isi_tetikle`, {
     method: 'POST',
     headers: { apikey: ortam.anahtar, Authorization: `Bearer ${token.ik}`, 'Content-Profile': 'pdks',
       'Content-Type': 'application/json', Connection: 'close' },
-    body: JSON.stringify({ p_baslangic: '2026-10-31' }),
+    body: JSON.stringify({ p_baslangic: HTTP_GUN }),
   });
   const t0 = performance.now();
   const r = await tetikle().catch(() => tetikle());
@@ -137,13 +140,13 @@ if (!atla('gece')) {
   sonuc.gece_isi = {
     psql: { gun: gunSure.length, toplam_sn: +(gunSure.reduce((t, x) => t + x.ms, 0) / 1000).toFixed(1),
       is_gunu_ortanca_ms: ortanca(isGunleri.map((x) => x.ms)), en_uzun_ms: Math.max(...gunSure.map((x) => x.ms)), gunler: gunSure },
-    http_31_ekim: { durum: r.status, ms: httpMs, cevap: govde.slice(0, 300) },
+    http: { gun: HTTP_GUN, durum: r.status, ms: httpMs, cevap: govde.slice(0, 300) },
     durumlar: sql(`select string_agg(durum || ' ' || n, ', ') from (select durum, count(*) n from pdks.gece_isi group by durum) x`),
     uretilen: JSON.parse(sql(`select json_build_object('gun_kaydi', (select count(*) from pdks.gun_kaydi where is_gunu between '2026-10-01' and '2026-10-31'),
       'duzeltme', (select count(*) from pdks.duzeltme), 'amir_sorusu', (select count(*) from pdks.amir_sorusu), 'uyari', (select count(*) from pdks.uyari))`)),
   };
   sql('analyze');
-  console.log(`[${ETIKET}] gece işi: ${sonuc.gece_isi.psql.toplam_sn} sn / 30 gün, iş günü ortanca ${sonuc.gece_isi.psql.is_gunu_ortanca_ms} ms, en uzun ${sonuc.gece_isi.psql.en_uzun_ms} ms; HTTP 31 Ekim: ${r.status} ${httpMs} ms`);
+  console.log(`[${ETIKET}] gece işi: ${sonuc.gece_isi.psql.toplam_sn} sn / 30 gün, iş günü ortanca ${sonuc.gece_isi.psql.is_gunu_ortanca_ms} ms, en uzun ${sonuc.gece_isi.psql.en_uzun_ms} ms; HTTP ${HTTP_GUN}: ${r.status} ${httpMs} ms`);
 }
 
 // --- 2) Ekran sorguları ---------------------------------------------------------------------

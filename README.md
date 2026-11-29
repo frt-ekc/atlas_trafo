@@ -182,6 +182,8 @@ Next.js uygulaması eklendiğinde planlanan yapı:
 | `20270101000000_gecici_kart_guvenlik.sql` | Geçici kart verme, iade alma ve durum değiştirme yalnızca güvenlikte; İK ve yönetici yalnızca görür |
 | `20270102010000_ariza_tarihi.sql` | Arıza kaydında başlangıç ve bitiş bugünden (İstanbul) ileri olamaz, bitiş başlangıçtan sonra olmalı; mesajlar Türkçe (T-55) |
 | `20270102020000_ust_amir_zinciri.sql` | Üst amir kendisi olamaz, rolü amir ya da yönetici olmalı, zincirde döngü olamaz; kural tabloda trigger (T-73) |
+| `20270103010000_gece_isi_hizi.sql` | Gece işinde okutmanın sahibi okutma başına bir kez bulunur; çalışanın PDKS okuyucusu yalnızca kendi kartlarından; `ham_okutma(okutma_zamani)` indeksi. Sonuç aynı, yalnızca hız (T-24) |
+| `20270103020000_gece_isi_hata_mesaji.sql` | Gece işi hata verirse mesaj adımı söyler; atanacak kimse olmayan soruda çalışanın sicili, adı ve günüyle Türkçe hata (T-25) |
 
 ---
 

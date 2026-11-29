@@ -184,6 +184,10 @@ olarak veritabanının içinde çalışır.
 | `supabase/tests/ariza_tarihi_testi.sql` | İleri tarihli başlangıç ve bitiş, ters ve sıfır süre, boş başlangıç reddi; geçmiş, bitişsiz, bugünkü arıza ve İstanbul gece yarısı sınırı; amir yetkisi için 16 test |
 | `supabase/migrations/20270102020000_ust_amir_zinciri.sql` | `kullanici` trigger'ı `ust_amir_kontrol`: üst amir kendisi olamaz, rolü amir ya da yönetici olmalı, zincirde döngü olamaz (T-73) |
 | `supabase/tests/ust_amir_zinciri_testi.sql` | Yüklü verinin kurala uyması, üç kademeli zincir, kendisi / güvenlik / admin üst amir reddi, iki ve üç kişilik döngü, yönetici üst amir, RPC yolu için 17 test |
+| `supabase/migrations/20270103010000_gece_isi_hizi.sql` | Gece işi hızı (T-24): `gece_isi_gun_kayitlari` okutmanın sahibini okutma başına bir kez bulur (`sahipli`); `calisan_pdks_okuyucusu` yalnızca çalışanın asıl ve zimmetli geçici kartlarını arar; `ham_okutma(okutma_zamani)` indeksi |
+| `supabase/tests/gece_isi_hizi_testi.sql` | Kasım (örnek veri) yeni kodla ve eski kodla (testte geçici olarak geri kurulur) işlenir; gün kayıtları, sorular, düzeltmeler, işaretler, uyarılar ve özetler birebir aynı; `calisan_pdks_okuyucusu` 76 çalışan × 30 gün aynı (11 test) |
+| `supabase/migrations/20270103020000_gece_isi_hata_mesaji.sql` | Gece işi hata mesajı (T-25): adım adı ve Türkçe mesaj, teknik bağlam `gece_isi.ozet`'te; `amir_sorusu` trigger'ı `amir_sorusu_z_atanan_var` atanacak kimse yoksa çalışanı ve günü söyler |
+| `supabase/tests/gece_isi_hata_mesaji_testi.sql` | Atanacak kimse yokken gece işinin Türkçe ve çalışanı söyleyen hatası, günün geri alınması, sorun giderilince yeniden çalıştırma, doğrudan soru ekleme için 16 test |
 
 > **Migration** = veritabanını adım adım kuran, sırayla çalıştırılan SQL dosyası.
 > **Trigger** = bir tabloya ekleme/değiştirme/silme yapılırken kendiliğinden çalışan kontrol.

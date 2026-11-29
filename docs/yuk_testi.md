@@ -85,9 +85,32 @@ N sanal kullanıcı (İK, amir, yönetici dönüşümlü) 30 sn boyunca art arda
 
 | Bulgu | Önem | Durum |
 |---|---|---|
-| T-24 · Gece işi süresi çalışan sayısından hızlı büyüyor; düğme 8 sn'yi aşar | Orta | Düzeltme ayrı PR'da (okutmanın sahibi bir kez) |
+| T-24 · Gece işi süresi çalışan sayısından hızlı büyüyor; düğme 8 sn'yi aşar | Orta | Kısmen düzeltildi: gece işi %49 kısaldı, sonuç birebir aynı; düğme 2.000 çalışanda hâlâ 8 sn'yi aşıyor (aşağıda "T-24 sonrası") |
 | Y-1 · Canlı puantaj görünümü 2.000 çalışanda zaman aşımı | Orta (gerçek ölçekte yok) | Açık: kilitlenmemiş ayın puantajı için özet tablo ya da gün kaydından hesap; firma büyürse |
 | Y-2 · 100 eşzamanlı kullanıcıda bağlantı havuzu doluyor | Düşük | Y-1 ve yavaş sorgular düzelince yeniden ölçülmeli |
+
+## T-24 sonrası (gece işi hızlandırma)
+
+`20270103010000_gece_isi_hizi.sql`: gece işinde "bu kart kimin?" (`okutma_sahibi`) sorusu artık okutma başına bir kez soruluyor (eskiden planlı çalışan × penceredeki okutma kadar); çalışanın PDKS okuyucusu yalnızca kendi kartlarından aranıyor; `ham_okutma(okutma_zamani)` indeksi eklendi. Aynı 10 katlık veri (1.946 çalışan) sıfırdan kuruldu ve Ekim yeni kodla yeniden işlendi.
+
+| Yük testi, 1–29 Ekim | Eski kod | Yeni kod | Değişim |
+|---|---:|---:|---:|
+| 29 gün toplam | 2.329 sn (38,8 dk) | 1.194 sn (19,9 dk) | **−49 %** |
+| İş günü, ortanca | 92,6 sn | 52,0 sn | **−44 %** |
+| En kısa iş günü | 66,4 sn | 34,1 sn | −49 % |
+| En uzun iş günü | 246,6 sn | 142,3 sn | −42 % |
+| Gün gün oran (yeni / eski), ortanca | | 0,54 (en iyi 0,27, en kötü 0,91) | |
+
+İş günleri (sn, eski → yeni): 1 Eki 83→71 · 2 Eki 70→64 · 5 Eki 76→63 · 6 Eki 247→142 · 7 Eki 146→56 · 8 Eki 178→82 · 9 Eki 147→50 · 12 Eki 172→64 · 13 Eki 161→51 · 14 Eki 80→52 · 15 Eki 163→44 · 16 Eki 103→70 · 19 Eki 70→41 · 20 Eki 93→50 · 21 Eki 68→43 · 22 Eki 81→34 · 23 Eki 120→65 · 26 Eki 108→59 · 27 Eki 79→39 · 28 Eki 66→40.
+
+**Sonuç birebir aynı.** Eski kodla işlenen Ekim'in gün kayıtları dosyaya alınmıştı; yeni kodun ürettikleriyle satır satır karşılaştırıldı:
+- **35.520 gün kaydı** (1–29 Ekim; giriş, çıkış, kaynak, durum ve bütün dakika alanları): birebir aynı.
+- **286 amir sorusu** (çalışan, gün, tür, önerilen saat): birebir aynı. Yalnızca 49 sorunun *durumu* farklı (ör. "açık" ↔ "eskale"): eski çalıştırma iki gün daha (30–31 Ekim) işlediği için o soruları bir kademe daha iletmişti. Bu, gece işinin her gün yaptığı normal ilerlemedir.
+- Örnek veride (Kasım, 76 kişi) aynı karşılaştırmayı `supabase/tests/gece_isi_hizi_testi.sql` kalıcı olarak yapar: gün kayıtları, sorular, düzeltmeler, okutma işaretleri, uyarılar ve özetler eski kodla aynı; süre 6,8 sn → 4,8 sn.
+
+**Düğme (8 sn sınırı) hâlâ aşılıyor.** 30 Ekim (Cuma) İK oturumuyla ekrandaki düğmenin yolundan çalıştırıldı: **8,25 sn'de zaman aşımı** (HTTP 500, `57014`), gün işlenmedi, veri bozulmadı. Gece işi yarı yarıya kısaldı ama 2.000 çalışanlık bir iş günü hâlâ 34–142 sn sürüyor. Zamanın geri kalanı başka adımlarda (kanıtla düzeltme, sorular, uyarılar, hesap); bunlar ayrıca ölçülüp iyileştirilmeli. Firmanın gerçek ölçeğinde düğme 0,5 sn'de çalışıyor; gece cron'u 8 sn sınırına tabi değil.
+
+Ekran sorguları ve eşzamanlı kullanıcı sonuçları T-24'ten etkilenmedi (beklenen; T-24 yalnızca gece işini değiştirir). Canlı puantajın zaman aşımı (Y-1) sürüyor.
 
 ## Sınırlılıklar
 
