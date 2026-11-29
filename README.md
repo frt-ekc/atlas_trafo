@@ -62,7 +62,8 @@ atlas_trafo/
 ├─ docs/
 │  ├─ veritabani.md          # veritabanı dokümanı ve ER diyagramı
 │  ├─ ornek_veri.md          # örnek verideki kişiler, demo hesapları ve senaryolar
-│  └─ ekran_fonksiyonlari.md # ekranların çağırdığı RPC fonksiyonları (parametreler, örnekler)
+│  ├─ ekran_fonksiyonlari.md # ekranların çağırdığı RPC fonksiyonları (parametreler, örnekler)
+│  └─ diyagramlar.md        # rapor diyagramları: AS-IS, TO-BE, Use Case, DFD
 ├─ supabase/
 │  ├─ config.toml            # Supabase CLI ayarları
 │  ├─ migrations/            # sıra numaralı veritabanı değişiklikleri (mevcutlar asla değiştirilmez)
@@ -281,7 +282,7 @@ Vercel'de ilk üç değişken **Project Settings → Environment Variables** bö
 | Zorla kilit izi (T-92): gerekçe zorunlu, iz ve özet, değiştirilemez, amir göremez (18 test) | ✅ |
 | Kilitli ayda vardiya (T-93): plan onayı ve kayıt düzeltmesi reddi, saat düzeltmesi fark, açık ayda havuz (11 test) | ✅ |
 | Vercel'de yayın | ⬜ Yapılacak |
-| Rapor diyagramları (Use Case, DFD, AS-IS, TO-BE) | ⬜ Yapılacak |
+| Rapor diyagramları (Use Case, DFD, AS-IS, TO-BE): [docs/diyagramlar.md](docs/diyagramlar.md) | ✅ |
 
 ---
 
