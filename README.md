@@ -48,8 +48,20 @@ Sorun–tablo eşlemesi (17 sorun): [docs/veritabani.md](docs/veritabani.md).
 | Test | SQL testleri (`supabase/tests`) | Testler sonda ROLLBACK ile iz bırakmaz |
 | Backend (HTTP) testi | Postman koleksiyonu + Newman (`postman/`) | Ekranı atlayıp RPC ve RLS'yi doğrudan sınar; bkz. `docs/postman_testi.md` |
 | Raporlama | Yönetici paneli + Excel / CSV / PDF çıktıları | Ayrı raporlama aracı kullanılmaz |
-| Yayın | Vercel | |
+| Yayın | Yerel (`npm run dev`) | Proje canlıya alınmaz: demo yerel bilgisayardan açılır, veritabanı Supabase'deki sunum projesidir (atlas-pdks-sunum). Vercel'e yayın kapsam dışı |
 | Kod | GitHub | |
+
+### Neden bu teknolojiler?
+
+| Karar | Neden | Neden diğerleri değil |
+|---|---|---|
+| **İlişkisel veritabanı** | Veri birbirine sıkı bağlı (çalışan → gün kaydı → düzeltme → itiraz) ve bordroya tutarlı gitmeli: yabancı anahtarlar, işlemler (transaction) ve JOIN / GROUP BY ile puantaj | NoSQL (MongoDB, Firebase) bütünlüğü uygulama koduna bırakır; gece işi gibi "ya hep ya hiç" işler zorlaşır |
+| **PostgreSQL** | Satır bazlı yetki (RLS) yerleşik: KVKK gereği amirin yalnızca kendi ekibini görmesi veritabanında sağlanır. İş kuralları PL/pgSQL fonksiyon ve trigger'larıyla veritabanında; `timestamptz` ile İstanbul saati ve gece vardiyası; `pg_cron` ile gece işi; ücretsiz ve açık kaynak | MySQL'de RLS yok, kural her sorguda uygulama koduna yazılmalı (unutulan bir `WHERE` veri sızdırır). MS SQL Server'da RLS var ama lisans ücretli, bulutta barındırması pahalı |
+| **Supabase (BaaS)** | PostgreSQL'in üstüne hazır backend: her fonksiyon otomatik REST adresi olur (PostgREST), giriş ve oturum (Auth) hazır ve RLS'ye bağlı (`auth.uid()`), ücretsiz bulut projesi, yerel Docker + CLI ile migration düzeni | Düz PostgreSQL'de API ve giriş sistemini ayrı bir backend sunucusunda (Express, Spring …) yazmak gerekirdi; 4 kişilik ekip ve kısa süre için fazla |
+| **Ayrı backend sunucusu yok** | İş kuralı ve yetki veritabanında olduğu için ekran atlansa da (ör. Postman ile doğrudan istek) kural delinemez | Kural uygulama sunucusunda olsaydı sunucuyu atlayan her yol kuralı da atlardı |
+| **Next.js + TypeScript** | Sayfalar ve sunucu işlemleri (`"use server"`) tek projede; gizli anahtar yalnızca sunucuda kalır; TypeScript yazım hatalarını derlemede yakalar | Ayrı bir React + Node projesi iki ayrı uygulama demek |
+
+Bu yapı **sunucusuz (serverless) değildir**: veritabanı sürekli çalışan bir PostgreSQL sunucusudur; sunucuları biz değil Supabase yönetir. Doğru terim **BaaS (Backend as a Service)** ve **veritabanı merkezli mimaridir**.
 
 ---
 
@@ -63,7 +75,8 @@ atlas_trafo/
 ├─ docs/
 │  ├─ veritabani.md          # veritabanı dokümanı ve ER diyagramı
 │  ├─ ornek_veri.md          # örnek verideki kişiler, demo hesapları ve senaryolar
-│  └─ ekran_fonksiyonlari.md # ekranların çağırdığı RPC fonksiyonları (parametreler, örnekler)
+│  ├─ ekran_fonksiyonlari.md # ekranların çağırdığı RPC fonksiyonları (parametreler, örnekler)
+│  └─ diyagramlar.md        # rapor diyagramları: AS-IS, TO-BE, Use Case, DFD
 ├─ supabase/
 │  ├─ config.toml            # Supabase CLI ayarları
 │  ├─ migrations/            # sıra numaralı veritabanı değişiklikleri (mevcutlar asla değiştirilmez)
@@ -213,7 +226,7 @@ npm run dev                         # http://localhost:3000
 | `SUPABASE_SECRET_KEY` | Gizli anahtar; RLS'yi atlar. İK'nın kullanıcı hesabı açması gibi sunucu işlerinde | **Yalnızca sunucu** (`NEXT_PUBLIC_` öneki almaz) |
 | `SUPABASE_DB_URL` | Veritabanına doğrudan bağlantı | Yalnızca geliştirici bilgisayarı (testler) |
 
-Vercel'de ilk üç değişken **Project Settings → Environment Variables** bölümüne girilir.
+Uygulama yerelde çalıştığı için bu değişkenler yalnızca `.env.local`'e yazılır. Proje canlıya alınmaz; ileride Vercel'e yayınlanırsa ilk üç değişken **Project Settings → Environment Variables** bölümüne girilir.
 
 ---
 
@@ -287,8 +300,8 @@ Vercel'de ilk üç değişken **Project Settings → Environment Variables** bö
 | Kilitli ayda vardiya (T-93): plan onayı ve kayıt düzeltmesi reddi, saat düzeltmesi fark, açık ayda havuz (11 test) | ✅ |
 | Postman ile backend testi: 6 rol, oturumsuz istek, yetki, görevler ayrılığı, RLS, T-55 / T-73 (43 istek, 85 kontrol; `docs/postman_testi.md`) | ✅ |
 | Yük testi: gerçek ölçek (263 çalışan) ve 10 kat (1.946 çalışan); gece işi, 13 ekran sorgusu, 25 / 100 eşzamanlı kullanıcı (`docs/yuk_testi.md`) | ✅ |
-| Vercel'de yayın | ⬜ Yapılacak |
-| Rapor diyagramları (Use Case, DFD, AS-IS, TO-BE) | ⬜ Yapılacak |
+| Vercel'de yayın | ➖ Kapsam dışı (proje canlıya alınmaz; demo yerelden, veritabanı atlas-pdks-sunum) |
+| Rapor diyagramları (Use Case, DFD, AS-IS, TO-BE): [docs/diyagramlar.md](docs/diyagramlar.md) | ✅ |
 
 ---
 
@@ -300,7 +313,7 @@ Vercel'de ilk üç değişken **Project Settings → Environment Variables** bö
 - Commit mesajları Türkçe ve kısa: `feat(db): ...`, `fix: ...`, `docs: ...`, `test: ...`.
 - `supabase/migrations` altındaki mevcut dosyalar **asla değiştirilmez**; her değişiklik yeni numaralı dosyadır ve testiyle gelir.
 - Fonksiyonlarda her `UPDATE` / `DELETE` bir `WHERE` koşulu taşır (geçici tablolarda da). Ekrandan gelen isteklerde Supabase WHERE'siz olanları reddeder.
-- Gizli bilgiler (şifre, anahtar, bağlantı adresi) koda, loglara, ekran görüntülerine yazılmaz; yalnızca `.env.local` dosyasında ve Vercel ortam değişkenlerinde tutulur.
+- Gizli bilgiler (şifre, anahtar, bağlantı adresi) koda, loglara, ekran görüntülerine yazılmaz; yalnızca `.env.local` dosyasında tutulur.
 - `SUPABASE_SECRET_KEY` yalnızca sunucu tarafı kodda kullanılır, tarayıcıya gönderilmez.
 - Her tabloda RLS açıktır; yetki kontrolü veritabanında yapılır.
 - Kullanıcı girdisi SQL metnine eklenmez; veritabanına supabase-js sorgu oluşturucusu ve RPC ile erişilir.

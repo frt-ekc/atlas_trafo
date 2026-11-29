@@ -56,6 +56,43 @@ Seed'in 4 haneli demo kişileri olmadan (Elif Şen ve Ahmet Er burada İnsan Kay
 - **Son gün:** üretim hep 7 Aralık'a kadar yapılır, okutmalar `--bit`'te kesilir. Bu yüzden ortak günler birebir aynıdır ve vardiya planları 7 Aralık dahil hazırdır. `--bit`'ten sonrasına dosya, zimmet, rapor ve mazeret izni yazılmaz; önceden girilmiş yıllık izin kalabilir.
 - **Yazılı fazla mesai onayı:** çalışanların ~%90'ında (164), 5 Ocak 2026 imzalı; 2026'da girenlerde işe giriş tarihli.
 - **Kontrol bloğu:** `yukle.sql` sonunda; tutmazsa bütün yükleme geri alınır.
+- **Geçici kart havuzu:** GK-10 … GK-39 hepsi `gecici_kart` tablosuna girer (zimmetsiz okutma senaryosu için).
+
+### Sunum senaryoları (yalnızca `--kurulum`)
+
+Gerçek oranlarla neredeyse hiç oluşmayan durumlar, sunumda gösterilebilsin diye belirli kişilere ve günlere elle konur. Her biri dönemde 2–3 kez geçer; kişiler kadro dışındandır, mümkün olduğunca farklı departmanlardandır. Hangi kişide, hangi günde olduğu ve beklenen sonuç `veri/kurulum/ozet.md` içindeki **Sunum senaryoları** tablosundadır.
+
+- **Ana veriyi değiştirmez:** senaryolar ana üretimden sonra, kendi üreteciyle (tohum + 2) uygulanır. Ana üretecin sırası bozulmadığı için senaryo dışındaki bütün kayıtlar (çalışan, kart, plan, izin, İSG, diğer okutmalar) senaryosuz sürümle birebir aynıdır. Aynı tohumla sonuç her seferinde aynıdır.
+- **`--bit`'ten bağımsızdır:** günler Ekim ve Kasım'dan (ve 1–5 Aralık'tan) sabit aralıklarla seçilir; iki kurulumun ortak günleri aynıdır. `--bit 2026-11-29` kurulumunda Aralık günleri yoktur.
+- **Seed'li mod etkilenmez:** `--kurulum` verilmezse çıktı eskisiyle birebir aynıdır.
+
+| No | Durum | Nasıl konur | Beklenen (gece işinden sonra) |
+|---|---|---|---|
+| 1 | Geçici kart zimmetliyken asıl kart okutuldu | O gün geçici kartla gelir, öğlen yemekhanede asıl kartını okutur | `gecici_kart_cakisma` |
+| 2 | Geçici kart iade edilmedi | Zimmet açık kalır; ertesi iş günü asıl kartıyla gelir | `gecici_kart_iade_edilmedi` ve ertesi gün `gecici_kart_cakisma` |
+| 3 | Aynı ayda 3 kez kart unutma | Bir kişi Kasım'da 3 gün geçici kart alır | `sik_kart_unutma` |
+| 4 | Zimmetsiz geçici kart okutması | GK-34 kimseye verilmeden PDKS-1'de okutulur | `gecici_kart_zimmetsiz`; okutma `bilinmeyen_kart` işaretlenir |
+| 5 | İptal edilmiş (kayıp) kartla okutma | Önce eski kart, birkaç saniye sonra yeni kart okutulur | `iptal_kart_okutma` (İK); gün yeni kartla işlenir |
+| 6 | Hiçbir çalışana ait olmayan kart | Tanımsız 10 haneli numara PDKS'de okutulur | Uyarı yok; okutma `bilinmeyen_kart` işaretlenir, kimseye yazılmaz |
+| 7 | Vardiya uyuşmazlığı | Gündüzcü (08–17) ≈15:50–00:05 çalışır; ertesi gün de iş günüdür | Amir sorusu `vardiya_uyusmazligi` (öneri: Akşam 16–24) |
+| 8 | Okuyucu arızası | PDKS-3 (Ekim) ve PDKS-2 (Kasım) bir gün 05:30–18:00 arası okutma göndermez; kapı kayıtları normal | `ariza_suphesi` ve otomatik arıza kaydı; günler kapı kanıtıyla düzeltilir, kapı vardiya başlangıcından sonraysa amire sorulur |
+| 9 | İzinli günde okutma | İzinli bir günde vardiya saatlerinde kapı ve PDKS okutması | `izin_gununde_okutma`; gün izinli kalır |
+| 10 | Cumartesi plansız çalışma | Ekim, Kasım ve **5 Aralık** Cumartesi ≈08:00–13:00 | `plansiz_gun_calismasi`; plansız gün kaydı ve fazla mesai havuzu |
+| 11 | Günlük 11 saati aşan çalışma | 08:00 vardiyasında çıkış ≈20:45 (net ≈11 sa 45 dk) | `fm_gunluk_sinir_asildi` ve `fm_plansiz_calisma`, havuz |
+| 12 | Kart paylaşımı | Bobinaj'da aynı vardiyadaki iki kişinin kartı PDKS-2'de 2–3 sn arayla: Kasım'da 6 gün, 1–4 Aralık'ta 4 gün | Kasım: `kart_paylasim_suphesi` (5. günde, İK kararı). Aralık: 4 gün, uyarı yok; 5. gün 7 Aralık demosunda yapılır (çift o gün V1 vardiyasındadır) |
+
+Not: Gündüz vardiyasının okutma penceresi bitişten 4 saat sonra (21:00) kapanır. 11 saat senaryosunda çıkış bu yüzden 21:00'den öncedir; daha geç bir çıkış görülmez, gün "çıkış yok" sorusuna düşer.
+
+**Doğrulama (29 Kasım 2026, yerel deneme veritabanları, seed'li veritabanına dokunmadan):** iki kurulum da (`--bit 2026-11-29` ve `--bit 2026-12-05`) kontrol bloğundan geçti, gece işi 60 / 66 gün `basarili`. 12 senaryonun hepsi beklenen uyarıyı ya da soruyu üretti. Toplamlar:
+
+| | `--bit 2026-11-29` | `--bit 2026-12-05` |
+|---|---:|---:|
+| Okutma | 43169 | 48354 |
+| Gün kaydı | 7304 | 8195 |
+| Düzeltme | 286 | 304 |
+| Soru | 40 | 44 |
+| Havuz | 41 | 46 |
+| Uyarı | 144 | 154 |
 
 ## Gerçeğe benzerlik ölçütleri
 
@@ -85,7 +122,7 @@ Seed'in 4 haneli demo kişileri olmadan (Elif Şen ve Ahmet Er burada İnsan Kay
 | Geç kalma (6–45 dk) / erken çıkış | %3 / %1 | Geç kalma, erken çıkış dakikası |
 | Vardiya sonrası 30–120 dk kalma | %0,7 | Onaysız fazla mesai havuzu |
 | Haber vermeden gelmeme | %0,3 | Amire soru (`hic_kayit_yok`), karar İK'da |
-| Kart unutma → geçici kart (GK-10 … GK-39) | %0,25 | Okutma çalışana yazılır |
+| Kart unutma → geçici kart (GK-10 … GK-33; GK-34 … GK-39 senaryolara ayrılmıştır) | %0,25 | Okutma çalışana yazılır |
 | İzin (yıllık, rapor, mazeret, ücretsiz) | kişilerin ~%13'ü | Gün "izinli" |
 | İSG belgesi dolmuş / 30 gün içinde doluyor | %1 / %2 | İSG uyarıları |
 | Depo çalışanının Boyahane kapısından geçmesi | birkaç kez | `yetkisiz_bolge_okutmasi` |

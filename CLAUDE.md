@@ -17,7 +17,7 @@ Claude Code bu dosyayı her oturumda okur. Buradaki kurallar her istekte geçerl
 - Kart unutana güvenlikten zimmetli geçici kart (`gecici_kart`, `gecici_kart_zimmet`).
 - Frontend: Next.js + TypeScript, Tailwind CSS + shadcn/ui. Veri bağlantısı: supabase-js; fonksiyonlar RPC ile çağrılır.
 - CSV okuma: Papa Parse · PDF döküm: @react-pdf/renderer · Excel çıktısı: SheetJS.
-- Gece işi pg_cron ile her gece çalışır; demoda ekrandaki butonla da tetiklenir. Yayın: Vercel.
+- Gece işi pg_cron ile her gece çalışır; demoda ekrandaki butonla da tetiklenir. Yayın yok: proje canlıya alınmaz, demo yerelden açılır (veritabanı: Supabase sunum projesi atlas-pdks-sunum).
 - Raporlama: ayrı araç yok; yönetici paneli (departman özeti), puantaj Excel'i, ERP aktarımı ve PDF döküm.
 
 ## 2. Değişmez veritabanı kuralları
