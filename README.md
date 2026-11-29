@@ -284,6 +284,7 @@ Vercel'de ilk üç değişken **Project Settings → Environment Variables** bö
 | Zorla kilit izi (T-92): gerekçe zorunlu, iz ve özet, değiştirilemez, amir göremez (18 test) | ✅ |
 | Kilitli ayda vardiya (T-93): plan onayı ve kayıt düzeltmesi reddi, saat düzeltmesi fark, açık ayda havuz (11 test) | ✅ |
 | Postman ile backend testi: 6 rol, oturumsuz istek, yetki, görevler ayrılığı, RLS, T-55 / T-73 (43 istek, 85 kontrol; `docs/postman_testi.md`) | ✅ |
+| Yük testi: gerçek ölçek (263 çalışan) ve 10 kat (1.946 çalışan); gece işi, 13 ekran sorgusu, 25 / 100 eşzamanlı kullanıcı (`docs/yuk_testi.md`) | ✅ |
 | Vercel'de yayın | ⬜ Yapılacak |
 | Rapor diyagramları (Use Case, DFD, AS-IS, TO-BE) | ⬜ Yapılacak |
 
