@@ -1,139 +1,183 @@
 # Demo akışı (7 Aralık 2026, Pazartesi)
 
-Demo canlı sistemde (atlas-pdks) yalnızca **sahte veriyle** yapılır. Kasım 2026'nın tamamı önceden gece işinden geçmiştir (`docs/canli_kurulum.md`). 7 Aralık'ın okutmaları demo sırasında `demo/` klasöründeki dört CSV ile yüklenir.
+Demo canlı sistemde (**atlas-pdks-sunum**) yalnızca **sahte veriyle** yapılır. 1 Ekim–5 Aralık önceden gece işinden geçmiştir. 7 Aralık'ın okutmaları demoda `demo/` klasöründeki dosyalarla yüklenir.
 
-> **Ay kilidi canlıda gösterilmez; yerelde ekran görüntüsüyle anlatılır.**
-> Kilit geri açılamaz ve Kasım'ın bilerek açık bırakılmış 4 sorusu var. Provada da, demoda da canlıda **Ayı kilitle** düğmesine basılmaz.
+- Dosyalar `node scripts/sentetik_veri.mjs --demo` ile üretilir: tohum 20261001, 6 Aralık kurulumuyla aynı kişiler ve kartlar.
+- Kişi, kart ve satırların tam listesi `demo/ozet.md` dosyasındadır.
+
+> **Ay kilidi canlıda gösterilmez; yerelde ekran görüntüsüyle anlatılır.** Kilit geri açılamaz. Provada da demoda da canlıda **Ayı kilitle** düğmesine basılmaz.
 
 ## Hazırlık
-- **Demodan önceki akşam:** canlı kurulum doğrulanmış olmalı (`docs/canli_kurulum.md` 7. adım).
-- **Prova yerelde yapılır.** 7 Aralık dosyaları canlıya provada yüklenirse demo günü "Bu dosya daha önce yüklenmiş." hatası çıkar ve 7 Aralık soruları önceden açılmış olur. Canlıda prova yapıldıysa canlı yeniden kurulur.
-- **Ekran görüntüleri:** ay kilidi bölümünün görüntüleri önceden yerelde alınır (bkz. son bölüm).
-- **Dosyalar:** `demo/pdks_20261207.csv`, `kapi_20261207.csv`, `yemekhane_20261207.csv`, `servis_20261207.csv`, sunum bilgisayarında hazır olmalı.
-- **Hesaplar:** demo hesaplarının şifreleri hesabı açan kişidedir; bu belgeye yazılmaz.
 
-| Kısa ad | E-posta | Rol |
+- **Canlıda 6 Aralık kurulumu yapılmış olmalı:** `--bit 2026-12-05`, gece işi 1 Ekim–5 Aralık `basarili | 66` (`docs/canli_kurulum.md`). Demo dosyaları 29 Kasım kurulumuyla kullanılmaz; 1–5 Aralık eksik kalır ve kart paylaşımının ilk 4 Aralık günü olmaz.
+- **Prova yalnızca yerelde yapılır:** repo kökünde `node scripts/demo_prova.mjs` (aşağıda). 7 Aralık dosyaları canlıya provada yüklenirse demo günü "Bu dosya daha önce yüklenmiş." hatası çıkar ve sorular önceden açılmış olur. Canlıda prova yapıldıysa canlı yeniden kurulur.
+- **Dosyalar sunum bilgisayarında hazır olmalı:** `demo/` altındaki 7 CSV. Dosyanın günü adından okunur; adlar değiştirilmez.
+- **Gün kuralı:** 7 Aralık dosyaları ekrandan ancak 7 Aralık'ta yüklenir. Dosyanın günü bugünden ileri olamaz (T-18). Satırları başka bir güne ait dosya reddedilir (T-17).
+- **Şifreler bu belgeye yazılmaz.** Hesapları açan kişidedir.
+
+### Demoda kullanılan hesaplar
+
+| Rol | Kişi | E-posta | Demoda ne yapar |
+|---|---|---|---|
+| ik | Elif Şen (İK uzmanı) | `elif.sen@atlastrafo.example.com` | Dosya yükleme, gece işi, uyarılar, sorulara İK kararı, fazla mesai |
+| ik | Ahmet Er (İK müdürü) | `ahmet.er@atlastrafo.example.com` | Elif'in kendi kaydındaki işlemler (görevler ayrılığı) |
+| amir | Aylin Kaplan (Ar-Ge amiri) | `aylin.kaplan@atlastrafo.example.com` | Senaryo 3'ün sorusu |
+| amir | Volkan Şimşek (Bakım amiri) | `volkan.simsek@atlastrafo.example.com` | Senaryo 4'ün sorusu |
+| amir | Rıza Kalkan (Genel müdür) | `riza.kalkan@atlastrafo.example.com` | Senaryo 5'in sorusu (Üst Yönetim'in amiri) |
+| amir | Levent Sarı (Üretim müdürü) | `levent.sari@atlastrafo.example.com` | Senaryo 6: Montaj amirinin kendi kaydına soru |
+| amir | Hasan Yılmaz (Montaj amiri) | `hasan.yilmaz@atlastrafo.example.com` | Kendi kaydının sorusunu **göremediğini** göstermek |
+| guvenlik | Recep Bayram | `recep.bayram@atlastrafo.example.com` | Geçici kart (canlı, ekrandan) |
+| isg | Tuba Erkoç | `tuba.erkoc@atlastrafo.example.com` | İSG ekranı, yetkisiz bölge girişi |
+| yonetici | Nur Tekin (Fabrika müdürü) | `nur.tekin@atlastrafo.example.com` | Salt okunur özet |
+| admin | Alper Çınar | `alper.cinar@atlastrafo.example.com` | Kullanıcılar ve ayarlar; çalışan kayıtlarını görmez |
+
+Bütün hesaplar en altta, "Demo kullanıcıları" tablosunda.
+
+## 1. Dosyaları yükleme (İK: Elif Şen → Veri aktarımı)
+
+Sırayla yüklenir. Önce 6 Aralık dosyaları gelir: Pazartesi 00:00 vardiyası Pazar 23:xx'te girer, gece işi bu girişleri 6 Aralık dosyasında arar.
+
+| Sıra | Dosya | Satır | İçerik |
+|---:|---|---:|---|
+| 1 | `pdks_20261206.csv` | 15 | 7 Aralık 00:00–08:00 vardiyasına (15 kişi) Pazar 23:40–23:54 girişleri |
+| 2 | `kapi_20261206.csv` | 15 | Aynı kişilerin turnike girişleri |
+| 3 | `servis_20261206.csv` | 9 | Aynı kişilerden servisle gelenler |
+| 4 | `pdks_20261207.csv` | 312 | 7 Aralık'ın PDKS okutmaları (23:59'a kadar) |
+| 5 | `kapi_20261207.csv` | 321 | Turnike ve İSG bölge kapıları |
+| 6 | `yemekhane_20261207.csv` | 136 | Yemekhane |
+| 7 | `servis_20261207.csv` | 172 | Servis biniş ve inişleri |
+
+- Ekran yüklemeden önce satırları denetler ve özet gösterir.
+- **Elif Şen'in kendi kartı** PDKS ve kapı dosyalarında var. Dosya reddedilmez; her dosya için bir `kendi_okutmasi_yuklendi` uyarısı yazılır (2 uyarı, T-13). Görevler ayrılığını anlatmak için iyi bir örnektir.
+
+## 2. Gece işi (İK → Veri aktarımı → Gece işlemini başlat)
+
+Başlangıç ve bitiş **07.12.2026**. Yalnızca 7 Aralık çalıştırılır; 6 Aralık Pazar'dır, planlı vardiya yoktur.
+
+**Beklenen sonuç özeti** (yerel provada ölçüldü):
+
+| Gün kaydı | Kanıtla düzeltme | Amir sorusu | Okutma işareti | Hesaplanan gün | Soru eskale | Arıza |
+|---:|---:|---:|---:|---:|---:|---:|
+| 145 | 2 | 4 | 3 | 140 | 3 | 0 |
+
+- **Gün kayıtları:** 7 Aralık'ta 178 kişi planlı. 145'inin gün kaydı açılır: 140 tamam, 4 soru bekliyor, 1 izinli.
+- **Açılmayan 33 gün:** 16–24 (13), 14–22 (10) ve 22–06 (10) vardiyalarının çıkışı 8 Aralık'ta. O dosya gelmeden gün açılmaz; soru da açılmaz.
+- **Gece vardiyası (00:00–08:00, 15 kişi):** hepsi "tamam". Pazar gecesi girişleri 6 Aralık dosyasından bulunur, **"giriş yok" sorusu açılmaz**.
+- **Dosya yükleme ve gece işinden sonra yeni uyarılar (10):**
+  - Senaryolardan: `kart_paylasim_suphesi` 1, `iptal_kart_okutma` 1, `yetkisiz_bolge_okutmasi` 1, `fm_plansiz_calisma` 1.
+  - Yüklemeden: `kendi_okutmasi_yuklendi` 2.
+  - Olağan işleyişten: `soru_eskale` 3 (1–2 Aralık sorularının süresi doldu), `isg_belgesi_suresi_dolmus` 1.
+
+## 3. 7 Aralık senaryoları
+
+Her senaryo bir kişide. Kişiler kadro dışındandır; 6. senaryo bilerek bir amirdir. 7 Aralık'ın olağan günündeki rastgele hatalar dosyalardan temizlenmiştir, ekranda yalnızca bu senaryolar görünür.
+
+| No | Durum | Kişi | Sicil | Departman · vardiya | Kart | Dosyada | Sonuç | Ekran · hesap |
+|---|---|---|---|---|---|---|---|---|
+| 1 | PDKS girişi yok, kapı girişi var | Hüseyin Can Altun | 20120006 | Montaj · 08–17 | 0011998559 | PDKS girişi yok; kapı 07:42 | **Kanıtla düzeltme:** giriş 08:00 (kapı + yürüme payı vardiya başından önce), gün tamam 480 dk | İK → Çalışanlar → gün ayrıntısı (düzeltme izi, gerekçe "Kapı kaydı 07:42 …") |
+| 2 | PDKS çıkışı yok, servis binişi var | Bayram Can | 20240010 | Kalite · 08–17 | 0009535983 | PDKS ve kapı çıkışı yok; SRV-4 biniş 17:12 | **Kanıtla düzeltme:** çıkış 17:12 (servis kaydı), gün tamam | İK → Çalışanlar → gün ayrıntısı |
+| 3 | Çıkışa dair hiçbir kayıt yok | Mücahit Köse | 20190008 | Ar-Ge · 08:30–18:00 | 0013385992 | Giriş 08:24; çıkış yok | **Amire soru** `cikis_yok` | Aylin Kaplan → Sorularım |
+| 4 | Geç giriş, PDKS yok, kapı vardiya başından sonra | Kerem Şahinoğlu | 20220023 | Bakım · 08–16 | 0012324063 | PDKS girişi yok; kapı 08:22 | **Amire soru** `kanit_vardiya_sonrasi` (öneri kapı + 5 dk) | Volkan Şimşek → Sorularım |
+| 5 | Hiç gelmedi (planı var, izni yok) | Şerife Dervişoğlu | 20100001 | Üst Yönetim · 08:30–18:00 | 0002700827 | Hiçbir kayıt yok | **Amire soru** `hic_kayit_yok`; devamsızlık kararı İK'da | Rıza Kalkan → Sorularım; sonra İK → Sorular |
+| 6 | Amirin kendi kaydında çıkış yok | Hasan Yılmaz | 20040014 | Montaj amiri · 08–17 | 0012847521 | Giriş 07:47; çıkış yok | **Soru üst amire gider:** `cikis_yok` → Levent Sarı (görevler ayrılığı) | Levent Sarı → Sorularım; Hasan'ın Sorularım'ında görünmez |
+| 7 | Girişi iki kez okuttu | Osman Aksoy | 20250004 | Boyahane · 08–16 | 0011024510 | 07:57 girişi birkaç saniye sonra yeniden | İkinci okutma `mukerrer` işaretlenir, sayılmaz; gün tamam 420 dk | Ekranda ayrı liste yok: gün normal hesaplanır, işaret `okutma_isareti` tablosunda |
+| 8 | Kayıp bildirilmiş eski kartla okuttu | Yusuf Altun | 20190031 | Depo · 08–16 | eski 0009094011 · yeni 0014897792 | 07:46: önce eski kart, sonra yeni kart | `iptal_kart_okutma` uyarısı; eski kartın okutması sayılmaz, gün yeni kartla tamam | İK → Uyarılar |
+| 9 | Tanımsız kart numarası | — | — | — | 0001665965 | PDKS-1 10:42 | Uyarı yok: kart kimseye ait değil. Okutma `bilinmeyen_kart` işaretlenir, kimseye yazılmaz | Ekranda ayrı liste yok: işaret `okutma_isareti` tablosunda |
+| 10 | Belirgin geç kalma ve erken çıkış | Okan Aytekin | 20240028 | Kalite · 08–17 | 0013567322 | Giriş 09:20, çıkış 15:40 | Gün tamam, soru yok; **geç kalma 80 dk, erken çıkış 79 dk**, çalışma 350 dk | İK → Çalışanlar; Puantaj |
+| 11 | Vardiya sonrası ≈1 saat kaldı | Ahmet Can Gül | 20190009 | Finans · 08:30–18:00 | 0005583563 | Çıkış 19:05 | **Onaysız fazla mesai havuzu** (65 dk, İK kararı); `fm_plansiz_calisma` uyarısı | İK → Fazla mesai |
+| 12 | Yetkisiz İSG bölgesine giriş | Eren Sarı | 20210026 | Depo · 08–16 | 0006345509 | BOYA-KAPI 11:06 | `yetkisiz_bolge_okutmasi` uyarısı (Depo'nun Boyahane yetkisi yok) | Tuba Erkoç → İSG; İK → Uyarılar |
+| 13 | Kart paylaşımının 5. günü | Mustafa Özdemir ve Muhammet Emin Bakır | 20190018 · 20180028 | Bobinaj · 06–14 | 0003611022 · 0011543373 | PDKS-2 05:35:34 ve 05:35:37 (o dakikada başka okutma yok) | **Aralık için yeni** `kart_paylasim_suphesi`: 5 gün (1–4 ve 7 Aralık). Kasım'daki uyarı (6 gün) ayrıdır | İK → Uyarılar → karar ("paylaşım var" / "yanlış alarm", gerekçeyle) |
+
+### Önerilen anlatım sırası
+1. **İK, Uyarılar:** kart paylaşımı (13). Önce Kasım uyarısı (6 gün), sonra 7 Aralık ile oluşan Aralık uyarısı (5 gün). Sonra iptal kart (8) ve kendi okutmasını yükleme. Kart paylaşımında karar İK'dadır (KVKK m.11), sistem karar vermez.
+2. **İK, Çalışanlar:** 1 ve 2 (kanıtla düzeltme izi, silinemez). Ardından 10 (geç kalma ve erken çıkış dakikaları).
+3. **Amir soruları:**
+   - Aylin Kaplan (3): "Geldi, saat farklı" → çıkış saati girilir (ör. 18:10). Soru "cevaplandı" olur, gün hemen hesaplanır ("tamam").
+   - Volkan Şimşek (4): "Geldi, saat doğru" → giriş öneri saatiyle (08:27) yazılır, gün "tamam".
+   - Rıza Kalkan (5): "Gelmedi" → soru "İK kararı bekliyor" olur. **Amir devamsızlık kararı veremez.**
+4. **Görevler ayrılığı (6):** Hasan Yılmaz'la giriş yapılır; kendi sorusu Sorularım'da yoktur. Cevaplamaya kalkarsa veritabanı "Soru bulunamadı ya da size atanmamış." der. Levent Sarı'yla giriş yapılır; soru oradadır ("Geldi, saat farklı", ör. 17:05 → gün "tamam").
+5. **İK, Sorular:** Şerife Dervişoğlu (5) için İK kararı ("devamsız" ya da "geldi"), gerekçe yazılır.
+6. **İK, Fazla mesai:** Ahmet Can Gül (11), onaysız havuzda 65 dk; onay ya da ret.
+7. **İSG (Tuba Erkoç):** Eren Sarı'nın (12) Boyahane kapısından yetkisiz girişi.
+
+## 4. Kasım ve Ekim'deki sunum senaryoları
+
+`--kurulum` verisinde bilerek konmuş durumlar ekranlarda zaten vardır. Kişi ve günler `veri/kurulum/ozet.md` dosyasında ("Sunum senaryoları" tablosu), açıklaması `docs/sentetik_veri.md`'de. Uyarılar ekranında gösterilebilecekler:
+
+| Durum | Kişi (sicil) | Gün |
 |---|---|---|
-| İK | `elif.sen@atlastrafo.example.com` | ik |
-| Montaj amiri | `hasan.yilmaz@atlastrafo.example.com` | amir |
-| Güvenlik | `recep.bayram@atlastrafo.example.com` | guvenlik |
-| İSG | `tuba.erkoc@atlastrafo.example.com` | isg |
-| Fabrika müdürü | `nur.tekin@atlastrafo.example.com` | yonetici |
-| Sistem yöneticisi | `alper.cinar@atlastrafo.example.com` | admin |
+| Geçici kart zimmetliyken asıl kart okutuldu | İsmail Hakkı Özer (20240031) · İsmail Sarı (20240019) | 16.10 · 18.11 |
+| Geçici kart iade edilmedi (zimmet hâlâ açık) | Süleyman Şen (20260018, GK-37) · Sena Kılıçarslan (20220015, GK-38) | 30.10 · 02.11 |
+| Ayda 3 kez kart unutma | Ali İhsan Yıldırım (20230024) | Kasım |
+| Zimmetsiz geçici kart (GK-34) | — | 12.10 · 05.11 |
+| Okuyucu arızası şüphesi | PDKS-3 · PDKS-2 | 23.10 · 19.11 |
+| İzinli günde okutma | Ferda Kınıklı (20250010) · Yiğit Can (20130001) | 09.10 · 06.11 |
+| Cumartesi plansız çalışma | Berkay Altun (20240015) · Ramazan Kurt (20250016) · Eren Karaca (20220008) | 24.10 · 14.11 · 05.12 |
+| Günlük 11 saati aşan çalışma | Tamer Yılmaz (20260004) · İsmail Hakkı Kızılkaya (20260020) | 07.10 · 17.11 |
+| Vardiya uyuşmazlığı (soru) | Erdi Özkan (20260022) · Ufuk Gündoğan (20180007) | 08.10 · 24.11 |
 
-## Demo sırası
+## 5. Geçici kart (Güvenlik: Recep Bayram → Geçici kartlar, canlı)
 
-### 1. Sorun ve Kasım ayı (İK)
-- **Ana sayfa:** Kasım'ın özeti, açık sorular ve uyarılar.
-- **Uyarılar:** sistem karar vermez, İK'ya uyarı yazar. Gösterilecekler:
-  - geçici kart zimmetliyken asıl kartın okutulması (S6 İbrahim, S9 Burak);
-  - iade edilmeyen geçici kart (S9);
-  - ayda 3 kez kart unutma (S7 Osman);
-  - kart paylaşımı şüphesi (S11);
-  - zimmetsiz geçici kart (S23).
-- **Sorular:** Kasım'ın 4 açık sorusu (S2, S4, S19, S22). S22'de soru Montaj amiri Hasan'ın kendi kaydı olduğu için ona değil, üst amiri Levent Sarı'ya gitti (görevler ayrılığı).
-  - **Ekranda "eskale" ve "İK kararı bekliyor" görünür:** Kasım'ın tamamı gece işinden geçtiği için dördünün de cevap süresi dolmuştur. Soru önce amire, amir 3 günde cevaplamazsa üst amire, üst amir de 3 günde cevaplamazsa İK'ya gider (T-39). Kasım sonunda S2 ve S4 üst amir Levent Sarı'dan İK'ya geçmiş, S19 Levent'te, S22 İK'da (Elif Şen) görünür. Gece işi Aralık'ta her gece çalıştığı için 7 Aralık'ta S19 da İK'dadır (son cevabı 29.11, üst amirin süresi 02.12'de doldu). "Kime atanmış" sütunu bu yüzden yukarıdaki cümleden farklı görünebilir; anlatırken önce "ilk kime gitti", sonra "süresi dolunca kime geçti" söylenir.
+Demo dosyalarında geçici kart yoktur; bu bölüm ekrandan canlı yapılır.
+1. Sena Kılıçarslan'ın 2 Kasım'dan beri iade etmediği **GK-38**'i **iade al**. "İade edilmedi" uyarısının kaynağı kapanır.
+2. Boştaki bir kartı (ör. **GK-20**) hocaya özel çalışanlardan birine ver; kart o anın saatiyle zimmetlenir.
+3. Kart zimmetliyken aynı kartı başka bir çalışana vermeyi dene. Hata mesajı çakışan zimmeti söyler: "GK-20 kartı … verilmiş zimmetle çakışıyor (henüz iade edilmedi)." Bu adım iade almadan önce yapılır.
+4. GK-20'yi **iade al**. Demo bitmeden açık zimmet bırakılmaz. Süleyman Şen'in GK-37'si istenirse aynı şekilde iade alınır.
 
-### 2. Kart unutma (Kasım verisi + Güvenlik ekranı)
-Kart unutma Kasım'daki kayıtlarla anlatılır; 7 Aralık dosyalarında geçici kart yoktur.
+Not: Güvenlik görevlisi kendine kart veremez (görevler ayrılığı).
 
-**İK, Çalışanlar ekranı:**
-- **İbrahim Arslan (1007), 10 Kasım:** gün boyu GK-01 ile okuttu, okutmalar ona yazıldı.
-- **Osman Doğan (1008):** 11, 17 ve 19 Kasım'da geçici kart aldı.
+## 6. Hocaya özel: 4 temiz çalışan
 
-**Güvenlik hesabı, Geçici kartlar ekranı:**
-1. Burak Kurt'un (1010) 18 Kasım'dan beri iade etmediği **GK-02**'yi **iade al** (S9 kapanır).
-2. Osman'a **GK-01**'i ver: kart o anın saatiyle zimmetlenir.
-3. **Kart Osman'dayken** aynı GK-01'i başka bir çalışana vermeyi dene: hata mesajı çakışan zimmeti söyler, örneğin "GK-01 kartı Osman Doğan'a … verilmiş zimmetle çakışıyor (henüz iade edilmedi)." Bu adım iade almadan önce yapılmalıdır; kart iade edildikten sonra mesaj çıkmaz.
-4. Osman'dan GK-01'i **iade al**. Demo bitmeden açık zimmet bırakılmaz.
+Hiçbir senaryoya karışmamışlardır. Dönem boyunca (1 Ekim–7 Aralık) soru, uyarı ya da düzeltme üreten bir günleri yoktur; izinleri, geçici kartları ve yakında dolacak İSG belgeleri de yoktur. Hoca istediği birini seçip PDF dökümünü ya da gün ayrıntısını inceleyebilir.
 
-### 3. 7 Aralık dosyalarını yükleme ve gece işi (İK, Veri aktarımı)
-1. **Dosya yükle:** dört dosya sırayla yüklenir. Gün dosya adından okunur (07.12.2026). Ekran yüklemeden önce satırları denetler ve özet gösterir.
-   - Not (T-18): dosyanın günü bugünden ileri olamaz; 7 Aralık dosyaları ekrandan ancak 7 Aralık'ta (ya da sonra) yüklenir. Daha önceki provada ekran "Dosyanın günü (07.12.2026) bugünden ileri olamaz" der. Satırları başka bir güne ait dosya da reddedilir (T-17).
-2. **Gece işlemini başlat:** başlangıç ve bitiş 07.12.2026.
-3. **Beklenen özet:** 10 gün kaydı, 2 kanıtla düzeltme, 2 amir sorusu, 8 hesaplanan gün, yeni uyarı yok.
+| Ad soyad | Sicil | Departman | Vardiya | Kart | Servis |
+|---|---|---|---|---|---|
+| Mustafa Kaynak | 20090002 | Kalite Kontrol ve YG Test Laboratuvarı | 08–17 | 0007297047 | — |
+| Kemal Erkan | 20170013 | Aktif Kısım ve Montaj | 08–17 | 0013760106 | SRV-2 |
+| İlkay Okur | 20190027 | Kalite Kontrol ve YG Test Laboratuvarı | 08–17 | 0012696134 | SRV-7 |
+| Çağan Ünal | 20260006 | Aktif Kısım ve Montaj | 08–17 | 0009999966 | SRV-5 |
 
-7 Aralık'ta yalnızca Montaj'ın 10 kişisi planlıdır (Gündüz 08:00–17:00):
+7 Aralık satırları (servis → kapı → PDKS → yemekhane → PDKS → kapı → servis) `demo/ozet.md` dosyasında, kişi başına bir tablo olarak. Gece işinden sonra dördünün de günü "tamam", 480 dk.
 
-| Kişi | Dosyada ne var | Gece işinin sonucu |
-|---|---|---|
-| Veli Çelik (1004) | PDKS girişi yok; kapı girişi 07:46 | **Kanıtla düzeltme:** giriş 08:00 (kapı + yürüme payı vardiya başından önce) |
-| Hüseyin Aydın (1006) | PDKS çıkışı yok; kapı çıkışı 17:09 | **Kanıtla düzeltme:** çıkış 17:09 |
-| Ali Demir (1003) | PDKS girişi yok; kapı girişi 08:24 | **Amire soru:** "kanıt vardiya başından sonra", öneri 08:29 |
-| Mustafa Şahin (1005) | Çıkışa dair hiçbir kayıt yok | **Amire soru:** "çıkış yok" |
-| Diğer 6 kişi | Normal gün | Tamam, 480 dk |
+## 7. Yönetici ve sistem yöneticisi
+- **Fabrika müdürü (Nur Tekin), ana sayfa:** İK özetinin salt okunur hâli; karar veremez.
+- **Sistem yöneticisi (Alper Çınar):** kullanıcılar ve ayarlar. Çalışanın gün kaydını, iznini ve puantajını göremez.
 
-**İK, Çalışanlar → Veli Çelik:** 7 Aralık girişinin yanında kaynak "kanıt", düzeltme izinde gerekçe görünür: "Kapı kaydı 07:46; giriş vardiya başlangıcı olarak kaydedildi". Düzeltme silinemez.
-
-### 4. Amire soru (Montaj amiri, Sorularım)
-1. **Ali:** "Geldi, saat doğru" → giriş 08:29 yazılır ve gün hemen hesaplanır.
-2. **Mustafa:** "Bilmiyorum" → soru İK kararına gider. Amir devamsızlık kararı veremez.
-
-### 5. İK kararı (İK, Sorular)
-1. Mustafa'nın sorusu: "devamsız değil", çıkış 17:00, gerekçe yazılır.
-2. **Sonuç** (cevap ve karar verilir verilmez hesaplanır; gece işini yeniden çalıştırmak gerekmez):
-   - Ali: geç kalma 29 dk, çalışma 451 dk.
-   - Mustafa: çalışma 480 dk.
-
-### 6. Fazla mesai, esnek mesai, puantaj (İK)
-**Fazla mesai ekranı, onaysız havuzda 4 kayıt İK kararı bekliyor:**
-- Ece Ateş: 150 dk. Onaylanırsa gün net 10 sa 30 dk olur (mola hariç); günlük 11 sa sınırının altında, etiket yok (T-64).
-- Merve Yücel: 100 dk, yazılı onayı yok ("Yazılı onay yok" etiketi).
-- Erkan Duman: 485 dk, 29 Kasım Pazar, yazılı onayı yok ("Yazılı onay yok" etiketi).
-
-**Puantaj (Kasım):**
-- Mehmet Kaya 22 Kasım Pazar: havuzda 551 dk İK onayı bekliyor (yazılı onayı var ama tatil çalışması İK onayı da ister, T-78). Onaylanırsa FM100 491 dk.
-- Esnek mesai farkı: Onur Baysal −152 dk, İrem Toprak +29 dk. İrem'in 18 Kasım girişi kapı kaydından 09:17 olarak yazıldı; amire soru gitmedi.
-- **Excel indir:** açık ay; FM50 / FM100 / gece / mola sütunları.
-
-**Çalışanlar → bir çalışan → PDF döküm:** çalışan isterse İK verir.
-
-### 7. İSG (İSG uzmanı, İSG ekranı)
-- **Uğur Keskin (5303):** İSG eğitimi 10 Kasım'da doldu. Uyarı yazıldı, kapı kilitlenmedi. YG Lab'a yetkili olduğu için bölge uyarısı yok.
-- **Taner Yazıcı (5302):** sağlık muayenesi 15 Aralık'ta doluyor.
-- **Selim Ünal (5402, Depo):** 19 Kasım'da Boyahane'ye yetkisiz girdi. Aynı kapıdan geçen Hakan Ekinci'ye (Boyahane) uyarı yok.
-
-### 8. Yönetici ve sistem yöneticisi
-- **Fabrika müdürü, ana sayfa:** İK özetinin salt okunur hâli. Her şeyi görür, karar veremez.
-  - Departman başına özet (`v_departman_ozet`) veritabanında hazır, ama henüz bir ekranda gösterilmiyor. Gökalp eklerse burada gösterilir.
-- **Sistem yöneticisi:** kullanıcılar ve ayarlar. Çalışanın gün kaydını, iznini ve puantajını göremez.
-
-### 9. Ay kilidi (ekran görüntüleriyle)
-Canlıda kilit yapılmaz. Yerelde alınmış görüntülerle anlatılır:
+## 8. Ay kilidi (ekran görüntüleriyle)
+Canlıda kilit yapılmaz. Görüntüler yerel prova veritabanında alınır (`atlas_prova`). Canlıda asla alınmaz.
 1. Kilitten önce Puantaj (açık ay).
-2. **Ayı kilitle** onayı.
+2. **Ayı kilitle** onayı ve kilit sonucu.
 3. Kilitli ayda ERP için CSV ve XML düğmeleri.
 4. Excel'in "Puantaj kodları" sayfası.
-5. Kilitten sonra gelen bir düzeltmenin sonraki aya fark satırı olarak yazılması (aşağıdaki nota bakın).
+5. Kilitten sonra gelen bir düzeltmenin sonraki aya fark satırı olarak yazılması: ekrandan alınamaz, sözlü anlatılır. Kasım kilitlendikten sonra Kasım'daki bir güne yapılan düzeltme `duzeltme` tablosuna `fark_satiri = true` ve hedef dönem Aralık olarak yazılır; Aralık kilitlenince puantaja fark satırı olarak girer. Ay, son günü geçmeden kilitlenemez (T-89).
 
-**Görüntüler nasıl alınır (yerelde, Fırat):**
-- Kasım'ı zorlamadan kilitlemek için önce bekleyenler kapatılır: 4 soru (S2, S4, S19, S22), havuzdaki 3 fazla mesai ve Okan'ın (S13) onay bekleyen geriye dönük planı. Bu planı İK uzmanı girdiği için İK müdürü onaylar. Zorla kilitlenirse kilit sonucu, geçilen kalemleri ve puantaja kodsuz giren gün sayısını gösterir. S13 (Okan) planı zorla da geçilmez; kilitten önce İK müdürü planı onaylamalı ya da reddetmeli.
-- **4 soruyu kim kapatır:** İK her açık soruya karar verebilir (son karar İK'da, T-39). Amir ya da üst amir soruyu yalnızca soru İK'ya geçmeden cevaplayabilir.
+## Prova (yerelde, tek komut)
 
-  | Soru | Kasım sonunda nerede | Kim kapatır |
-  |---|---|---|
-  | S2 (Ali Demir, 4 Kas) | İK (üst amir de cevaplamadı) | İK (Elif Şen) |
-  | S4 (Mustafa Şahin, 5 Kas) | İK (üst amir de cevaplamadı) | İK (Elif Şen) |
-  | S19 (Kaan Bulut, 25 Kas) | Levent Sarı | Bobinaj amiri Serkan Öztürk, Levent Sarı ya da İK. Hasan Bobinaj vekili olsa da bu soruyu cevaplayamaz (T-43) |
-  | S22 (Hasan Yılmaz, 26 Kas) | İK | Levent Sarı ya da İK (Elif Şen) |
+```bash
+node scripts/demo_prova.mjs
+```
 
-1. `supabase db reset` (örnek veriyle).
-2. Kasım'ı gece işinden geçir.
-3. Ekranları yerel Supabase'e bağlayıp aç.
-4. Görüntüleri al.
-5. Bitince yine `supabase db reset`.
-
-> **5. görüntü (fark satırı) ekrandan alınamaz.** Fark satırı, düzeltmenin yazıldığı sonraki ay (Aralık) kilitlenince puantajda oluşur. Ay, son günü geçmeden kilitlenemez (T-89, zorla da). Bu yüzden Aralık, 1 Ocak 2027'den önce ekrandan kilitlenemez. Seçenekler (karar Fırat'ın):
-> - Görüntüyü çıkarıp fark satırını sözlü anlatmak: Kasım kilitlendikten sonra Kasım'daki bir güne yapılan düzeltme `duzeltme` tablosuna `fark_satiri = true` ve hedef dönem Aralık olarak yazılır; Aralık kilitlenince puantaja fark satırı olarak girer.
-> - Aralık'ı yerelde, doğrudan veritabanı bağlantısıyla (psql) test tarihi ayarıyla kilitlemek (`set local pdks.test_bugun = '2027-01-05'`). Bu ayar yalnızca doğrudan bağlantıda geçerlidir, ekrandan çalışmaz; canlıda asla yapılmaz.
+- Yerel Supabase açık olmalı (`supabase start`).
+- Betik ayrı bir `atlas_prova` veritabanı kurar. Seed'li yerel veritabanına ve canlıya dokunmaz; bağlantı yerel değilse durur.
+- Sırayla:
+  1. 83 migration ve `supabase/canli/kurulum.sql`.
+  2. 6 Aralık kurulum verisi (`veri/prova/`, git'e girmez).
+  3. Gece işi 1 Ekim–5 Aralık.
+  4. 25 giriş hesabının taklidi.
+  5. `demo/` dosyaları Elif Şen oturumuyla `pdks.dosya_yukle`'ye (Veri aktarımı ekranının çağırdığı fonksiyon), bu belgedeki sırayla.
+  6. 7 Aralık gece işi ve sonuç özeti.
+- "Bugün" yalnızca bu deneme veritabanında `pdks.test_bugun` ile 6 ve 7 Aralık sayılır. 6 Aralık'tan önce yapılan provada, ileri tarihli rastgele bir zimmet yüklenebilsin diye zimmet zaman kuralı yükleme süresince kapatılır. Canlıda bu yollar yoktur.
+- Süre 3–4 dakika. Beklenen çıktı 2. bölümdeki özettir.
+- Prova veritabanı sonuçlarını doğrular; ekranlar ona bağlanmaz. Yerel ekranlar yerel Supabase'in kendi (`postgres`) veritabanını kullanır.
+- Yukarıdaki amir cevapları ve Hasan'ın kendi sorusunu cevaplayamaması provada ayrıca denendi ve geri alındı.
 
 ## Demodan sonra
-- Açık geçici kart zimmeti kalmadığı Güvenlik ekranından kontrol edilir.
+- Güvenlik ekranından açık geçici kart zimmeti kalmadığı kontrol edilir.
 - Canlıda hiçbir ay kilitlenmez.
 
 ## Demo kullanıcıları
 
-Bütün adresler sahtedir; example.com test için ayrılmış bir alan adıdır, e-posta gitmez.
+Bütün adresler sahtedir. example.com test için ayrılmış bir alan adıdır, e-posta gitmez.
 
 | E-posta | Ad soyad | Rol | Görev |
 |---|---|---|---|

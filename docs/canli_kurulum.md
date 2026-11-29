@@ -8,7 +8,7 @@ Canlı veritabanı (Supabase projesi **atlas-pdks**) **seed'siz** kurulur: yapı
 - Silinen yalnızca `pdks` şeması ve migration kaydıdır. **`auth.users` (giriş hesapları) korunur**, 25 hesap yeniden açılmaz.
 - **Kurulum gününden ileri tarihli okutma yüklenmez.** `--bit` en çok kurulumdan bir önceki gündür. Vardiya planları her kurulumda 7 Aralık 2026 dahil gelir.
 - Hiçbir ay canlıda kilitlenmez (bkz. `docs/demo_akisi.md`).
-- **Demo:** `docs/demo_akisi.md` ve `demo/` CSV'leri seed'in kişilerine (4 haneli sicil, `K1003` gibi kartlar) göre yazılmıştır. Bu kurulumdan sonra demo dosyaları ve akışı yeni sicil ve kartlara göre yenilenmeden kullanılamaz. 7 Aralık'ın planları hazırdır.
+- **Demo:** `demo/` dosyaları bu kurulumun verisiyle üretilir (`node scripts/sentetik_veri.mjs --demo`) ve 6 Aralık kurulumuyla (`--bit 2026-12-05`) kullanılır. Demo sırası ve senaryolar: `docs/demo_akisi.md`. 7 Aralık'ın planları hazırdır.
 
 ## 0. Hazırlık
 - `main` güncel olmalı; yerelde bütün testler seed ile geçmiş olmalı.

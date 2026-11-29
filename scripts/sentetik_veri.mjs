@@ -31,16 +31,20 @@ const arg = (ad, varsayilan) => {
   const i = process.argv.indexOf(`--${ad}`);
   return i > 0 ? process.argv[i + 1] : varsayilan;
 };
+// --demo: 7 Aralık demo dosyaları (demo/). Kurulumla aynı üretimi yapar, yalnızca 6 Aralık gecesi ve
+// 7 Aralık okutmalarını demo senaryolarıyla yazar. 6 Aralık kurulumuyla (--bit 2026-12-05) uyumludur.
+const DEMO = process.argv.includes("--demo") ? "2026-12-07" : null;
 // --kurulum: seed'siz kurulum. Verilmezse davranış ve çıktı eskisiyle birebir aynıdır.
-const KURULUM = process.argv.includes("--kurulum");
+const KURULUM = process.argv.includes("--kurulum") || Boolean(DEMO);
 const BAS = arg("bas", "2026-10-01");
-const BIT = arg("bit", KURULUM ? "2026-12-06" : "2026-10-31");
+const BIT = arg("bit", DEMO ? "2026-12-05" : KURULUM ? "2026-12-06" : "2026-10-31");
 // Kurulumda üretim hep bu güne kadar yapılır, okutmalar sonra --bit'te kesilir: --bit değişse de
 // ortak günler birebir aynı kalır ve demo gününün (7 Aralık) planları hazır olur.
 const KURULUM_PLAN_BIT = "2026-12-07";
 if (KURULUM && BIT > KURULUM_PLAN_BIT) throw new Error(`--kurulum için --bit en çok ${KURULUM_PLAN_BIT} olabilir.`);
 const TOHUM = Number(arg("tohum", "20261001"));
-const CIKTI = arg("cikti", KURULUM ? "veri/kurulum" : "veri/sentetik");
+const CIKTI = arg("cikti", DEMO ? "demo" : KURULUM ? "veri/kurulum" : "veri/sentetik");
+if (DEMO && BIT >= "2026-12-06") throw new Error("--demo, 6 Aralık kurulumuyla (--bit en çok 2026-12-05) kullanılır.");
 const BUGUN = arg("bugun", "2026-11-20"); // "aktif" alanı ve İSG belge tarihleri buna göre
 
 // Tohumlu rastgele sayı üreteci (mulberry32): aynı tohum → aynı veri
@@ -490,6 +494,20 @@ planlar.forEach(({ k, d, v }) => {
   }
 });
 
+// İSG belgeleri (dosyası 7. bölümde yazılır). Ana üreteçte okutmalardan hemen sonra gelir; demo seçimi de
+// bu tarihleri kullanır. Mavi yakada herkesin eğitimi ve muayenesi; birkaçının süresi doluyor / dolmuş
+const isg = [];
+let belgeSira = 0;
+aktifKisiler.filter((k) => k.dep.yaka === "mavi").forEach((k) => {
+  [["isg_egitimi", "E"], ["saglik_muayenesi", "M"]].forEach(([tur, kisa]) => {
+    const x = r();
+    const bitis = x < 0.01 ? gunEkle(bugun, -aralik(1, 40))       // süresi dolmuş
+      : x < 0.03 ? gunEkle(bugun, aralik(1, 30))                   // 30 gün içinde doluyor
+      : gunEkle(bugun, aralik(45, 900));
+    isg.push([k.sicil, tur, gunMetni(bitis), `ISG-${kisa}-${String(++belgeSira).padStart(5, "0")}`]);
+  });
+});
+
 // ---------------------------------------------------------------------
 // 6b. Sunum senaryoları (yalnızca --kurulum)
 //    Gerçek veride kendiliğinden pek oluşmayan durumlar, belirli kişilere ve günlere elle konur.
@@ -497,6 +515,9 @@ planlar.forEach(({ k, d, v }) => {
 //    senaryo dışındaki bütün kayıtlar eskisiyle birebir aynı kalır. Günler --bit'ten bağımsız seçilir.
 // ---------------------------------------------------------------------
 const senaryolar = []; // ozet.md "Sunum senaryoları" tablosu
+const demoSenaryolar = []; // --demo: demo/ozet.md
+const demoTemiz = [];
+let demoTemizlik = {};
 const silinecek = new Set(); // senaryonun kaldırdığı okutmalar
 const SENARYO_GK = ["GK-34", "GK-35", "GK-36", "GK-37", "GK-38", "GK-39"]; // yalnızca senaryolar kullanır
 if (KURULUM) {
@@ -733,6 +754,247 @@ if (KURULUM) {
       "Kasım: 5. günde kart_paylasim_suphesi (İK kararı). 1–4 Aralık: 4 gün, uyarı yok; 5. gün 7 Aralık demosunda");
   }
   senaryolar.sort((x, y) => x.no - y.no || x.gunler[0].localeCompare(y.gunler[0]));
+
+  // -------------------------------------------------------------------
+  // 6c. Demo günü (yalnızca --demo): 7 Aralık'ın olağan günü temizlenir, üstüne demo senaryoları konur.
+  //     Senaryo üretecinin devamını kullanır; --kurulum çıktısına hiç dokunmaz.
+  // -------------------------------------------------------------------
+  if (DEMO) {
+    const dGun = gun(DEMO);
+    const dMetin = DEMO;
+    const pencere = (k) => {
+      const v = planKodu.get(`${k.sicil}|${dMetin}`);
+      const [bs, bt] = VARDIYA[v];
+      const bas = v === "ESNEK" ? saatte(dGun, "08:00") : saatte(dGun, bs);
+      const bit = v === "ESNEK" ? saatte(dGun, "17:00") : saatte(v === "AKSAM_8" || v === "V3" ? gunEkle(dGun, 1) : dGun, bt);
+      return { v, bas, bit };
+    };
+    const gunOkutmalari = (k) => {
+      const { bas, bit } = pencere(k);
+      return okutmalar.filter((o) => o.kart === k.kart && !silinecek.has(o)
+        && o.zaman >= dkEkle(bas, -180) && o.zaman <= dkEkle(bit, 180));
+    };
+    const planli = aktifKisiler.filter((k) => planKodu.has(`${k.sicil}|${dMetin}`) && !izinli(k, dGun));
+
+    // a) Olağan günün rastgele hataları temizlenir: demo ekranında yalnızca senaryolar görünsün
+    const temizlik = {};
+    const temizSay = (ad) => { temizlik[ad] = (temizlik[ad] ?? 0) + 1; };
+    for (const z of zimmetler.filter((x) => x.verilis.slice(0, 10) === dMetin)) { // geçici kart günü: asıl kartla gelir
+      const k = kisiler.find((x) => x.sicil === z.sicil);
+      okutmalar.filter((o) => o.kart === z.kart && gunMetni(o.zaman) === dMetin).forEach((o) => { o.kart = k.kart; });
+      temizSay("gecici_kart_gunu");
+    }
+    for (const k of planli) {
+      const { v, bas, bit } = pencere(k);
+      let o = gunOkutmalari(k);
+      const pdks = (yon) => o.filter((x) => x.kaynak === "pdks" && x.yon === yon).sort((a, b) => a.zaman - b.zaman);
+      if (!o.length) {
+        const giris = dkEkle(bas, -sAralik(6, 14) - sr());
+        ekle("kapi", k.kapi, k.kart, dkEkle(giris, -sAralik(2, 5) - sr()), "giris");
+        ekle("pdks", k.dep.pdks, k.kart, giris, "giris");
+        ekle("pdks", k.dep.pdks, k.kart, dkEkle(bit, sAralik(1, 8) + sr()), "cikis");
+        ekle("kapi", k.kapi, k.kart, dkEkle(bit, sAralik(10, 14) + sr()), "cikis");
+        temizSay("devamsiz_gun");
+        continue;
+      }
+      const g = pdks("giris");
+      g.slice(1).forEach((x) => silinecek.add(x));
+      if (g.length > 1) temizSay("mukerrer_okutma");
+      if (!g.length) {
+        const kapi = o.find((x) => x.kaynak === "kapi" && x.yon === "giris" && x.okuyucu === k.kapi);
+        ekle("pdks", k.dep.pdks, k.kart, kapi ? dkEkle(kapi.zaman, sAralik(2, 5) + sr()) : dkEkle(bas, -sAralik(5, 10) - sr()), "giris");
+        temizSay("pdks_giris_eksik");
+      }
+      const c = pdks("cikis");
+      const kapiCikis = o.find((x) => x.kaynak === "kapi" && x.yon === "cikis");
+      if (!c.length) {
+        const zaman = kapiCikis ? dkEkle(kapiCikis.zaman, -sAralik(2, 4) - sr()) : dkEkle(bit, sAralik(1, 8) + sr());
+        ekle("pdks", k.dep.pdks, k.kart, zaman, "cikis");
+        if (!kapiCikis) ekle("kapi", k.kapi, k.kart, dkEkle(zaman, sAralik(2, 5) + sr()), "cikis");
+        temizSay(kapiCikis ? "pdks_cikis_eksik" : "cikis_hic_yok");
+      } else if (v !== "ESNEK" && c[0].zaman > dkEkle(bit, 15)) {
+        c[0].zaman = dkEkle(bit, sAralik(1, 8) + sr());
+        if (kapiCikis) kapiCikis.zaman = dkEkle(c[0].zaman, sAralik(2, 5) + sr());
+        temizSay("gec_cikis_fazla_mesai");
+      }
+      o = gunOkutmalari(k);
+      o.filter((x) => k.dep.ad === "Depo ve Sevkiyat" && x.okuyucu === "BOYA-KAPI").forEach((x) => { silinecek.add(x); temizSay("yetkisiz_bolge_gecisi"); });
+    }
+
+    // b) Demo senaryoları: her biri bir kişide, kadro dışından, mümkünse ayrı departmandan
+    kullanilanDep.clear();
+    // Senaryo kişisi o gün zamanında gelip zamanında çıkmış olmalı (rastgele geç kalma ekranı karıştırmasın)
+    const zamaninda = (x) => {
+      const { v, bas, bit } = pencere(x);
+      const o = gunOkutmalari(x).filter((y) => y.kaynak === "pdks");
+      const g = o.filter((y) => y.yon === "giris"), c = o.filter((y) => y.yon === "cikis");
+      return g.length === 1 && c.length === 1 && (v === "ESNEK" || (g[0].zaman < bas && c[0].zaman >= bit && c[0].zaman <= dkEkle(bit, 15)));
+    };
+    const demoAday = (x) => planKodu.has(`${x.sicil}|${dMetin}`) && !izinli(x, dGun) && zamaninda(x);
+    const gunduz08 = (x) => (x.duzen === "G" || x.duzen === "G8") && demoAday(x); // 08:00'de başlayan gündüz (08–17 / 08–16)
+    const gunduzHer = (x) => gunduzcu(x) && demoAday(x); // beyaz yaka 08:30–18:00 dahil
+    const bul = (k, kaynak, yon, okuyucu) => gunOkutmalari(k).filter((x) => x.kaynak === kaynak && (!yon || x.yon === yon)
+      && (!okuyucu || x.okuyucu === okuyucu)).sort((a, b) => a.zaman - b.zaman);
+    const sil = (dizi) => dizi.forEach((x) => silinecek.add(x));
+    const demoYaz = (no, durum, k, kart, ne, beklenen, ekran) => demoSenaryolar.push({
+      no, durum, kisi: k ? `${k.ad} ${k.soyad}` : "—", sicil: k?.sicil ?? "—", departman: k?.dep.ad ?? "—",
+      vardiya: k ? planKodu.get(`${k.sicil}|${dMetin}`) : "—", kart, ne, beklenen, ekran });
+    const saat = (z) => zamanMetni(z).slice(11, 16);
+
+    { // 1. PDKS girişi yok, kapı girişi vardiya başından önce → kanıtla düzeltme
+      const k = kisiSec(gunduz08);
+      sil(bul(k, "pdks", "giris"));
+      const kapi = bul(k, "kapi", "giris", k.kapi)[0];
+      kapi.zaman = dkEkle(saatte(dGun, "07:40"), sAralik(0, 10) + sr());
+      demoYaz(1, "PDKS girişi yok, kapı girişi var", k, k.kart, `PDKS girişi yok; kapı ${saat(kapi.zaman)}`,
+        "Kanıtla düzeltme: giriş 08:00 (kapı + yürüme payı vardiya başından önce)", "İK → Çalışanlar (gün ayrıntısı, düzeltme izi)");
+    }
+    { // 2. PDKS çıkışı yok, servis binişi var → kanıtla düzeltme
+      const k = kisiSec((x) => gunduz08(x) && x.servis, false, true);
+      sil(bul(k, "pdks", "cikis"));
+      sil(bul(k, "kapi", "cikis"));
+      let srv = bul(k, "servis", "cikis")[0];
+      if (!srv) { ekle("servis", k.servis, k.kart, dkEkle(saatte(dGun, "17:12"), sAralik(0, 4) + sr()), "cikis"); srv = bul(k, "servis", "cikis")[0]; }
+      demoYaz(2, "PDKS çıkışı yok, servis binişi var", k, k.kart, `PDKS ve kapı çıkışı yok; ${k.servis} biniş ${saat(srv.zaman)}`,
+        "Kanıtla düzeltme: çıkış servis saatinden", "İK → Çalışanlar (gün ayrıntısı, düzeltme izi)");
+    }
+    { // 3. Çıkışa dair hiçbir kayıt yok → amire soru
+      const k = kisiSec(gunduzHer);
+      sil(bul(k, "pdks", "cikis")); sil(bul(k, "kapi", "cikis"));
+      demoYaz(3, "Çıkışa dair hiçbir kayıt yok", k, k.kart, "PDKS ve kapı çıkışı yok", "Amire soru: cikis_yok", "Departman amiri → Sorularım");
+    }
+    { // 4. Kanıt vardiya başından sonra → amire soru
+      const k = kisiSec(gunduz08);
+      sil(bul(k, "pdks", "giris"));
+      const kapi = bul(k, "kapi", "giris", k.kapi)[0];
+      kapi.zaman = dkEkle(saatte(dGun, "08:20"), sAralik(0, 8) + sr());
+      demoYaz(4, "Geç giriş: PDKS yok, kapı vardiya başından sonra", k, k.kart, `PDKS girişi yok; kapı ${saat(kapi.zaman)}`,
+        "Amire soru: kanit_vardiya_sonrasi (öneri: kapı + 5 dk)", "Departman amiri → Sorularım");
+    }
+    { // 5. Hiç gelmedi → amire soru
+      const k = kisiSec(gunduzHer);
+      sil(gunOkutmalari(k));
+      demoYaz(5, "Hiç gelmedi (planı var, izni yok)", k, k.kart, "Hiçbir kayıt yok", "Amire soru: hic_kayit_yok; devamsızlık kararı İK'da", "Departman amiri → Sorularım");
+    }
+    { // 6. Amirin kendi kaydında çıkış yok → soru üst amirine gider (görevler ayrılığı)
+      const k = kisiler.find((x) => x.kadro?.eposta === BOBINAJ_VEKILI); // Montaj amiri
+      if (!demoAday(k)) throw new Error("Montaj amiri 7 Aralık'ta planlı değil");
+      sil(bul(k, "pdks", "cikis")); sil(bul(k, "kapi", "cikis")); sil(bul(k, "servis", "cikis"));
+      demoYaz(6, "Amirin kendi kaydında çıkış yok", k, k.kart, "Çıkışa dair kayıt yok",
+        `Soru amirin kendisine değil, üst amiri ${MAVI_UST_AMIR.split("@")[0]} hesabına gider`, "Üst amir → Sorularım");
+    }
+    { // 7. Mükerrer okutma
+      const k = kisiSec(gunduzHer);
+      const g = bul(k, "pdks", "giris")[0];
+      ekle("pdks", g.okuyucu, k.kart, snEkle(g.zaman, sAralik(15, 40)), "giris");
+      demoYaz(7, "Girişi iki kez okuttu", k, k.kart, `${saat(g.zaman)} girişi birkaç saniye sonra yeniden`, "İkinci okutma mukerrer işaretlenir, sayılmaz; gün normal", "Ekranda ayrı liste yok: gün normal hesaplanır, işaret okutma_isareti tablosunda");
+    }
+    { // 8. İptal (kayıp) kartla okutma
+      const eski = new Map(kartlar.filter((c) => c.durum === "iptal" && c.neden === "kayip").map((c) => [c.sicil, c]));
+      const k = kisiSec((x) => eski.has(x.sicil) && demoAday(x) && bul(x, "pdks", "giris").some((o) => gunMetni(o.zaman) === dMetin), false, true);
+      const g = bul(k, "pdks", "giris")[0];
+      ekle("pdks", g.okuyucu, eski.get(k.sicil).no, snEkle(g.zaman, -sAralik(8, 20)), "giris");
+      demoYaz(8, "Kayıp bildirilmiş eski kartla okuttu", k, `eski ${eski.get(k.sicil).no} · yeni ${k.kart}`,
+        `${saat(g.zaman)}: önce eski kart, sonra yeni kart`, "iptal_kart_okutma uyarısı; okutma iptal_kart işaretlenir", "İK → Uyarılar");
+    }
+    { // 9. Tanımsız kart
+      let no;
+      do no = String(sAralik(1_000_000, 16_777_215)).padStart(10, "0"); while (kullanilanKart.has(no));
+      kullanilanKart.add(no);
+      const z = dkEkle(saatte(dGun, "10:30"), sAralik(0, 30) + sr());
+      ekle("pdks", "PDKS-1", no, z, "giris");
+      demoYaz(9, "Tanımsız kart numarası", null, no, `PDKS-1 ${saat(z)}`, "Uyarı yok; okutma bilinmeyen_kart işaretlenir, kimseye yazılmaz", "Ekranda ayrı liste yok: işaret okutma_isareti tablosunda");
+    }
+    { // 10. Belirgin geç kalma ve erken çıkış
+      const k = kisiSec(gunduz08);
+      const giris = dkEkle(saatte(dGun, "09:20"), sr()), cikis = dkEkle(pencere(k).bit, -80 + sr());
+      bul(k, "pdks", "giris")[0].zaman = giris;
+      bul(k, "kapi", "giris", k.kapi)[0].zaman = dkEkle(giris, -sAralik(3, 5));
+      bul(k, "pdks", "cikis")[0].zaman = cikis;
+      bul(k, "kapi", "cikis")[0].zaman = dkEkle(cikis, sAralik(3, 5));
+      bul(k, "yemekhane").filter((x) => x.zaman < giris || x.zaman > cikis).forEach((x) => silinecek.add(x));
+      demoYaz(10, "Belirgin geç kalma ve erken çıkış", k, k.kart, `Giriş 09:20, çıkış ${saat(cikis)}`,
+        "Gün tamam; geç kalma ≈80 dk ve erken çıkış ≈80 dk hesaplanır, soru yok", "İK → Çalışanlar, Puantaj");
+    }
+    { // 11. Vardiya sonrası 1 saat → onaysız fazla mesai havuzu
+      const k = kisiSec(gunduzHer);
+      const cikis = dkEkle(pencere(k).bit, 60 + sAralik(0, 5) + sr());
+      bul(k, "pdks", "cikis")[0].zaman = cikis;
+      bul(k, "kapi", "cikis")[0].zaman = dkEkle(cikis, sAralik(2, 4) + sr());
+      demoYaz(11, "Vardiya sonrası ≈1 saat kaldı", k, k.kart, `Çıkış ${saat(cikis)}`,
+        "Fazla mesai havuzu (İK kararı); fm_plansiz_calisma ya da fm_onay_yok uyarısı", "İK → Fazla mesai");
+    }
+    { // 12. Yetkisiz İSG bölgesine giriş
+      const k = kisiSec((x) => x.dep.ad === "Depo ve Sevkiyat" && demoAday(x), false, true); // servisle gelen de olabilir
+      const z = dkEkle(saatte(dGun, "10:45"), sAralik(0, 40) + sr());
+      ekle("kapi", "BOYA-KAPI", k.kart, z, "giris");
+      demoYaz(12, "Yetkisiz İSG bölgesine giriş (Boyahane kapısı)", k, k.kart, `BOYA-KAPI ${saat(z)}`, "yetkisiz_bolge_okutmasi uyarısı", "İSG uzmanı → İSG; İK → Uyarılar");
+    }
+    { // 13. Kart paylaşımının 5. günü: PDKS-2'de art arda, o dakikada başka okutma yok
+      const a = kisiler.find((x) => x.sicil === "20180028"), b = kisiler.find((x) => x.sicil === "20190018");
+      if (!a || !b || planKodu.get(`${a.sicil}|${dMetin}`) !== "V1" || planKodu.get(`${b.sicil}|${dMetin}`) !== "V1") throw new Error("Paylaşım çifti 7 Aralık V1'de değil");
+      const ag = bul(a, "pdks", "giris")[0], bg = bul(b, "pdks", "giris")[0];
+      const dolu = (dk) => okutmalar.some((o) => o.okuyucu === "PDKS-2" && o !== ag && o !== bg && !silinecek.has(o)
+        && o.zaman >= dk && o.zaman < dkEkle(dk, 1));
+      const dakika = [...Array(21).keys()].map((i) => saatte(dGun, `05:${String(35 + i).padStart(2, "0")}`)).find((dk) => !dolu(dk));
+      if (!dakika) throw new Error("PDKS-2'de boş dakika yok");
+      ag.zaman = snEkle(dakika, sAralik(10, 40));
+      bg.zaman = snEkle(ag.zaman, sAralik(2, 3));
+      for (const [k, g] of [[a, ag], [b, bg]]) {
+        const kapi = bul(k, "kapi", "giris", k.kapi)[0];
+        if (kapi && kapi.zaman > dkEkle(g.zaman, -1)) kapi.zaman = dkEkle(g.zaman, -sAralik(2, 4) - sr());
+      }
+      kullanilan.add(a); kullanilan.add(b);
+      demoYaz(13, `Kart paylaşımının 5. günü (${a.ad} ${a.soyad} ${a.sicil} ile)`, b, `${b.kart} · ${a.kart}`,
+        `PDKS-2 ${zamanMetni(ag.zaman).slice(11)} ve ${zamanMetni(bg.zaman).slice(11)} (o dakikada başka okutma yok)`,
+        "Aralık için yeni kart_paylasim_suphesi (5 gün: 1–4 ve 7 Aralık); karar İK'da", "İK → Uyarılar (kart paylaşımı kararı)");
+    }
+    // 14. Hocaya özel 4 temiz çalışan: hiçbir senaryoda yok, gündüz vardiyası, bütün kayıtları eksiksiz
+    {
+      const tam = (k) => {
+        const { bas, bit } = pencere(k);
+        const g = bul(k, "pdks", "giris"), c = bul(k, "pdks", "cikis");
+        return g.length === 1 && c.length === 1 && g[0].zaman < bas && c[0].zaman > bit
+          && bul(k, "kapi", "giris", k.kapi).length === 1 && bul(k, "kapi", "cikis").length === 1 && bul(k, "yemekhane").length === 1
+          && (!k.servis || bul(k, "servis").length === 2) && gunOkutmalari(k).length === (k.servis ? 7 : 5);
+      };
+      // Dönem boyunca soru, uyarı ya da düzeltme üretecek bir günü yok: PDKS giriş ve çıkışı hep var, vardiya sonrası
+      // kalmamış, yetkisiz bölgeye girmemiş; izni, geçici kartı, yakında dolacak İSG belgesi yok. (Geç kalma, erken
+      // çıkış ve mükerrer okutma soru ya da uyarı üretmez, sayılmaz.)
+      const indeks = new Map();
+      okutmalar.forEach((o) => {
+        if (silinecek.has(o)) return;
+        const a = `${o.kart}|${gunMetni(o.zaman)}`;
+        if (!indeks.has(a)) indeks.set(a, []);
+        indeks.get(a).push(o);
+      });
+      const hepTemiz = (k) => planlar.filter((p) => p.k === k && p.d <= dGun && !ARIFE.has(gunMetni(p.d))).every((p) => {
+        const [bs, bt] = VARDIYA[p.v];
+        const bas = saatte(p.d, bs), bit = saatte(p.d, bt);
+        const o = indeks.get(`${k.kart}|${gunMetni(p.d)}`) ?? [];
+        const n = (kaynak, yon) => o.filter((x) => x.kaynak === kaynak && x.yon === yon);
+        const g = n("pdks", "giris"), c = n("pdks", "cikis");
+        return g.length >= 1 && c.length >= 1 && c[c.length - 1].zaman <= dkEkle(bit, 15)
+          && n("kapi", "giris").length >= 1 && n("kapi", "cikis").length === 1 && !o.some((x) => x.okuyucu === "BOYA-KAPI" && k.dep.ad === "Depo ve Sevkiyat");
+      });
+      const isgTemiz = (k) => isg.filter((b) => b[0] === k.sicil).every((b) => b[2] > "2027-01-31");
+      const aday = aktifKisiler.filter((k) => temelAday(k, true) && ["G", "G8"].includes(k.duzen) && demoAday(k) && !k.izin
+        && zimmetsizKisi(k) && isgTemiz(k) && tam(k) && hepTemiz(k)).sort((x, y) => x.sicil.localeCompare(y.sicil));
+      if (aday.length < 4) throw new Error(`Hocaya özel için yeterli temiz çalışan yok (${aday.length})`);
+      const servisli = aday.filter((k) => k.servis);
+      const secilen = [sSec(servisli)];
+      while (secilen.length < 4) {
+        const kalan = aday.filter((k) => !secilen.includes(k) && !secilen.some((x) => x.dep === k.dep));
+        secilen.push(sSec(kalan.length ? kalan : aday.filter((k) => !secilen.includes(k))));
+      }
+      secilen.sort((x, y) => x.sicil.localeCompare(y.sicil)).forEach((k) => {
+        kullanilan.add(k);
+        demoTemiz.push({ k, vardiya: planKodu.get(`${k.sicil}|${dMetin}`),
+          satirlar: gunOkutmalari(k).sort((x, y) => x.zaman - y.zaman) });
+      });
+    }
+    demoTemizlik = temizlik;
+  }
 }
 
 // Aynı okuyucu + kart + zaman (saniye) iki kez olamaz (veritabanında unique)
@@ -750,6 +1012,70 @@ if (KURULUM) {
   // İleri tarihli rapor ve mazeret bilinemez; yıllık / ücretsiz izin önceden girilmiş olabilir
   const gecerli = izinler.filter((i) => i.bas <= BIT || !["rapor", "mazeret"].includes(i.tur));
   izinler.splice(0, izinler.length, ...gecerli);
+}
+
+// ---------------------------------------------------------------------
+// 7a. Demo dosyaları (yalnızca --demo): 6 Aralık gecesi (00:00 vardiyasına Pazar 23:xx girişleri) ve 7 Aralık
+// ---------------------------------------------------------------------
+if (DEMO) {
+  rmSync(CIKTI, { recursive: true, force: true });
+  mkdirSync(CIKTI, { recursive: true });
+  const onceki = gunMetni(gunEkle(gun(DEMO), -1));
+  const tum = [...benzersiz.values()].sort((a, b) => a.zaman - b.zaman);
+  const dosyaSatir = {};
+  const plan = new Map(planlar.map((p) => [`${p.k.kart}|${gunMetni(p.d)}`, p.v]));
+  for (const [g, kaynaklar] of [[onceki, ["pdks", "kapi", "servis"]], [DEMO, ["pdks", "kapi", "yemekhane", "servis"]]]) {
+    const gunun = tum.filter((o) => gunMetni(o.zaman) === g);
+    if (g === onceki) {
+      // Önceki günün okutmaları yalnızca ertesi sabahın 00:00 vardiyasına girenler olmalı
+      const yanlis = gunun.filter((o) => plan.get(`${o.kart}|${DEMO}`) !== "GECE_8" || !kaynaklar.includes(o.kaynak));
+      if (yanlis.length) throw new Error(`${onceki} okutmalarında gece vardiyası dışı satır var: ${yanlis.length}`);
+    }
+    for (const kaynak of kaynaklar) {
+      const satirlar = gunun.filter((o) => o.kaynak === kaynak);
+      const ad = `${kaynak}_${g.replaceAll("-", "")}.csv`;
+      writeFileSync(join(CIKTI, ad), ["okuyucu;kart_no;zaman;yon",
+        ...satirlar.map((o) => `${o.okuyucu};${o.kart};${zamanMetni(o.zaman)};${o.yon ?? ""}`)].join("\n") + "\n", "utf8");
+      dosyaSatir[ad] = satirlar.length;
+    }
+  }
+  const planSayisi = {};
+  planlar.filter((p) => gunMetni(p.d) === DEMO).forEach((p) => { planSayisi[p.v] = (planSayisi[p.v] ?? 0) + 1; });
+  const md = `# Demo dosyaları (${DEMO})
+
+Üretildi: \`node scripts/sentetik_veri.mjs --demo\` (tohum ${TOHUM}). Uyumlu kurulum: \`--kurulum --bas ${BAS} --bit ${BIT}\` (6 Aralık kurulumu). Ayrıntı ve demo sırası: \`docs/demo_akisi.md\`.
+
+## Dosyalar (yükleme sırası)
+
+| Sıra | Dosya | Satır |
+|---:|---|---:|
+${Object.entries(dosyaSatir).map(([ad, n], i) => `| ${i + 1} | \`${ad}\` | ${n} |`).join("\n")}
+
+${onceki} dosyaları yalnızca ${DEMO} 00:00 vardiyasına (GECE_8) Pazar gecesi girenlerin okutmalarıdır. ${DEMO} dosyaları günün 23:59'una kadar olan okutmalardır; ertesi sabahki çıkışlar (16–24 ve 22–06 vardiyaları) dosyada yoktur, o günler ertesi günün dosyasını bekler.
+
+**Planlı vardiyalar (${DEMO}):** ${Object.entries(planSayisi).sort().map(([v, n]) => `${v} ${n}`).join(", ")} (toplam ${Object.values(planSayisi).reduce((a, b) => a + b, 0)}).
+
+**Olağan günün temizlenen rastgele hataları** (demo ekranında yalnızca senaryolar görünsün diye): ${Object.entries(demoTemizlik).map(([a, n]) => `${a} ${n}`).join(", ") || "yok"}.
+
+## Demo senaryoları
+
+| No | Durum | Kişi | Sicil | Departman | Vardiya | Kart | Dosyada | Beklenen | Ekran |
+|---|---|---|---|---|---|---|---|---|---|
+${demoSenaryolar.map((x) => `| ${x.no} | ${x.durum} | ${x.kisi} | ${x.sicil} | ${x.departman} | ${x.vardiya} | ${x.kart} | ${x.ne} | ${x.beklenen} | ${x.ekran} |`).join("\n")}
+
+## Hocaya özel: 4 temiz çalışan
+
+Hiçbir senaryoda yok; ${DEMO} günü bütün kayıtları eksiksiz.
+
+| Ad soyad | Sicil | Departman | Vardiya | Kart | Servis |
+|---|---|---|---|---|---|
+${demoTemiz.map(({ k, vardiya }) => `| ${k.ad} ${k.soyad} | ${k.sicil} | ${k.dep.ad} | ${vardiya} | ${k.kart} | ${k.servis ?? "—"} |`).join("\n")}
+
+${demoTemiz.map(({ k, satirlar }) => `### ${k.ad} ${k.soyad} (${k.sicil})\n\n| Kaynak | Okuyucu | Zaman | Yön |\n|---|---|---|---|\n${satirlar.map((o) => `| ${o.kaynak} | ${o.okuyucu} | ${zamanMetni(o.zaman)} | ${o.yon ?? "—"} |`).join("\n")}`).join("\n\n")}
+`;
+  writeFileSync(join(CIKTI, "ozet.md"), md, "utf8");
+  console.log(md);
+  process.exit(0);
 }
 
 // ---------------------------------------------------------------------
@@ -774,18 +1100,6 @@ yaz("izinler.csv", ["sicil_no", "tur", "baslangic", "bitis", "aciklama"],
 yaz("gecici_kart_zimmet.csv", ["gecici_kart_no", "sicil_no", "verilis_zamani", "iade_zamani"],
   zimmetler.map((z) => [z.kart, z.sicil, z.verilis, z.iade]));
 
-// İSG belgeleri: mavi yakada herkesin eğitimi ve muayenesi; birkaçının süresi doluyor / dolmuş
-const isg = [];
-let belgeSira = 0;
-aktifKisiler.filter((k) => k.dep.yaka === "mavi").forEach((k) => {
-  [["isg_egitimi", "E"], ["saglik_muayenesi", "M"]].forEach(([tur, kisa]) => {
-    const x = r();
-    const bitis = x < 0.01 ? gunEkle(bugun, -aralik(1, 40))       // süresi dolmuş
-      : x < 0.03 ? gunEkle(bugun, aralik(1, 30))                   // 30 gün içinde doluyor
-      : gunEkle(bugun, aralik(45, 900));
-    isg.push([k.sicil, tur, gunMetni(bitis), `ISG-${kisa}-${String(++belgeSira).padStart(5, "0")}`]);
-  });
-});
 yaz("isg_belgeleri.csv", ["sicil_no", "tur", "gecerlilik_bitis", "belge_no"], isg);
 
 // Yazılı fazla mesai onayı (yalnızca kurulum): çalışanların ~%90'ında, 2026 yılbaşı imzalı; yıl içinde

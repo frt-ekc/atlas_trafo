@@ -94,6 +94,27 @@ Not: Gündüz vardiyasının okutma penceresi bitişten 4 saat sonra (21:00) kap
 | Havuz | 41 | 46 |
 | Uyarı | 144 | 154 |
 
+## Demo dosyaları (`--demo`)
+
+```bash
+node scripts/sentetik_veri.mjs --demo
+```
+
+7 Aralık demosunun dosyalarını `demo/` klasörüne yazar; klasördeki eski dosyalar silinir. Dosyalar repoya girer. Demo sırası, senaryolar ve hesaplar: `docs/demo_akisi.md`.
+
+- **Kurulumla aynı üretimdir.** `--kurulum` ile aynı kişiler, kartlar ve planlar üretilir, sunum senaryoları da konur. Üretim zaten 7 Aralık'a kadar yapıldığı için demo günü bu üretimin kendi günüdür. 6 Aralık kurulumuyla (`--bit 2026-12-05`) uyumludur; `--bit` 6 Aralık ya da sonrasıysa durur.
+- **Yazılan dosyalar:**
+  - `pdks_20261206.csv`, `kapi_20261206.csv`, `servis_20261206.csv`: yalnızca 7 Aralık 00:00 vardiyasına Pazar 23:xx'te girenler. Başka satır varsa üretim durur.
+  - `pdks_`, `kapi_`, `yemekhane_`, `servis_20261207.csv`: 7 Aralık 23:59'a kadar. 8 Aralık sabahındaki çıkışlar yoktur; ekran bugünden ileri tarihli satırı kabul etmez.
+  - `ozet.md`: yükleme sırası, senaryolar, hocaya özel çalışanlar ve satırları.
+- **Olağan gün temizlenir:** 7 Aralık'ın rastgele hataları düzeltilir, ekranda yalnızca demo senaryoları görünür. Bunlar eksik PDKS okutması, mükerrer giriş, haber vermeden gelmeme, vardiya sonrası kalma, geçici kartlı gün ve Depo'nun Boyahane geçişidir. Kaç tanesinin temizlendiği `ozet.md`'de yazar. Geç kalma ve erken çıkış soru ya da uyarı üretmediği için olduğu gibi kalır.
+- **Senaryolar:** 13 senaryo ve 4 temiz çalışan konur. Seçim, sunum senaryolarının üretecinin devamıyla yapılır. Senaryo kişileri kadro dışındandır (6. senaryo bilerek Montaj amiridir), o gün zamanında gelmiş olanlardan ve mümkünse farklı departmanlardan seçilir.
+- **Temiz çalışan ölçütü:** dönem boyunca soru, uyarı ya da düzeltme üretecek günü olmamalı; izni, geçici kartı ve 2027 Ocak sonundan önce dolacak İSG belgesi de olmamalı.
+- **Geçici kart senaryosu yoktur:** demoda güvenlik hesabıyla ekrandan canlı gösterilir.
+- **`--kurulum` çıktısı değişmez.** Demo kodu yalnızca `--demo` ile çalışır. İSG belgelerinin üretimi demo seçimi için okutmalardan hemen sonraya alındı; ana üretecin sırası aynı kaldığı için 29 Kasım ve 6 Aralık kurulumlarının ve seed'li modun bütün dosyaları birebir aynıdır (dosya dosya karşılaştırıldı).
+
+**Prova:** `node scripts/demo_prova.mjs` yerelde ayrı bir veritabanı kurar, 6 Aralık kurulumunu yükler, demo dosyalarını Veri aktarımı ekranının çağırdığı `pdks.dosya_yukle` ile yükler ve 7 Aralık gece işini çalıştırır. Ayrıntı ve beklenen özet: `docs/demo_akisi.md`.
+
 ## Gerçeğe benzerlik ölçütleri
 
 | Alan | Nasıl üretildi |
