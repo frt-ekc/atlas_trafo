@@ -58,7 +58,7 @@ Hesaplar Supabase Auth'ta (Authentication → Add user) aşağıdaki e-postalarl
 | `recep.bayram@atlastrafo.example.com` | Recep Bayram (4003) | guvenlik | Çalışan listesi, geçici kartlar |
 | `nur.tekin@atlastrafo.example.com` | Nur Tekin (4004) | yonetici | Her şey (yalnızca okur) |
 | `tuba.erkoc@atlastrafo.example.com` | Tuba Erkoç (6602) | isg | Çalışan listesi, departmanlar, İSG belgeleri, bölge yetkileri, İSG / bölge uyarıları |
-| `alper.cinar@atlastrafo.example.com` | Alper Çınar (6802) | admin | Kullanıcılar, çalışan listesi, ayarlar, okuyucular, gece işi durumu; çalışan kayıtlarını (gün kaydı, izin, puantaj) görmez |
+| `alper.cinar@atlastrafo.example.com` | Alper Çınar (6802) | admin | Kullanıcılar, çalışan listesi (yalnızca aktif çalışanın sicil, ad, soyad, departmanı; T-80), ayarlar, okuyucular, gece işi durumu; çalışan kayıtlarını (gün kaydı, izin, puantaj, işe giriş / çıkış) görmez |
 
 Yeni departmanların amirleri (`baris.yalcin@atlastrafo.example.com`, `aylin.kaplan@atlastrafo.example.com` … `riza.kalkan@atlastrafo.example.com`) de `kullanici` tablosunda tanımlıdır; sorular onlara gider. Demo için Auth hesabı açmak zorunlu değildir.
 

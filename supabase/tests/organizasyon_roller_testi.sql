@@ -78,8 +78,10 @@ select test.hata('tanımsız rol girilemez', 'check',
 -- 2) Görünürlük (RLS) ------------------------------------------------------------------
 set local role authenticated;
 select test.oturum('or_admin@ornek.test');
-select test.dogrula('admin kullanıcıları, çalışanları, ayarları, okuyucuları ve gece işini görür',
-    (select count(*) >= 4 from pdks.kullanici) and (select count(*) >= 7 from pdks.calisan)
+-- T-80 (20261231230000): admin çalışanları calisan'dan değil, yalnızca aktif olanları v_calisan_admin'den görür
+select test.dogrula('admin kullanıcıları, (aktif) çalışanları, ayarları, okuyucuları ve gece işini görür',
+    (select count(*) >= 4 from pdks.kullanici) and (select count(*) >= 7 from pdks.v_calisan_admin)
+    and (select count(*) = 0 from pdks.calisan)
     and (select count(*) > 0 from pdks.ayar) and (select count(*) > 0 from pdks.ayar_gecmisi)
     and has_table_privilege('pdks.okuyucu', 'select') and has_table_privilege('pdks.gece_isi', 'select'));
 select test.dogrula('admin çalışan kayıtlarını göremez (gün kaydı, izin, düzeltme, uyarı, puantaj)',
@@ -96,7 +98,7 @@ select test.dogrula('İSG uzmanı gün kaydı, izin, ayar ve diğer kullanıcıl
 -- 3) Admin karar veremez -------------------------------------------------------------------
 select test.oturum('or_admin@ornek.test');
 select test.hata('admin gün kaydı düzeltemez', 'yetkiniz yok',
-    format($$select pdks.kayit_duzelt(%s, 'durum', 'devamsiz', 'Admin denemesi')$$, (select id from pdks.calisan limit 1)));
+    format($$select pdks.kayit_duzelt(%s, 'durum', 'devamsiz', 'Admin denemesi')$$, (select id from pdks.v_calisan_admin limit 1)));
 select test.hata('admin devamsızlık kararı veremez', 'yetkiniz yok', $$select pdks.soru_ik_karari(1, true, 'Admin denemesi')$$);
 select test.hata('admin itiraza karar veremez', 'yetkiniz yok', $$select pdks.itiraz_karar(1, false, 'Admin denemesi')$$);
 select test.hata('admin izin giremez', 'yetkiniz yok',

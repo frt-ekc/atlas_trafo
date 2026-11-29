@@ -2,10 +2,24 @@
 
 import { revalidatePath } from "next/cache";
 import type { IslemSonucu } from "@/lib/islem-sonucu";
-import { kararAl, metinAl, rpcCagir, sayiAl, sicildenCalisan } from "@/lib/supabase/rpc";
+import { kararAl, metinAl, rpcCagir, sayiAl } from "@/lib/supabase/rpc";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 
 const ROLLER = ["amir", "ik", "guvenlik", "yonetici", "isg", "admin"];
+
+// Hesap açılacak çalışanı sicilden bulur. Admin calisan tablosunu okuyamaz (T-80); v_calisan_admin yalnızca
+// aktif çalışanları verir. Bulunamayan sicil için ayrılmış mı, hiç yok mu ayrımı yapılmaz (çıkış bilgisi İK'dadır).
+async function hesapAcilacakCalisan(
+  form: FormData,
+): Promise<{ tamam: true; calisan: { id: number; adSoyad: string } } | { tamam: false; mesaj: string }> {
+  const sicil = metinAl(form, "sicil")?.split(/\s+/)[0] ?? null;
+  if (!sicil) return { tamam: false, mesaj: "Çalışanın sicil numarası girilmelidir." };
+  const supabase = await sunucuIstemcisi();
+  const { data, error } = await supabase.from("v_calisan_admin").select("id, ad, soyad").eq("sicil_no", sicil).maybeSingle();
+  if (error) return { tamam: false, mesaj: "Çalışan aranamadı. Lütfen tekrar deneyin." };
+  if (!data) return { tamam: false, mesaj: `${sicil} sicil numaralı aktif bir çalışan bulunamadı.` };
+  return { tamam: true, calisan: { id: data.id, adSoyad: `${data.ad} ${data.soyad}` } };
+}
 
 // Sistem yöneticisi sisteme girecek kişiyi tanımlar. Giriş hesabı Supabase Auth'ta aynı e-postayla
 // açılır; hesap zaten varsa hemen bağlanır. Admin kendine hesap açamaz (görevler ayrılığı).
@@ -16,7 +30,7 @@ export async function kullaniciEkle(_onceki: IslemSonucu, form: FormData): Promi
   if (!eposta) return { durum: "hata", mesaj: "E-posta adresi girilmelidir." };
   if (!rol || !ROLLER.includes(rol)) return { durum: "hata", mesaj: "Rol seçilmelidir." };
 
-  const bulunan = await sicildenCalisan(form);
+  const bulunan = await hesapAcilacakCalisan(form);
   if (!bulunan.tamam) return { durum: "hata", mesaj: bulunan.mesaj };
 
   const sonuc = await rpcCagir<number>("kullanici_ekle", {

@@ -73,7 +73,8 @@ begin
         where pdks.tum_veriyi_gorur() or pdks.amirin_calisani_mi(calisan_id);
     when 'calisan' then
         select coalesce(array_agg(id order by id), '{}') into v from pdks.calisan
-        where pdks.oturum_rolu() in ('admin', 'isg', 'guvenlik') or pdks.tum_veriyi_gorur()
+        -- T-80 (20261231230000): admin artık calisan'ı görmez; v_calisan_admin'den okur
+        where pdks.oturum_rolu() in ('isg', 'guvenlik') or pdks.tum_veriyi_gorur()
            or departman_id = any (pdks.oturum_departmanlari());
     when 'amir_sorusu' then
         select coalesce(array_agg(id order by id), '{}') into v from pdks.amir_sorusu

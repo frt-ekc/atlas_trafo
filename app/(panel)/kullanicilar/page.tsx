@@ -28,8 +28,12 @@ type Kullanici = {
   aktif: boolean;
   ust_amir_id: number | null;
   auth_kullanici_id: string | null;
+  calisan_id: number | null;
   calisan: { sicil_no: string } | null;
 };
+
+// Admin calisan tablosunu okuyamaz (T-80); aktif çalışanların sicil, ad, soyadı v_calisan_admin'den gelir.
+type AdminCalisani = { id: number; sicil_no: string; ad: string; soyad: string };
 
 // Sistem yöneticisi: kimin hangi rolle gireceğini yönetir. Çalışan kayıtları üzerinde karar veremez;
 // kendi hesabını değiştiremez (görevler ayrılığı). İK yalnızca onay bekleyen rol değişikliklerini görür (T-72).
@@ -46,7 +50,7 @@ export default async function KullanicilarSayfasi({ searchParams }: PageProps<"/
     supabase
       .from("rol_onerisi")
       .select(
-        "id, kullanici_id, oneren_id, eski_rol, yeni_rol, yeni_hesap, aktif_yap, oneri_zamani, " +
+        "id, kullanici_id, calisan_id, oneren_id, eski_rol, yeni_rol, yeni_hesap, aktif_yap, oneri_zamani, " +
           "kullanici:kullanici!kullanici_id(ad_soyad, eposta), calisan:calisan_id(sicil_no, ad, soyad), " +
           "oneren:kullanici!oneren_id(ad_soyad)",
       )
@@ -63,19 +67,30 @@ export default async function KullanicilarSayfasi({ searchParams }: PageProps<"/
     );
   }
 
-  const [kullanicilar, calisanlar] = await Promise.all([
-    tumSatirlar<Kullanici>((bas, son) =>
+  const [hamKullanicilar, adminCalisanlari] = await Promise.all([
+    tumSatirlar<Omit<Kullanici, "calisan">>((bas, son) =>
       supabase
         .from("kullanici")
-        .select("id, ad_soyad, eposta, rol, aktif, ust_amir_id, auth_kullanici_id, calisan:calisan_id(sicil_no)")
+        .select("id, ad_soyad, eposta, rol, aktif, ust_amir_id, auth_kullanici_id, calisan_id")
         .order("rol")
         .order("ad_soyad")
         .range(bas, son),
     ),
-    tumSatirlar<ListeCalisani>((bas, son) =>
-      supabase.from("calisan").select("sicil_no, ad, soyad").eq("aktif", true).order("sicil_no").range(bas, son),
+    tumSatirlar<AdminCalisani>((bas, son) =>
+      supabase.from("v_calisan_admin").select("id, sicil_no, ad, soyad").order("sicil_no").range(bas, son),
     ),
   ]);
+  // Sicil yalnızca aktif çalışan için görünür; ayrılmış çalışanın (pasif) hesabında sicil boş kalır
+  const calisanById = new Map(adminCalisanlari.map((c) => [c.id, c]));
+  const kullanicilar: Kullanici[] = hamKullanicilar.map((k) => {
+    const c = k.calisan_id ? calisanById.get(k.calisan_id) : undefined;
+    return { ...k, calisan: c ? { sicil_no: c.sicil_no } : null };
+  });
+  const calisanlar: ListeCalisani[] = adminCalisanlari.map(({ sicil_no, ad, soyad }) => ({ sicil_no, ad, soyad }));
+  const adminOnerileri = oneriler.map((o) => {
+    const c = o.calisan_id ? calisanById.get(o.calisan_id) : undefined;
+    return { ...o, calisan: c ? { sicil_no: c.sicil_no, ad: c.ad, soyad: c.soyad } : null };
+  });
 
   const adById = new Map(kullanicilar.map((k) => [k.id, k.ad_soyad]));
   const amirler = kullanicilar.filter((k) => k.aktif && (k.rol === "amir" || k.rol === "yonetici"));
@@ -141,7 +156,7 @@ export default async function KullanicilarSayfasi({ searchParams }: PageProps<"/
         <CalisanListesi id="k-calisanlar" calisanlar={calisanlar} />
       </div>
 
-      {oneriler.length > 0 && <BekleyenRoller oneriler={oneriler} kararVerebilir={false} benId={kullanici.id} />}
+      {adminOnerileri.length > 0 && <BekleyenRoller oneriler={adminOnerileri} kararVerebilir={false} benId={kullanici.id} />}
 
       <FiltreCubugu temizleAdres="/kullanicilar" suzgecVar={suzgecVar}>
         <FiltreAlani etiket="Rol" htmlFor="rol-suzgec">
