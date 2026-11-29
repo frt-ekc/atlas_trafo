@@ -242,5 +242,5 @@ HTTP ile SQL **88 / 88 aynı**. Adım 3'teki RLS matrisiyle karşılaştırma:
 ## Şüpheler
 
 - **Parametre adı uyuşmazlığı canlıda farklı görünebilir:** `rpcCagir` `PGRST202`'yi "Migration canlıya uygulanmamış olabilir" diye çeviriyor. Bu da parametre adı hatasını gizleyebilir. Yerelde bu kod hiç görülmedi.
-- **`statement_timeout`:** `authenticator` rolünde 8 sn. HTTP denemesinde 21 Kasım tek gün olarak hızlı işlendi; 2000 çalışanlık süre sorunu T-24'te.
+- **`statement_timeout`:** `authenticator` rolünde 8 sn. HTTP denemesinde 21 Kasım tek gün olarak hızlı işlendi; 2000 çalışanlık yük testindeki süre sorunu T-24'te (firmanın gerçek büyüklüğü 180–200).
 - **`kart_tanimla`'daki `p_calisan_id` adresten geliyor:** Yetki veritabanında (yalnızca İK) olduğu için güvenlik açığı görmedim; ama İK başka bir çalışanın sayfasındayken adresi değiştirirse "yanlış kişiye kart" hatası olabilir. Denemedim.

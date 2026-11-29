@@ -9,7 +9,7 @@ Bilişim Sistemleri Analizi ve Tasarımı dersi ekip projesi.
 
 ## 1. Ne yapar?
 
-Atlas Trafo (İzmir, ~2000 çalışan, gece vardiyası dahil vardiyalı üretim) kartlı PDKS kullanıyor. Kart okutmayı unutma, mükerrer okutma, okuyucu arızası, gece vardiyası gibi nedenlerle kayıtlar hatalı oluyor ve İK bunları ay sonunda Excel'de elle düzeltiyor.
+Atlas Trafo (İzmir, 180–200 çalışan, gece vardiyası dahil vardiyalı üretim) kartlı PDKS kullanıyor. Kart okutmayı unutma, mükerrer okutma, okuyucu arızası, gece vardiyası gibi nedenlerle kayıtlar hatalı oluyor ve İK bunları ay sonunda Excel'de elle düzeltiyor.
 
 Bu sistem mevcut PDKS'yi **değiştirmez**, kayıtlarını alıp yanında çalışır:
 
