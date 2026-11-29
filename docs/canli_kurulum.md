@@ -75,7 +75,7 @@ delete from supabase_migrations.schema_migrations;
 supabase db push --remote --dry-run
 ```
 
-Liste `supabase/migrations/` altındaki dosyaların hepsini (şu an 83) göstermeli. Sonra:
+Liste `supabase/migrations/` altındaki dosyaların hepsini (şu an 85) göstermeli. Sonra:
 
 ```bash
 supabase db push --remote
@@ -226,7 +226,7 @@ Mevcut projeye dokunmadan, aynı yapıda yeni bir proje açmak için (29 Kasım 
    read -s "SUNUM_DB_URL?Yeni projenin bağlantı adresi: " && export SUNUM_DB_URL && echo " tamam"
    ```
    `supabase projects list` çıktısında yeni projede `linked: true`, eskisinde `false` olmalı. **Bundan sonra `--remote` komutları yeni projeye gider;** eski projeyle çalışmak için yeniden `supabase link --project-ref <ESKİ_REF>` gerekir.
-2. **Migration'lar:** `supabase db push --remote --dry-run` 83 dosyayı listeler; sonra `supabase db push --remote`. Ardından cron kapatılır (2. adımdaki sorgu; migration'lar işi açık zamanlar) ve `supabase/scripts/canli_migration_kontrol.sql` çalıştırılır (81 satır `evet/evet`, `roller_ve_yetkiler` ve `sema_temizligi` `—`).
+2. **Migration'lar:** `supabase db push --remote --dry-run` 85 dosyayı listeler; sonra `supabase db push --remote`. Ardından cron kapatılır (2. adımdaki sorgu; migration'lar işi açık zamanlar) ve `supabase/scripts/canli_migration_kontrol.sql` çalıştırılır (83 satır `evet/evet`, `roller_ve_yetkiler` ve `sema_temizligi` `—`).
 3. **Exposed schemas:** Supabase → Project Settings → Data API → Exposed schemas'a `pdks` eklenir, kaydedilir. Eklenmezse ekranlar (PostgREST) `pdks` tablolarını ve fonksiyonlarını göremez.
 4. **Yapı:** `supabase/canli/kurulum.sql` (psql komutu içermez; `supabase db query --remote -f supabase/canli/kurulum.sql` de olur). Beklenen: 19 departman, 15 okuyucu, 2 bölge, 17 tatil (2026).
 5. **Veri:** 0. adımdaki komutla üretilir, 6. adımdaki komut `"$SUNUM_DB_URL"` ile çalıştırılır. Sonra `analyze;`.
