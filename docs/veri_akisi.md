@@ -47,8 +47,8 @@ Değişen sütunlar ayrıca yazıldı.
 | `fazla_mesai_inceleme_karar` | İK | `fazla_mesai_inceleme` ~1 (karar alanları, etki dakikaları, hedef dönem), `gun_kaydi` ~1 (calisma_dk, fazla_mesai_dk, fm50_dk) | `fazla_mesai_inceleme` | ✅ |
 | `fazla_mesai_onayi_gir` | İK | `fazla_mesai_onayi` +1 | `fazla_mesai_onayi` (giren) | ✅ |
 | `fazla_mesai_onayi_geri_al` | İK | `fazla_mesai_onayi` ~1 (gecerlilik_bitisi, geri_alma_bildirim_tarihi, geri_alma_giren_id), `uyari` +1 | `uyari` | ✅ |
-| `gecici_kart_ver` | güvenlik, İK | `gecici_kart_zimmet` +1 | `gecici_kart_zimmet` (veren) | ✅ |
-| `gecici_kart_iade_al` | güvenlik, İK | `gecici_kart_zimmet` ~1 (iade_alan_id, iade_zamani) | `gecici_kart_zimmet` | ✅ |
+| `gecici_kart_ver` | güvenlik | `gecici_kart_zimmet` +1 | `gecici_kart_zimmet` (veren) | ✅ |
+| `gecici_kart_iade_al` | güvenlik | `gecici_kart_zimmet` ~1 (iade_alan_id, iade_zamani) | `gecici_kart_zimmet` | ✅ |
 | `kart_tanimla` | İK | `kart` +1 | — | ✅ ⚠️ Kart numarası biçimi denetlenmiyor (T-36) |
 | `kart_iptal_et` | İK | `kart` ~1 (durum, iptal_eden_id, iptal_nedeni, iptal_zamani) | `kart` | ✅ |
 | `calisan_ekle` | İK | `calisan` +1 | — | ✅ |

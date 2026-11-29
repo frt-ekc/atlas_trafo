@@ -7,7 +7,7 @@ import { calismaDonemiDisi, metinAl, rpcCagir, sayiAl, sicildenCalisan } from "@
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 
 // Server Action: tarayıcıdaki form gönderilince sunucuda çalışan fonksiyon.
-// Yetki burada değil veritabanında denetlenir: gecici_kart_ver yalnızca güvenlik ve İK'ya açıktır,
+// Yetki burada değil veritabanında denetlenir: gecici_kart_ver yalnızca güvenliğe açıktır,
 // kimse kendine kart veremez (görevler ayrılığı), kayıp/iptal ya da zimmetli kart verilemez.
 
 function yenile() {
@@ -75,7 +75,7 @@ export async function kartIadeAl(_onceki: IslemSonucu, form: FormData): Promise<
 }
 
 // T-85: Geçici kartın durumunu değiştirir (gecici_kart_durum): kayıp bildir, kayıp kart bulundu (aktif),
-// iptal et. Güvenlik ya da İK; gerekçe en az 5 karakter. Kart kayıp ya da iptal yapılırsa üstündeki açık
+// iptal et. Yalnızca güvenlik; gerekçe en az 5 karakter. Kart kayıp ya da iptal yapılırsa üstündeki açık
 // zimmet kapanır (veritabanı yapar); kayıp kart okutulursa İK'ya uyarı gider.
 const KART_DURUMLARI = { kayip: "kayıp olarak işaretlendi", aktif: "bulundu, yeniden kullanılabilir", iptal: "iptal edildi" } as const;
 

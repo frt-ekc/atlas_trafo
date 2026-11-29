@@ -49,6 +49,9 @@ if (error) toast.error(error.message)   // mesajlar Türkçe ve kullanıcıya g�
 |---|---|---|
 | `gecici_kart_ver` | `p_gecici_kart_id`, `p_calisan_id`, `p_aciklama?` | Kartını unutan çalışana geçici kart zimmetler; zimmet no döner. Kart ya da çalışan başka bir zimmetle çakışırsa hata çakışan zimmeti söyler: "GK-01 kartı Osman Doğan'a 24.11.2026 07:25'te verilmiş zimmetle çakışıyor (henüz iade edilmedi)." |
 | `gecici_kart_iade_al` | `p_zimmet_id` | Geçici kartı geri alır |
+| `gecici_kart_durum` | `p_gecici_kart_id`, `p_durum` (`kayip`, `iptal`, `aktif`), `p_gerekce` | Kartı kayıp ya da iptal yapar (üstündeki açık zimmet kapanır), kayıp kart bulunursa yeniden aktif yapar; gerekçe en az 5 karakter (T-85) |
+
+Bu üç fonksiyonu yalnızca `guvenlik` rolü çağırabilir; İK ve yönetici kartları ve zimmetleri yalnızca görür (`20270101000000_gecici_kart_guvenlik.sql`).
 
 İK de bu iki fonksiyonu çağırabilir.
 

@@ -165,6 +165,7 @@ Next.js uygulaması eklendiğinde planlanan yapı:
 | `20261231050000_zorla_kilit_izi.sql` | Zorla kilitte gerekçe zorunlu; her kilidin değiştirilemez izi (+1 tablo) (T-92) |
 | `20261231060000_kilitli_vardiya.sql` | Kilitli ayın vardiyası değişmez; bekleyen plan kilitten sonra yalnızca reddedilir (T-93) |
 | `20261231235000_fazla_mesai_kararlari.sql` | 11 saat net çalışmaya uygulanır (T-64); eşik altı süre gün kaydında ve puantajda (T-77); tatil çalışması İK onayı ister (T-78) |
+| `20270101000000_gecici_kart_guvenlik.sql` | Geçici kart verme, iade alma ve durum değiştirme yalnızca güvenlikte; İK ve yönetici yalnızca görür |
 
 ---
 

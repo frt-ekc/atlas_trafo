@@ -178,6 +178,8 @@ olarak veritabanının içinde çalışır.
 | `supabase/migrations/20261231235000_fazla_mesai_kararlari.sql` | Fazla mesai kararları: 11 saat net çalışmaya uygulanır (plan, havuz onayı, gece uyarısı; T-64); eşik altı onaysız süre `gun_kaydi.esik_alti_dk` ve puantajda ay toplamı (T-77); hafta tatili / resmî tatil çalışması yazılı onayla birlikte İK onayı ister: onaylı plan ya da havuz kararı (T-78) |
 | `supabase/tests/fazla_mesai_kararlari_testi.sql` | Fazla mesai kararları (T-64, T-77, T-78): 180 / 181 dk plan, net ölçüyle gece uyarısı ve havuz işareti, eşik altı süre (gün, canlı puantaj, kilitli puantaj, elle değişmez), yazılı onaylı Pazar havuzda, onaylı planla önceden onay, İK onayı / reddi için 17 test |
 | `supabase/tests/reddedilen_tatil_testi.sql` | Reddedilen tatil çalışması (T-102): bekleyen / reddedilen / onaylanan Pazar, reddedilen bayram, normal gün, panel, kilitli puantajda satır = kalem, kilitten sonra onay için 15 test |
+| `supabase/migrations/20270101000000_gecici_kart_guvenlik.sql` | Geçici kart verme, iade alma ve durum değiştirme (`gecici_kart_ver`, `gecici_kart_iade_al`, `gecici_kart_durum`) yalnızca güvenlikte; İK ve yönetici yalnızca görür |
+| `supabase/tests/gecici_kart_guvenlik_testi.sql` | İK ve yöneticinin kart veremediği, iade alamadığı, durum değiştiremediği; güvenliğin yapabildiği için 15 test |
 
 > **Migration** = veritabanını adım adım kuran, sırayla çalıştırılan SQL dosyası.
 > **Trigger** = bir tabloya ekleme/değiştirme/silme yapılırken kendiliğinden çalışan kontrol.
@@ -586,7 +588,7 @@ Değerler fonksiyona parametre olarak gider; kullanıcı girdisi SQL metnine ekl
 - Mükerrer okutmada girişte ilk, çıkışta son okutma tutulur (T-29). Fark satırı yalnızca gün kodu değiştiğinde de yazılır (T-95). Yazılı fazla mesai onayı yılda en çok bir geçerli (geri alınmamış) satırdır (T-60).
 - **Yeni fonksiyon yazarken (T-03, T-08):** security definer fonksiyon `set search_path = pdks, pg_temp` ile yazılır; pdks'te yeni fonksiyon herkese kapalı doğar, ekrana açılacaksa `grant execute … to authenticated` gerekir. `sema_temizligi_testi` ikisini de denetler.
 - Ay kilidinden önce `ay_kilit_on_kontrol` bütün engelleri tek seferde verir (yalnızca okur). Kilit özeti düzeltmesiz kabul edilmiş itirazları da söyler (T-96, T-52).
-- İzinli / raporlu günde okutma varsa İK'ya uyarı yazılır (T-54). Geçici kart güvenlik ya da İK tarafından gerekçeyle kayıp / iptal yapılır, kayıp kart bulunursa yeniden aktif olur; kayıp kart okutulursa İK uyarılır (T-85).
+- İzinli / raporlu günde okutma varsa İK'ya uyarı yazılır (T-54). Geçici kart güvenlik tarafından gerekçeyle kayıp / iptal yapılır, kayıp kart bulunursa yeniden aktif olur; kayıp kart okutulursa İK uyarılır (T-85).
 - İtirazı incelemeye alan ve zamanı (`itiraz.inceleyen_id`, `inceleme_zamani`), arıza şüphesine karar veren ve zamanı (`ariza.karar_veren_id`, `karar_zamani`) ayrı tutulur; `ariza.giren_id` yalnızca elle girendir (T-35).
 - İz sütunlarına ("giren / yapan / karar veren") index konmaz; index yalnızca çalışma sırasında arama yapılan ve ölçülen yabancı anahtarlardadır (T-02).
 - Sistem yöneticisi (admin) `calisan` tablosunu okuyamaz; hesap açmak için `v_calisan_admin`'den yalnızca aktif çalışanın sicil, ad, soyad ve departmanını görür. İşe giriş / çıkış tarihi ve ayrılmış çalışanlar ona görünmez (T-80).

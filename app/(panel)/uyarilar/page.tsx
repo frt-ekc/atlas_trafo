@@ -284,9 +284,12 @@ export default async function UyarilarSayfasi({ searchParams }: PageProps<"/uyar
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">Uyarılar</h1>
+        {/* Amir bu sayfada yalnızca ekibinin plansız çalışmalarını görür; başlık ve açıklama ona göre */}
+        <h1 className="text-2xl font-semibold">{kullanici.rol === "amir" ? "Plansız çalışmalar" : "Uyarılar"}</h1>
         <p className="text-sm text-muted-foreground">
-          Sistem tarafından oluşturulan uyarılar. Çalışan aleyhine kararlar yalnızca İK tarafından verilir.
+          {kullanici.rol === "amir"
+            ? "Ekibinizden planı olmayan bir günde çalışanlar. Çalışma sizin bilginizle olduysa geriye dönük plan veya fazla mesai talebi girin."
+            : "Sistem tarafından oluşturulan uyarılar. Çalışan aleyhine kararlar yalnızca İK tarafından verilir."}
         </p>
       </div>
 

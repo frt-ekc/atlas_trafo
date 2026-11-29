@@ -48,8 +48,8 @@ export default async function GeciciKartlarSayfasi({ searchParams }: PageProps<"
   const kullanici = await rolGerekli(["guvenlik", "ik", "yonetici"]);
   const araMetni = tekDeger((await searchParams).ara).slice(0, 100);
   const uyar = aramaSuzgeci(araMetni);
-  // Kart verip iade alabilenler: güvenlik ve İK (veritabanı da aynısını denetler). Yönetici yalnızca okur.
-  const yazabilir = kullanici.rol === "guvenlik" || kullanici.rol === "ik";
+  // Kart verip iade alabilen yalnızca güvenliktir (veritabanı da aynısını denetler). İK ve yönetici yalnızca okur.
+  const yazabilir = kullanici.rol === "guvenlik";
   const supabase = await sunucuIstemcisi();
 
   const [kartSonucu, acikSonucu, sonSonucu, iadeSaati] = await Promise.all([
@@ -109,6 +109,7 @@ export default async function GeciciKartlarSayfasi({ searchParams }: PageProps<"
           {kartlar.length} kart · {bostaSayisi} kullanılabilir · {acikZimmetler.length} zimmetli
           {gecikenSayisi > 0 && ` · ${gecikenSayisi} kart ${iadeSaati} saatten uzun süredir iade edilmedi`}
         </p>
+        <p className="text-sm text-muted-foreground">Kart verme ve iade işlemlerini güvenlik yapar.</p>
       </div>
 
       <section className="flex flex-col gap-3" aria-labelledby="kartlar-baslik">

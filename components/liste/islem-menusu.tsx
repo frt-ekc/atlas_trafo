@@ -6,7 +6,16 @@ import { Children, cloneElement, isValidElement, useState, type ReactElement, ty
 import { Button } from "@/components/ui/button";
 
 type DugmeTuru = "default" | "outline" | "secondary" | "ghost" | "destructive";
-type IslemOgesi = ReactElement<{ dugmeTuru?: DugmeTuru }>;
+type IslemOgesi = ReactElement<{ dugmeTuru?: DugmeTuru; href?: unknown }>;
+
+// dugmeTuru yalnızca bileşenlere (IslemPenceresi gibi) verilir. Düz HTML öğesi (ör. <span>) ve bağlantı
+// (Link; href taşır) olduğu gibi kalır: onlara verilseydi React bilinmeyen özelliği DOM'a yazmaya çalışır,
+// konsolda "React does not recognize the `dugmeTuru` prop" uyarısı çıkardı.
+function dugmeTuruVer(islem: IslemOgesi, tur: DugmeTuru) {
+  const bilesen = typeof islem.type !== "string";
+  const baglanti = islem.props.href !== undefined;
+  return bilesen && !baglanti ? cloneElement(islem, { dugmeTuru: tur }) : islem;
+}
 
 // Bir satırın ikincil işlemleri (İptal et, Reddet, İncelemeye al, Arıza değil, Düzenle…).
 // Kural tek yerde, burada uygulanır; ekranlar yalnızca ikincil işlemleri içine koyar:
@@ -20,7 +29,7 @@ export function IslemMenusu({ children, etiket = "İşlemler" }: { children: Rea
   const islemler = Children.toArray(children).filter(isValidElement) as IslemOgesi[];
 
   if (islemler.length === 0) return null;
-  if (islemler.length === 1) return cloneElement(islemler[0], { dugmeTuru: "outline" });
+  if (islemler.length === 1) return dugmeTuruVer(islemler[0], "outline");
 
   return (
     <Popover.Root open={acik} onOpenChange={setAcik}>
@@ -39,7 +48,7 @@ export function IslemMenusu({ children, etiket = "İşlemler" }: { children: Rea
             }}
             className="flex min-w-44 flex-col gap-1 rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-md outline-none [&_button]:w-full [&_button]:justify-start [&_form]:w-full"
           >
-            {islemler.map((islem) => cloneElement(islem, { dugmeTuru: "ghost" }))}
+            {islemler.map((islem) => dugmeTuruVer(islem, "ghost"))}
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
