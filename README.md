@@ -46,6 +46,7 @@ Sorun–tablo eşlemesi (17 sorun): [docs/veritabani.md](docs/veritabani.md).
 | Excel çıktısı | SheetJS | Bordroya hazır puantaj |
 | Gece işi zamanlama | pg_cron | Her gece kendiliğinden çalışır; demoda ekrandaki butonla da tetiklenir |
 | Test | SQL testleri (`supabase/tests`) | Testler sonda ROLLBACK ile iz bırakmaz |
+| Backend (HTTP) testi | Postman koleksiyonu + Newman (`postman/`) | Ekranı atlayıp RPC ve RLS'yi doğrudan sınar; bkz. `docs/postman_testi.md` |
 | Raporlama | Yönetici paneli + Excel / CSV / PDF çıktıları | Ayrı raporlama aracı kullanılmaz |
 | Yayın | Vercel | |
 | Kod | GitHub | |
@@ -282,6 +283,7 @@ Vercel'de ilk üç değişken **Project Settings → Environment Variables** bö
 | Hesabı tamamlanmamış gün (T-91): canlı puantaj, panel, zorla kilitte satır = kalem (8 test) | ✅ |
 | Zorla kilit izi (T-92): gerekçe zorunlu, iz ve özet, değiştirilemez, amir göremez (18 test) | ✅ |
 | Kilitli ayda vardiya (T-93): plan onayı ve kayıt düzeltmesi reddi, saat düzeltmesi fark, açık ayda havuz (11 test) | ✅ |
+| Postman ile backend testi: 6 rol, oturumsuz istek, yetki, görevler ayrılığı, RLS, T-55 / T-73 (43 istek, 85 kontrol; `docs/postman_testi.md`) | ✅ |
 | Vercel'de yayın | ⬜ Yapılacak |
 | Rapor diyagramları (Use Case, DFD, AS-IS, TO-BE) | ⬜ Yapılacak |
 
