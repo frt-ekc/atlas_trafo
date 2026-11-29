@@ -233,7 +233,7 @@ olarak veritabanının içinde çalışır.
    okuyucuları ve gece işi durumunu görür; gün kaydı, izin, düzeltme, uyarı ve puantajı göremez ve
    bunlar üzerinde karar veremez (karar fonksiyonları yalnızca amir / İK kabul eder).
    Çalışana bağlı olmayan ya da pasif kullanıcı hiçbir satır göremez. Uygulama tablolara doğrudan yazamaz.
-10. **Gizli bilgiler korunur.** Kullanıcı şifrelerini Supabase Auth saklar. Anahtarlar ve bağlantı adresleri koda değil `.env.local`'e ve Vercel ortam değişkenlerine yazılır.
+10. **Gizli bilgiler korunur.** Kullanıcı şifrelerini Supabase Auth saklar. Anahtarlar ve bağlantı adresleri koda değil `.env.local`'e yazılır (proje canlıya alınmaz; Vercel'e yayın kapsam dışı).
 
 ## Sorun → tablo eşlemesi
 
