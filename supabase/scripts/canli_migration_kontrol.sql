@@ -116,7 +116,9 @@ with beklenen(surum, ad, nesne) as (values
     ('20261231220000', 'yabanci_anahtar_index',          to_regclass('pdks.duzeltme_soru') is not null),
     ('20261231230000', 'admin_calisan',                  to_regclass('pdks.v_calisan_admin') is not null),
     ('20261231235000', 'fazla_mesai_kararlari',          exists (select 1 from pg_trigger where tgname = 'gun_kaydi_esik_alti')),
-    ('20270101000000', 'gecici_kart_guvenlik',           pg_get_functiondef('pdks.gecici_kart_ver(bigint, bigint, text)'::regprocedure) like '%yetki_gerekli(''guvenlik'');%')
+    ('20270101000000', 'gecici_kart_guvenlik',           pg_get_functiondef('pdks.gecici_kart_ver(bigint, bigint, text)'::regprocedure) like '%yetki_gerekli(''guvenlik'');%'),
+    ('20270102010000', 'ariza_tarihi',                   pg_get_functiondef('pdks.ariza_gir(smallint, timestamptz, timestamptz, text)'::regprocedure) like '%bugünden ileri%'),
+    ('20270102020000', 'ust_amir_zinciri',               exists (select 1 from pg_trigger where tgname = 'kullanici_ust_amir_kontrol'))
 ), kayit as (
     -- CLI hiç kullanılmadıysa kayıt tablosu yoktur; o zaman hepsi "hayır" görünür
     select (xpath('/row/v/text()', x))[1]::text as surum

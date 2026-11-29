@@ -180,6 +180,10 @@ olarak veritabanının içinde çalışır.
 | `supabase/tests/reddedilen_tatil_testi.sql` | Reddedilen tatil çalışması (T-102): bekleyen / reddedilen / onaylanan Pazar, reddedilen bayram, normal gün, panel, kilitli puantajda satır = kalem, kilitten sonra onay için 15 test |
 | `supabase/migrations/20270101000000_gecici_kart_guvenlik.sql` | Geçici kart verme, iade alma ve durum değiştirme (`gecici_kart_ver`, `gecici_kart_iade_al`, `gecici_kart_durum`) yalnızca güvenlikte; İK ve yönetici yalnızca görür |
 | `supabase/tests/gecici_kart_guvenlik_testi.sql` | İK ve yöneticinin kart veremediği, iade alamadığı, durum değiştiremediği; güvenliğin yapabildiği için 15 test |
+| `supabase/migrations/20270102010000_ariza_tarihi.sql` | `ariza_gir`: başlangıç ve bitiş bugünden (İstanbul) ileri olamaz, bitiş başlangıçtan sonra olmalı; Türkçe mesaj (T-55) |
+| `supabase/tests/ariza_tarihi_testi.sql` | İleri tarihli başlangıç ve bitiş, ters ve sıfır süre, boş başlangıç reddi; geçmiş, bitişsiz, bugünkü arıza ve İstanbul gece yarısı sınırı; amir yetkisi için 16 test |
+| `supabase/migrations/20270102020000_ust_amir_zinciri.sql` | `kullanici` trigger'ı `ust_amir_kontrol`: üst amir kendisi olamaz, rolü amir ya da yönetici olmalı, zincirde döngü olamaz (T-73) |
+| `supabase/tests/ust_amir_zinciri_testi.sql` | Yüklü verinin kurala uyması, üç kademeli zincir, kendisi / güvenlik / admin üst amir reddi, iki ve üç kişilik döngü, yönetici üst amir, RPC yolu için 17 test |
 
 > **Migration** = veritabanını adım adım kuran, sırayla çalıştırılan SQL dosyası.
 > **Trigger** = bir tabloya ekleme/değiştirme/silme yapılırken kendiliğinden çalışan kontrol.

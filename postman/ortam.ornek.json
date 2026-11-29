@@ -1,0 +1,9 @@
+{
+  "name": "Atlas Trafo · örnek (değerleri boş)",
+  "values": [
+    { "key": "url", "value": "", "type": "default", "enabled": true },
+    { "key": "anahtar", "value": "", "type": "secret", "enabled": true },
+    { "key": "sifre", "value": "", "type": "secret", "enabled": true }
+  ],
+  "_postman_variable_scope": "environment"
+}

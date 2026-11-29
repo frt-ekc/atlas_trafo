@@ -1,0 +1,2406 @@
+{
+  "info": {
+    "name": "Atlas Trafo PDKS · backend testi",
+    "description": "Ekranı atlayıp Supabase backend'ine (PostgREST RPC ve tablo okumaları, Auth) doğrudan istek atar.\nAmaç: iş kuralları, yetki, görevler ayrılığı ve RLS'nin ekrandan bağımsız olarak veritabanında korunduğunu göstermek.\nOrtam değişkenleri: url, anahtar (yayınlanabilir anahtar), sifre (demo hesaplarının şifresi).\nSıra önemlidir: önce \"0. Hazırlık\" çalışır (giriş anahtarları ve kayıt numaraları değişkenlere yazılır).\nKaynak: scripts/postman_koleksiyon.mjs. Ayrıntı: docs/postman_testi.md",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "token_ik",
+      "value": ""
+    },
+    {
+      "key": "token_amir",
+      "value": ""
+    },
+    {
+      "key": "token_guvenlik",
+      "value": ""
+    },
+    {
+      "key": "token_yonetici",
+      "value": ""
+    },
+    {
+      "key": "token_isg",
+      "value": ""
+    },
+    {
+      "key": "token_admin",
+      "value": ""
+    },
+    {
+      "key": "c_1002",
+      "value": ""
+    },
+    {
+      "key": "c_4001",
+      "value": ""
+    },
+    {
+      "key": "c_5302",
+      "value": ""
+    },
+    {
+      "key": "c_6602",
+      "value": ""
+    },
+    {
+      "key": "okuyucu_pdks1",
+      "value": ""
+    },
+    {
+      "key": "k_hasan",
+      "value": ""
+    },
+    {
+      "key": "k_levent",
+      "value": ""
+    },
+    {
+      "key": "k_recep",
+      "value": ""
+    },
+    {
+      "key": "k_alper",
+      "value": ""
+    },
+    {
+      "key": "izin_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Hazırlık",
+      "description": "Altı rol için giriş; testlerde kullanılacak kayıt numaraları değişkenlere yazılır.",
+      "item": [
+        {
+          "name": "ik: giriş (elif.sen)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 (giriş başarılı)\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"erişim anahtarı (JWT) döndü\", () => pm.expect(j.access_token).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"token_ik\", j.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/auth/v1/token?grant_type=password",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "auth",
+                "v1",
+                "token"
+              ],
+              "query": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"elif.sen@atlastrafo.example.com\",\n  \"password\": \"{{sifre}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "amir: giriş (hasan.yilmaz)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 (giriş başarılı)\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"erişim anahtarı (JWT) döndü\", () => pm.expect(j.access_token).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"token_amir\", j.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/auth/v1/token?grant_type=password",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "auth",
+                "v1",
+                "token"
+              ],
+              "query": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hasan.yilmaz@atlastrafo.example.com\",\n  \"password\": \"{{sifre}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "guvenlik: giriş (recep.bayram)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 (giriş başarılı)\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"erişim anahtarı (JWT) döndü\", () => pm.expect(j.access_token).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"token_guvenlik\", j.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/auth/v1/token?grant_type=password",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "auth",
+                "v1",
+                "token"
+              ],
+              "query": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"recep.bayram@atlastrafo.example.com\",\n  \"password\": \"{{sifre}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "yonetici: giriş (nur.tekin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 (giriş başarılı)\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"erişim anahtarı (JWT) döndü\", () => pm.expect(j.access_token).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"token_yonetici\", j.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/auth/v1/token?grant_type=password",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "auth",
+                "v1",
+                "token"
+              ],
+              "query": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"nur.tekin@atlastrafo.example.com\",\n  \"password\": \"{{sifre}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "isg: giriş (tuba.erkoc)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 (giriş başarılı)\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"erişim anahtarı (JWT) döndü\", () => pm.expect(j.access_token).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"token_isg\", j.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/auth/v1/token?grant_type=password",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "auth",
+                "v1",
+                "token"
+              ],
+              "query": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tuba.erkoc@atlastrafo.example.com\",\n  \"password\": \"{{sifre}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "admin: giriş (alper.cinar)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 (giriş başarılı)\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"erişim anahtarı (JWT) döndü\", () => pm.expect(j.access_token).to.be.a(\"string\"));",
+                  "pm.collectionVariables.set(\"token_admin\", j.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/auth/v1/token?grant_type=password",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "auth",
+                "v1",
+                "token"
+              ],
+              "query": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alper.cinar@atlastrafo.example.com\",\n  \"password\": \"{{sifre}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "yanlış şifreyle giriş reddedilir",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"erişim anahtarı dönmedi\", () => pm.expect(pm.response.json().access_token).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/auth/v1/token?grant_type=password",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "auth",
+                "v1",
+                "token"
+              ],
+              "query": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"elif.sen@atlastrafo.example.com\",\n  \"password\": \"yanlis-sifre-123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "İK: test çalışanlarının numaraları",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 (işlem yapıldı)\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"dört çalışan bulundu\", () => pm.expect(j).to.have.lengthOf(4));",
+                  "j.forEach((c) => pm.collectionVariables.set(\"c_\" + c.sicil_no, c.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ik}}"
+              },
+              {
+                "key": "Accept-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/calisan?select=id,sicil_no&sicil_no=in.(1002,4001,5302,6602)",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "calisan"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "id,sicil_no"
+                },
+                {
+                  "key": "sicil_no",
+                  "value": "in.(1002,4001,5302,6602)"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "İK: PDKS-1 okuyucusunun numarası",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 (işlem yapıldı)\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"okuyucu_pdks1\", pm.response.json()[0].id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ik}}"
+              },
+              {
+                "key": "Accept-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/okuyucu?select=id,kod&kod=eq.PDKS-1",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "okuyucu"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "id,kod"
+                },
+                {
+                  "key": "kod",
+                  "value": "eq.PDKS-1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "admin: test kullanıcılarının numaraları",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 (işlem yapıldı)\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"dört kullanıcı bulundu\", () => pm.expect(j).to.have.lengthOf(4));",
+                  "j.forEach((k) => pm.collectionVariables.set(\"k_\" + k.eposta.split(\".\")[0], k.id));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Accept-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/kullanici?select=id,eposta&eposta=in.(hasan.yilmaz@atlastrafo.example.com,levent.sari@atlastrafo.example.com,recep.bayram@atlastrafo.example.com,alper.cinar@atlastrafo.example.com)",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "kullanici"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "id,eposta"
+                },
+                {
+                  "key": "eposta",
+                  "value": "in.(hasan.yilmaz@atlastrafo.example.com,levent.sari@atlastrafo.example.com,recep.bayram@atlastrafo.example.com,alper.cinar@atlastrafo.example.com)"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Giriş yapmamış istek",
+      "description": "Yalnızca yayınlanabilir anahtarla (oturum yok) hiçbir tablo okunamaz, hiçbir fonksiyon çalışmaz.",
+      "item": [
+        {
+          "name": "anon: çalışan listesi okunamaz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"giriş yapılmadan reddedildi (HTTP 401)\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"hata kodu 42501 (yetki yok)\", () => pm.expect(pm.response.json().code).to.eql(\"42501\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Accept-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/calisan?select=id&limit=1",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "calisan"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "id"
+                },
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "anon: gün kayıtları okunamaz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"giriş yapılmadan reddedildi (HTTP 401)\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"hata kodu 42501 (yetki yok)\", () => pm.expect(pm.response.json().code).to.eql(\"42501\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Accept-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/gun_kaydi?select=id&limit=1",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "gun_kaydi"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "id"
+                },
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "anon: izin girilemez",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"giriş yapılmadan reddedildi (HTTP 401)\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"hata kodu 42501 (yetki yok)\", () => pm.expect(pm.response.json().code).to.eql(\"42501\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/izin_gir",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "izin_gir"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_calisan_id\": {{c_1002}}, \"p_tur\": \"yillik\", \"p_baslangic\": \"2026-12-21\", \"p_bitis\": \"2026-12-22\"}"
+            }
+          }
+        },
+        {
+          "name": "anon: ayar değiştirilemez",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"giriş yapılmadan reddedildi (HTTP 401)\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"hata kodu 42501 (yetki yok)\", () => pm.expect(pm.response.json().code).to.eql(\"42501\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/ayar_guncelle",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "ayar_guncelle"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_anahtar\": \"gec_kalma_tolerans_dk\", \"p_deger\": \"60\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Yetkili işlemler",
+      "description": "Her rol kendi işini yapabilir. İzin girilip hemen iptal edilir; diğer kayıtlar yerelde kalır (tekrar çalıştırmaya engel değildir).",
+      "item": [
+        {
+          "name": "İK: çalışana yıllık izin girer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 (işlem yapıldı)\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"kayıt numarası döndü\", () => pm.expect(pm.response.json()).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"izin_id\", pm.response.json());"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ik}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/izin_gir",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "izin_gir"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_calisan_id\": {{c_1002}}, \"p_tur\": \"yillik\", \"p_baslangic\": \"2026-12-21\", \"p_bitis\": \"2026-12-22\", \"p_aciklama\": \"Postman testi\"}"
+            }
+          }
+        },
+        {
+          "name": "İK: aynı izni iptal eder (silmez, iz bırakır)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204 (işlem yapıldı; fonksiyon değer döndürmez)\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ik}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/izin_iptal",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "izin_iptal"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_izin_id\": {{izin_id}}, \"p_neden\": \"Postman testi: geri alındı\"}"
+            }
+          }
+        },
+        {
+          "name": "İK: iptal edilen izin silinmedi; kim ve neden kayıtlı",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 (işlem yapıldı)\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"izin satırı duruyor (silinmedi)\", () => pm.expect(j).to.have.lengthOf(1));",
+                  "pm.test(\"iptal zamanı, iptal eden ve neden dolu\", () => {",
+                  "  pm.expect(j[0].iptal_zamani).to.be.a(\"string\");",
+                  "  pm.expect(j[0].iptal_eden_id).to.be.a(\"number\");",
+                  "  pm.expect(j[0].iptal_nedeni).to.include(\"Postman\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ik}}"
+              },
+              {
+                "key": "Accept-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/izin?select=id,iptal_zamani,iptal_eden_id,iptal_nedeni&id=eq.{{izin_id}}",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "izin"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "id,iptal_zamani,iptal_eden_id,iptal_nedeni"
+                },
+                {
+                  "key": "id",
+                  "value": "eq.{{izin_id}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "İK: geçmişteki okuyucu arızasını girer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 (işlem yapıldı)\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"kayıt numarası döndü\", () => pm.expect(pm.response.json()).to.be.a(\"number\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ik}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/ariza_gir",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "ariza_gir"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_okuyucu_id\": {{okuyucu_pdks1}}, \"p_baslangic\": \"2026-11-20T08:00:00+03:00\", \"p_bitis\": \"2026-11-20T09:00:00+03:00\", \"p_aciklama\": \"Postman testi\"}"
+            }
+          }
+        },
+        {
+          "name": "İSG: çalışanın sağlık muayenesini girer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 (işlem yapıldı)\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"kayıt numarası döndü\", () => pm.expect(pm.response.json()).to.be.a(\"number\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_isg}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/isg_belge_gir",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "isg_belge_gir"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_calisan_id\": {{c_5302}}, \"p_tur\": \"saglik_muayenesi\", \"p_gecerlilik_bitis\": \"2027-12-15\", \"p_belge_no\": \"PM-TEST\"}"
+            }
+          }
+        },
+        {
+          "name": "admin: ayarı değiştirir (aynı değer: 10 dk)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204 (işlem yapıldı; fonksiyon değer döndürmez)\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/ayar_guncelle",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "ayar_guncelle"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_anahtar\": \"gec_kalma_tolerans_dk\", \"p_deger\": \"10\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Yetkisiz rol",
+      "description": "Rolü izin vermeyen işlem veritabanında reddedilir; ekranda düğmenin gizlenmesine güvenilmez.",
+      "item": [
+        {
+          "name": "amir: izin giremez (İK işi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"reddedildi (HTTP 400)\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mesaj: yetkiniz yok\", () => pm.expect(pm.response.json().message).to.include(\"yetkiniz yok\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_amir}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/izin_gir",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "izin_gir"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_calisan_id\": {{c_1002}}, \"p_tur\": \"yillik\", \"p_baslangic\": \"2026-12-21\", \"p_bitis\": \"2026-12-22\"}"
+            }
+          }
+        },
+        {
+          "name": "güvenlik: izin giremez",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"reddedildi (HTTP 400)\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mesaj: yetkiniz yok\", () => pm.expect(pm.response.json().message).to.include(\"yetkiniz yok\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_guvenlik}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/izin_gir",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "izin_gir"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_calisan_id\": {{c_1002}}, \"p_tur\": \"yillik\", \"p_baslangic\": \"2026-12-21\", \"p_bitis\": \"2026-12-22\"}"
+            }
+          }
+        },
+        {
+          "name": "admin: izin giremez (çalışan kaydına karışmaz)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"reddedildi (HTTP 400)\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mesaj: yetkiniz yok\", () => pm.expect(pm.response.json().message).to.include(\"yetkiniz yok\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/izin_gir",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "izin_gir"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_calisan_id\": {{c_1002}}, \"p_tur\": \"yillik\", \"p_baslangic\": \"2026-12-21\", \"p_bitis\": \"2026-12-22\"}"
+            }
+          }
+        },
+        {
+          "name": "yönetici: arıza giremez (yalnızca okur)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"reddedildi (HTTP 400)\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mesaj: yetkiniz yok\", () => pm.expect(pm.response.json().message).to.include(\"yetkiniz yok\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_yonetici}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/ariza_gir",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "ariza_gir"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_okuyucu_id\": {{okuyucu_pdks1}}, \"p_baslangic\": \"2026-11-20T08:00:00+03:00\"}"
+            }
+          }
+        },
+        {
+          "name": "İSG: ayar değiştiremez",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"reddedildi (HTTP 400)\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mesaj: yetkiniz yok\", () => pm.expect(pm.response.json().message).to.include(\"yetkiniz yok\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_isg}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/ayar_guncelle",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "ayar_guncelle"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_anahtar\": \"gec_kalma_tolerans_dk\", \"p_deger\": \"60\"}"
+            }
+          }
+        },
+        {
+          "name": "İK: geçici kart veremez (güvenlik işi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"reddedildi (HTTP 400)\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mesaj: yetkiniz yok\", () => pm.expect(pm.response.json().message).to.include(\"yetkiniz yok\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ik}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/gecici_kart_ver",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "gecici_kart_ver"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_gecici_kart_id\": 1, \"p_calisan_id\": {{c_1002}}, \"p_aciklama\": \"Postman testi\"}"
+            }
+          }
+        },
+        {
+          "name": "amir: ayı kilitleyemez (İK işi)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"reddedildi (HTTP 400)\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mesaj: yetkiniz yok\", () => pm.expect(pm.response.json().message).to.include(\"yetkiniz yok\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_amir}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/ay_kilitle",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "ay_kilitle"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_yil\": 2026, \"p_ay\": 11}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Görevler ayrılığı",
+      "description": "Kimse kendi kaydında işlem yapamaz; rolü yetkili olsa da.",
+      "item": [
+        {
+          "name": "İK: kendi iznini giremez",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"reddedildi (HTTP 400)\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mesaj: Görevler ayrılığı\", () => pm.expect(pm.response.json().message).to.include(\"Görevler ayrılığı\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ik}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/izin_gir",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "izin_gir"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_calisan_id\": {{c_4001}}, \"p_tur\": \"yillik\", \"p_baslangic\": \"2026-12-21\", \"p_bitis\": \"2026-12-22\"}"
+            }
+          }
+        },
+        {
+          "name": "İSG: kendi belgesini giremez",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"reddedildi (HTTP 400)\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mesaj: Görevler ayrılığı\", () => pm.expect(pm.response.json().message).to.include(\"Görevler ayrılığı\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_isg}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/isg_belge_gir",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "isg_belge_gir"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_calisan_id\": {{c_6602}}, \"p_tur\": \"isg_egitimi\", \"p_gecerlilik_bitis\": \"2027-12-01\"}"
+            }
+          }
+        },
+        {
+          "name": "admin: kendi hesabını değiştiremez",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"reddedildi (HTTP 400)\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mesaj: kendi hesabınızı değiştiremezsiniz\", () => pm.expect(pm.response.json().message).to.include(\"kendi hesabınızı değiştiremezsiniz\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/kullanici_guncelle",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "kullanici_guncelle"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_kullanici_id\": {{k_alper}}, \"p_aktif\": true}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Satır bazlı yetki (RLS)",
+      "description": "Herkes yalnızca rolünün izin verdiği satırları görür. Süzmeyi veritabanı yapar; istek ne kadar geniş olursa olsun.",
+      "item": [
+        {
+          "name": "amir: kendi departmanındaki çalışanı görür (1002, Montaj)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"satır görünüyor: Montaj amirin departmanı\", () => pm.expect(pm.response.json().length).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_amir}}"
+              },
+              {
+                "key": "Accept-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/calisan?select=id&sicil_no=eq.1002",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "calisan"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "id"
+                },
+                {
+                  "key": "sicil_no",
+                  "value": "eq.1002"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "amir: başka departmandaki çalışanı göremez (3002, Kalite)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"hiç satır görünmüyor: Kalite amirin departmanı değil\", () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_amir}}"
+              },
+              {
+                "key": "Accept-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/calisan?select=id&sicil_no=eq.3002",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "calisan"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "id"
+                },
+                {
+                  "key": "sicil_no",
+                  "value": "eq.3002"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "amir: izin tablosunu göremez (izin türü sağlık bilgisidir)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"hiç satır görünmüyor: izin tablosu amire kapalı\", () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_amir}}"
+              },
+              {
+                "key": "Accept-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/izin?select=id,tur",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "izin"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "id,tur"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "amir: izin görünümünde tür yalnızca \"izinli\" (rapor gizli)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const j = pm.response.json();",
+                  "pm.test(\"ekibin izinleri görünüyor\", () => pm.expect(j.length).to.be.above(0));",
+                  "pm.test(\"hiçbir satırda rapor / yıllık gibi gerçek tür yok\", () => j.forEach((x) => pm.expect(x.tur).to.eql(\"izinli\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_amir}}"
+              },
+              {
+                "key": "Accept-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/v_izin_amir?select=tur",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "v_izin_amir"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "tur"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "güvenlik: gün kayıtlarını göremez",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"hiç satır görünmüyor: güvenlik yalnızca çalışan listesi ve geçici kartları görür\", () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_guvenlik}}"
+              },
+              {
+                "key": "Accept-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/gun_kaydi?select=id&limit=5",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "gun_kaydi"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "id"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "admin: çalışan tablosunu göremez (T-80)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"hiç satır görünmüyor: admin çalışan kaydına erişmez\", () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Accept-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/calisan?select=id&limit=5",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "calisan"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "id"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "admin: yalnızca aktif çalışan görünümünü görür",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"satır görünüyor: hesap açmak için sicil, ad, soyad\", () => pm.expect(pm.response.json().length).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Accept-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/v_calisan_admin?select=sicil_no,ad,soyad&limit=5",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "v_calisan_admin"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "sicil_no,ad,soyad"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "admin: gün kayıtlarını göremez",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"hiç satır görünmüyor: admin puantaj verisini görmez\", () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Accept-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/gun_kaydi?select=id&limit=5",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "gun_kaydi"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "id"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "yönetici: çalışanları görür (yalnızca okur)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"satır görünüyor: yönetici her şeyi okur\", () => pm.expect(pm.response.json().length).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_yonetici}}"
+              },
+              {
+                "key": "Accept-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/calisan?select=id&limit=5",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "calisan"
+              ],
+              "query": [
+                {
+                  "key": "select",
+                  "value": "id"
+                },
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Yeni kurallar (T-55, T-73)",
+      "description": "Bu PR'dan önceki kuralların HTTP üzerinden de çalıştığını gösterir.",
+      "item": [
+        {
+          "name": "T-55 · İK: ileri tarihli arıza giremez",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"reddedildi (HTTP 400)\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mesaj: bugünden ileri\", () => pm.expect(pm.response.json().message).to.include(\"bugünden ileri\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ik}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/ariza_gir",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "ariza_gir"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_okuyucu_id\": {{okuyucu_pdks1}}, \"p_baslangic\": \"2027-06-01T08:00:00+03:00\"}"
+            }
+          }
+        },
+        {
+          "name": "T-55 · İK: bitişi başlangıçtan önce arıza giremez (Türkçe mesaj)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"reddedildi (HTTP 400)\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mesaj: başlangıcından sonra olmalıdır\", () => pm.expect(pm.response.json().message).to.include(\"başlangıcından sonra olmalıdır\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_ik}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/ariza_gir",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "ariza_gir"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_okuyucu_id\": {{okuyucu_pdks1}}, \"p_baslangic\": \"2026-11-20T10:00:00+03:00\", \"p_bitis\": \"2026-11-20T09:00:00+03:00\"}"
+            }
+          }
+        },
+        {
+          "name": "T-73 · admin: güvenlik görevlisini üst amir yapamaz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"reddedildi (HTTP 400)\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mesaj: yalnızca amir ya da yönetici\", () => pm.expect(pm.response.json().message).to.include(\"yalnızca amir ya da yönetici\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/kullanici_guncelle",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "kullanici_guncelle"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_kullanici_id\": {{k_hasan}}, \"p_ust_amir_id\": {{k_recep}}}"
+            }
+          }
+        },
+        {
+          "name": "T-73 · admin: üst amir zincirinde döngü kuramaz",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"reddedildi (HTTP 400)\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"mesaj: döngü\", () => pm.expect(pm.response.json().message).to.include(\"döngü\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{anahtar}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Profile",
+                "value": "pdks"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{url}}/rest/v1/rpc/kullanici_guncelle",
+              "host": [
+                "{{url}}"
+              ],
+              "path": [
+                "rest",
+                "v1",
+                "rpc",
+                "kullanici_guncelle"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"p_kullanici_id\": {{k_levent}}, \"p_ust_amir_id\": {{k_hasan}}}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

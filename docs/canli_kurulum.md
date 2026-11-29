@@ -75,7 +75,7 @@ delete from supabase_migrations.schema_migrations;
 supabase db push --remote --dry-run
 ```
 
-Liste `supabase/migrations/` altındaki dosyaların hepsini (şu an 81) göstermeli. Sonra:
+Liste `supabase/migrations/` altındaki dosyaların hepsini (şu an 83) göstermeli. Sonra:
 
 ```bash
 supabase db push --remote
@@ -102,7 +102,7 @@ psql "$CANLI_DB_URL" -v ON_ERROR_STOP=1 -f veri/kurulum/yukle.sql
 Beklenen son iki satır:
 
 ```
-Sentetik veri yüklendi: 188 çalışan, 8370 plan, 43242 okutma.      (30 Kasım kurulumu; 6 Aralık: 48423 okutma)
+Sentetik veri yüklendi: 188 çalışan, 8370 plan, 43169 okutma.      (30 Kasım kurulumu; 6 Aralık: 48354 okutma)
 Kurulum kontrolü tamam: 25 kullanıcı, 2 aktif İK, 1 aktif admin, 19 departman amirli.
 ```
 
@@ -155,7 +155,7 @@ select count(*) from pdks.kullanici where auth_kullanici_id is null;   -- 0 olma
 
 ## 11. Doğrulama (yalnızca okur)
 1. `supabase/scripts/canli_migration_kontrol.sql`: her satırda `kayitli = evet` ve `nesne = evet` (bilinen iki "—" hariç: `roller_ve_yetkiler`, `sema_temizligi`).
-2. Beklenen sayılar (yerel denemeden, tohum 20261001):
+2. Beklenen sayılar (yerel denemeden, tohum 20261001, sunum senaryolarıyla; senaryolar ve kişileri: `docs/sentetik_veri.md`, `veri/kurulum/ozet.md`):
 
 ```sql
 select (select count(*) from pdks.calisan)                                       as calisan,
@@ -175,21 +175,21 @@ select (select count(*) from pdks.calisan)                                      
 | Çalışan (aktif) | 188 (178) | 188 (178) |
 | Kullanıcı / bağlı hesap | 25 / 25 | 25 / 25 |
 | Yazılı fazla mesai onayı | 164 | 164 |
-| Gün kaydı | 7302 | 8192 |
-| Düzeltme | 195 | 213 |
-| Soru | 35 | 39 |
-| Havuz | 37 | 41 |
-| Uyarı | 115 | 123 |
+| Gün kaydı | 7304 | 8195 |
+| Düzeltme | 286 | 304 |
+| Soru | 40 | 44 |
+| Havuz | 41 | 46 |
+| Uyarı | 144 | 154 |
 | Kilitli ay | 0 | 0 |
 
 | Ay | Gün kaydı | Düzeltme | Soru | Havuz |
 |---|---:|---:|---:|---:|
-| Ekim 2026 | 3742 | 88 | 21 | 18 |
-| Kasım 2026 (29'una kadar) | 3560 | 107 | 14 | 19 |
-| Kasım 2026 (tamamı, ikinci kurulum) | 3738 | 111 | 15 | 19 |
-| 1–5 Aralık 2026 (ikinci kurulum) | 712 | 14 | 3 | 4 |
+| Ekim 2026 | 3743 | 136 | 24 | 20 |
+| Kasım 2026 (29'una kadar) | 3561 | 150 | 16 | 21 |
+| Kasım 2026 (tamamı, ikinci kurulum) | 3739 | 154 | 17 | 21 |
+| 1–5 Aralık 2026 (ikinci kurulum) | 713 | 14 | 3 | 5 |
 
-İleri tarihli okutma olmamalı (sonuç en çok `--bit` günü; yerelde 29 Kasım 23:57 ve 5 Aralık 06:16):
+İleri tarihli okutma olmamalı (sonuç en çok `--bit` günü; yerelde 29 Kasım 23:57 ve 5 Aralık 13:10, Cumartesi plansız çalışma senaryosu):
 
 ```sql
 select max(okutma_zamani at time zone 'Europe/Istanbul')
@@ -226,7 +226,7 @@ Mevcut projeye dokunmadan, aynı yapıda yeni bir proje açmak için (29 Kasım 
    read -s "SUNUM_DB_URL?Yeni projenin bağlantı adresi: " && export SUNUM_DB_URL && echo " tamam"
    ```
    `supabase projects list` çıktısında yeni projede `linked: true`, eskisinde `false` olmalı. **Bundan sonra `--remote` komutları yeni projeye gider;** eski projeyle çalışmak için yeniden `supabase link --project-ref <ESKİ_REF>` gerekir.
-2. **Migration'lar:** `supabase db push --remote --dry-run` 81 dosyayı listeler; sonra `supabase db push --remote`. Ardından cron kapatılır (2. adımdaki sorgu; migration'lar işi açık zamanlar) ve `supabase/scripts/canli_migration_kontrol.sql` çalıştırılır (79 satır `evet/evet`, `roller_ve_yetkiler` ve `sema_temizligi` `—`).
+2. **Migration'lar:** `supabase db push --remote --dry-run` 83 dosyayı listeler; sonra `supabase db push --remote`. Ardından cron kapatılır (2. adımdaki sorgu; migration'lar işi açık zamanlar) ve `supabase/scripts/canli_migration_kontrol.sql` çalıştırılır (81 satır `evet/evet`, `roller_ve_yetkiler` ve `sema_temizligi` `—`).
 3. **Exposed schemas:** Supabase → Project Settings → Data API → Exposed schemas'a `pdks` eklenir, kaydedilir. Eklenmezse ekranlar (PostgREST) `pdks` tablolarını ve fonksiyonlarını göremez.
 4. **Yapı:** `supabase/canli/kurulum.sql` (psql komutu içermez; `supabase db query --remote -f supabase/canli/kurulum.sql` de olur). Beklenen: 19 departman, 15 okuyucu, 2 bölge, 17 tatil (2026).
 5. **Veri:** 0. adımdaki komutla üretilir, 6. adımdaki komut `"$SUNUM_DB_URL"` ile çalıştırılır. Sonra `analyze;`.
@@ -246,7 +246,7 @@ Mevcut projeye dokunmadan, aynı yapıda yeni bir proje açmak için (29 Kasım 
    ```
    Beklenen: `Sonuç: 25 açıldı, 0 zaten vardı, 0 hata.` Hesaplar e-posta onaylı açılır, onay e-postası gitmez. Betik var olan hesabı atlar, eski projenin ref'iyle çalışmaz. Sonra 10. adımdaki sorguyla bağlanır (25 bağlı, 0 bağsız).
 8. **Şema yenileme:** 9. adım.
-9. **Doğrulama:** 11. adım; ayrıca yapı yerel `main` ile karşılaştırılır (29 Kasım'da her ikisinde: 39 tablo, 12 görünüm, 166 fonksiyon, 85 trigger, 91 index, 39 tablonun 39'unda RLS, 72 politika; fonksiyon gövdeleri, politikalar ve trigger adları aynı). 29 Kasım kurulumunda 11. adımdaki sayıların hepsi tuttu, yalnızca **uyarı 114** çıktı (tablodaki 115, 25 Kasım'daki migration'larla ölçülmüştü).
+9. **Doğrulama:** 11. adım; ayrıca yapı yerel `main` ile karşılaştırılır (29 Kasım'da her ikisinde: 39 tablo, 12 görünüm, 166 fonksiyon, 85 trigger, 91 index, 39 tablonun 39'unda RLS, 72 politika; fonksiyon gövdeleri, politikalar ve trigger adları aynı). 29 Kasım'daki atlas-pdks-sunum kurulumu sunum senaryolarından önceki veriyle yapıldı (43242 okutma, 114 uyarı); yeniden kurulumda 6. ve 11. adımdaki sayılar geçerlidir.
 10. **Son ayarlar:** 12. adım; demoyu açan bilgisayarın `.env.local` dosyası yeni projenin adresi ve anahtarlarıyla güncellenir.
 
 ## Bir şey ters giderse
