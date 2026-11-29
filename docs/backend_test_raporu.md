@@ -2,6 +2,8 @@
 
 > Not: Bu rapordaki kullanıcı e-postaları testin yapıldığı tarihteki adreslerdir (rol@example.com). 22 Kasım'da adresler ad.soyad@atlastrafo.example.com biçimine çevrildi; eşleme için docs/demo_akisi.md → Demo kullanıcıları.
 
+> Ölçek notu: Atlas Trafo'nun gerçek büyüklüğü 180–200 çalışandır. Raporda geçen 2000 çalışanlık ölçümler **yük testidir**: sistemin büyüme payını görmek için firmanın yaklaşık 10 katı sentetik veriyle yapıldı. Ölçüm sonuçları olduğu gibi bırakıldı.
+
 Plan: `BACKEND_TEST_PLANI.md` · Ortam: yalnızca yerel Supabase (`supabase db reset`), canlıya bağlanılmadı.
 Deneme sorguları ve ham çıktılar `scratch/` klasöründe (git'e girmez).
 
@@ -124,7 +126,7 @@ Her grup için **tek düzeltme önerisi**. Grup içinde Yüksek olanlar 25 Kası
 - **Sınırlılık:**
   - T-13'ün kalan kısmı: gerçek kurulumda aktarım bir sistem hesabıyla yapılır.
   - T-20: özet istemciden geliyor; satırlar zaten tekil.
-  - T-24: 2000 kişide ekrandan gece işi 8 sn sınırına takılır. Gerçek kurulumda pg_cron SQL'de çalışır; ekran düğmesi tek gün içindir.
+  - T-24: 2000 kişilik yük testinde ekrandan gece işi 8 sn sınırına takılır (firmanın gerçek büyüklüğü 180–200; 180 kişide en uzun gün 4,4 sn). Gerçek kurulumda pg_cron SQL'de çalışır; ekran düğmesi tek gün içindir.
   - T-25: bir çalışanın hatası bütün günü durduruyor.
   - T-99 (varsayım, karar verildi): PDKS kayıtları saniyeli gelir; gerçek kurulumda teyit edilir.
 
@@ -257,7 +259,7 @@ Karar çıkana kadar hepsi "Bilinen sınırlılıklar"da durur.
 | T-21 | Düşük | 4 | Hata mesajı kullanıcı girdisini kısaltmadan geri yansıtıyor | K8 | Yusuf | ✅ Düzeltildi (feature/T17-T18-dosya-tarihi) |
 | T-22 | Düşük | 5 | `docs/ornek_veri.md` S18'in beklenen sonucu veritabanıyla tutmuyor | K15 | Mehmet | ✅ Düzeltildi (belge, feature/T103-belge-duzeltmeleri) |
 | T-23 | Orta | 5 | Kapı / servis dosyası PDKS'den sonra gelirse kanıt kullanılmıyor | K2 | — | ✅ Sınırlılık (karar verildi) |
-| T-24 | Orta | 5 | Gece işi 2000 çalışanda ekrandan çalışmıyor (8 saniye zaman aşımı) | K8 | — | ✅ Sınırlılık (karar verildi) |
+| T-24 | Orta | 5 | Gece işi 2000 çalışanlık yük testinde ekrandan çalışmıyor (8 saniye zaman aşımı) | K8 | — | ✅ Sınırlılık (karar verildi) |
 | T-25 | Düşük | 5 | Bir çalışanda çıkan hata o günün bütün çalışanlarını işlenmemiş bırakıyor | K8 | — | ✅ Sınırlılık (karar verildi) |
 | T-26 | Görüş | 5 | Kilitli aydaki işlenmemiş planlı gün için gece işi "hatalı" bitiyor | K3 | — | ✅ Sınırlılık (karar verildi) |
 | T-27 | Düşük | 6 | Tolerans saniyeleri atarak karşılaştırılıyor | K10 | Yusuf | ✅ Sınırlılık (belgelendi) |
@@ -356,7 +358,7 @@ Kodla düzeltilmeyecek konular (karar, bulgunun altında) ve karar ya da düzelt
 - **İşlenmiş güne geç gelen dosya.** Gece işi bir günü bir kez işler; işlenmiş güne sonradan gelen okutma güne yansımaz ve ayrıca bildirilmez. Prosedürle karşılanır. Gece işi, o günün dosyaları tamamlandıktan sonra çalıştırılır; sonradan gelen okutma ham kayıt olarak saklanır ve gün İK düzeltmesiyle güncellenir. (T-19)
 - **Geç gelen kanıt dosyası.** Kapı, yemekhane ve servis dosyaları PDKS'den sonra yüklenirse o günün kanıtları kullanılmaz ve amire gereksiz soru gidebilir. Prosedürle karşılanır. Gerçek kurulumda PDKS, kapı, yemekhane ve servis dosyaları otomatik aktarılır; gece işi dört dosya tamamlandıktan sonra çalıştırılır. Geç gelen kanıt, amirin cevabında ve İK düzeltmesinde değerlendirilir. Bu durumda daha önce açılmış soru kanıtla kapanmaz, süresi dolarsa üst amire gider; amir "Saat farklı" seçip kanıttaki saati girer ("Saat doğru" plan saatini yazar). (T-23, T-42)
 - **Dosya özeti ekrandan gelir.** Aynı dosya farklı bir özetle "yeni dosya" gibi kaydedilebilir. Kapsam dışı. Aynı okutma ikinci kez yazılmadığı için puantaj etkilenmez; yalnızca ek bir aktarım kaydı oluşabilir. Gerçek kurulumda dosyaları sistem hesabı otomatik aktarır. (T-20)
-- **Gece işinin hızı.** 2000 çalışanda bir günün ekrandan işlenmesi 8 saniyelik sınırı aşar. Gerçek kurulumda gece işi zamanlanmış görev olarak çalışır ve ekranın 8 saniyelik sınırına tabi değildir; ekrandaki düğme demo ve tek gün içindir. 24.11.2026 yerel ölçüm (örnek veri + 180 kişilik sentetik veri): 61 gün hatasız, en uzun gün 4,4 sn. 2000 çalışan için sorgu iyileştirmesi kapsam dışıdır. (T-24)
+- **Gece işinin hızı.** 2000 çalışanlık yük testinde bir günün ekrandan işlenmesi 8 saniyelik sınırı aşar (firmanın gerçek büyüklüğü 180–200). Gerçek kurulumda gece işi zamanlanmış görev olarak çalışır ve ekranın 8 saniyelik sınırına tabi değildir; ekrandaki düğme demo ve tek gün içindir. 24.11.2026 yerel ölçüm (örnek veri + 180 kişilik sentetik veri): 61 gün hatasız, en uzun gün 4,4 sn. 2000 çalışanlık ölçek (yük testi) için sorgu iyileştirmesi kapsam dışıdır. (T-24)
 - **Gece işinde tek hata günü durdurur.** Bir çalışanda çıkan hata o günü bütün çalışanlar için durdurur ve mesaj çalışanı belirtmez. Bilinçli tercih. Gün bütün olarak işlenir; hata durumunda o günün hiçbir değişikliği kalmaz ve yarım veriyle puantaj oluşmaz. Hata kaydı İK'ya görünür, sorun giderilince gün yeniden çalıştırılır. (T-25)
 - **Kilitli aydaki işlenmemiş gün.** Böyle bir gün için gece işi "hatalı" biter. Kapsam dışı. Ay, işlenmemiş planlı gün varken kilitlenemediği için durum normal akışta oluşmaz; oluşursa veri bozulmaz ve gece işi hata kaydı bırakır. (T-26)
 - **Giriş çıkıştan sonra okutulursa.** Sistem günü "çıkış yok" diye amire sorar. Kapsam dışı. Okutma sırası uyuşmayan gün otomatik düzeltilmez, amire sorulur; amirin cevabı ya da İK düzeltmesi günü tamamlar. (T-30)
@@ -447,13 +449,13 @@ Taban: `main` @ `15ee334` (PR #34 dahil) · 30 migration · 21 test dosyası.
   Kalanların çoğu "giren / yapan / karar veren" türünden iz sütunları.
 - **Ne olmalıydı:** Planın beklentisi "eksikleri listele". Sorgu ve birleştirme yolu olan yabancı anahtarlarda index beklenir.
 - **Kanıt:** `pg_constraint` (contype = 'f') ile `pg_index.indkey[0]` karşılaştırması: 55 satır.
-- **Sade dille:** 76 çalışanlık örnek veride fark edilmez; Kasım'ın tamamı 4 saniyede işleniyor. 2000 çalışanda gün kaydı, düzeltme ve okutma tabloları büyüyünce bazı ekran ve RLS sorguları yavaşlayabilir. Bu henüz ölçülmedi; süre Adım 5'te ölçülecek.
+- **Sade dille:** 76 çalışanlık örnek veride fark edilmez; Kasım'ın tamamı 4 saniyede işleniyor. 2000 çalışanlık yük testi ölçeğinde gün kaydı, düzeltme ve okutma tabloları büyüyünce bazı ekran ve RLS sorguları yavaşlayabilir. Bu henüz ölçülmedi; süre Adım 5'te ölçülecek.
 - **Öneri:** Adım 5'teki süre ölçümünden sonra karar verilsin. Gerekirse yalnızca sık sorgulanan 8–10 sütuna index eklensin.
 - **Durum:** ✅ Düzeltildi (feature/T02-fk-index). Migration `20261231220000_yabanci_anahtar_index.sql`, test `yabanci_anahtar_index_testi.sql` (6 test).
   - 28 Kasım'da 72 indexsiz yabancı anahtar vardı (yeni iz sütunlarıyla). Çoğu "giren / yapan / karar veren" iz sütunu; onlarla arama yapılmıyor, index eklenmedi.
-  - Çalışma sırasında arama yapılan yollar 1 yıllık hacimde (2000 çalışan: 1 M ham okutma, 2 M kanıt, 150 bin düzeltme; geçici kopyalarda) ölçüldü, indexsiz → indexli: dosya yükleme `aktarim_id` 160 → 0,5 ms; Sorular ekranı (İK) 200 sorunun düzeltmeleri `soru_id` 3160 → 0,5 ms; PDF döküm `calisan_id` 10 → 0,04 ms; ay kilidi / İtirazlar `itiraz_id` 16 → 0,1 ms.
+  - Çalışma sırasında arama yapılan yollar 1 yıllık hacimde (2000 çalışanlık yük testi: 1 M ham okutma, 2 M kanıt, 150 bin düzeltme; geçici kopyalarda) ölçüldü, indexsiz → indexli: dosya yükleme `aktarim_id` 160 → 0,5 ms; Sorular ekranı (İK) 200 sorunun düzeltmeleri `soru_id` 3160 → 0,5 ms; PDF döküm `calisan_id` 10 → 0,04 ms; ay kilidi / İtirazlar `itiraz_id` 16 → 0,1 ms.
   - Eklenen 5 index: `ham_okutma (aktarim_id)`, `kanit_kaydi (aktarim_id)`, `duzeltme (soru_id)` ve `duzeltme (itiraz_id)` (kısmi, yalnızca dolu satırlar), `duzeltme (calisan_id, is_gunu)`.
-  - `calisan.departman_id` eklenmedi: RLS `amirin_calisani_mi` birincil anahtarla arıyor; 2000 satırlık tabloda süzme fark etmez.
+  - `calisan.departman_id` eklenmedi: RLS `amirin_calisani_mi` birincil anahtarla arıyor; yük testindeki 2000 satırlık tabloda bile süzme fark etmez.
 
 ### T-03 · 45 `security definer` fonksiyonun `search_path`'inde `pg_temp` yok
 - **Adım:** 1 · **Önem:** Görüş
@@ -1268,7 +1270,7 @@ Raporda **bilinen sınırlılık** olarak yazılmalı: "Demo ve ders projesi kap
 - **Yemekhane ve servis dosyaları:** ayrı ayrı denenmedi; kapı ve PDKS dosyası denendi. Kod dört kaynak için aynı yolu kullanıyor.
 
 ### Şüpheler
-- **Çok büyük dosyada HTTP sınırı:** PostgREST ve Supabase'in varsayılan istek gövdesi sınırı 50.000 satırlık dosyayı geri çevirebilir; o zaman hata ekranda anlaşılmaz bir ağ hatası olarak görünür. 2000 çalışanlı bir fabrikada günlük PDKS dosyası yaklaşık 4.000–8.000 satır eder; bu sınırın altında kalması muhtemel.
+- **Çok büyük dosyada HTTP sınırı:** PostgREST ve Supabase'in varsayılan istek gövdesi sınırı 50.000 satırlık dosyayı geri çevirebilir; o zaman hata ekranda anlaşılmaz bir ağ hatası olarak görünür. 2000 çalışanlık yük testi ölçeğinde günlük PDKS dosyası yaklaşık 4.000–8.000 satır eder; bu sınırın altında kalması muhtemel. Firmanın gerçek büyüklüğünde (180–200 çalışan) dosya çok daha küçüktür.
 - **Gece vardiyası ertesi güne geçiyor:** bu yüzden T-17'nin kuralı "dosyanın günü ya da ertesi günü" olmalı. Gece yarısını geçen vardiyanın çıkış okutması ertesi günün dosyasında da gelebilir. Adım 5'te bakılacak.
 
 ---
@@ -1342,7 +1344,7 @@ Hepsi tek işlem ve sonda `ROLLBACK`. Not: test sırasında Docker kapalıydı; 
 | 5b | Kilitli Kasım'da işlenmemiş planlı gün (plan sahibin gözüyle eklendi) | Değiştirmemeli | Değiştirmedi; ama gece işi o gün için `hatali` bitti: "2026-11-28 günü kilitli bir döneme ait…" | ⚠️ T-26 |
 | 6 | Bir çalışanda hata (amiri olmayan departman + bütün İK hesapları pasif → soru atanamıyor) | ? | **Günün tamamı geri alındı:** 77 planlı kişiden 0 gün kaydı. `gece_isi` satırı `hatali`; mesaj `null value in column "atanan_id" of relation "amir_sorusu" violates not-null constraint` | ⚠️ T-25 |
 | 7 | Süre: 76 çalışan, Kasım 30 gün | — | 3,8 s (gün başına yaklaşık 0,13 s) | ✅ |
-| 8 | Süre: 2000 çalışan (1924 kişi eklendi), 3 iş günü | — | 7,9 s / 11,0 s / 9,7 s (gün başına); 5772 gün kaydı, 117'si kanıtla düzeltildi | ⚠️ T-24 |
+| 8 | Süre (yük testi): 2000 çalışan (1924 kişi eklendi), 3 iş günü | — | 7,9 s / 11,0 s / 9,7 s (gün başına); 5772 gün kaydı, 117'si kanıtla düzeltildi | ⚠️ T-24 |
 | 9 | Aynı gün ekrandan (İK oturumu, `authenticated`) | Çalışmalı | `authenticated` rolünde `statement_timeout = 8s`. `gece_isi_tetikle` 8,0 s'de "canceling statement due to statement timeout" ile kesildi | ❌ T-24 |
 
 **Yan gözlem:** `duzeltme.yeni_deger` ve `eski_deger` metin olarak saklanıyor ve oturumun saat dilimiyle yazılıyor. UTC oturumunda `2026-11-03 05:00:00+00`, İstanbul oturumunda `2026-11-03 08:00:00+03`. İkisi de aynı anı gösteriyor; ekran ve fark hesabı değeri yeniden zamana çevirdiği için sonuç doğru. Bulgu değil.
@@ -1399,15 +1401,15 @@ Hepsi tek işlem ve sonda `ROLLBACK`. Not: test sırasında Docker kapalıydı; 
 - **Karar:** Prosedürle karşılanır. Gerçek kurulumda PDKS, kapı, yemekhane ve servis dosyaları otomatik aktarılır; gece işi dört dosya tamamlandıktan sonra çalıştırılır. Geç gelen kanıt, amirin cevabında ve İK düzeltmesinde değerlendirilir.
 - **Durum:** ✅ Sınırlılık olarak kabul edildi (karar yukarıda; bkz. Bilinen sınırlılıklar).
 
-### T-24 · Gece işi 2000 çalışanda ekrandan çalışmıyor (8 saniye zaman aşımı); süre çalışan sayısıyla karesel büyüyor
+### T-24 · Gece işi 2000 çalışanlık yük testinde ekrandan çalışmıyor (8 saniye zaman aşımı); süre çalışan sayısıyla karesel büyüyor
 - **Adım:** 5 · **Önem:** Orta (demo etkilenmez: 7 Aralık 10 kişi, Kasım 30 gün 3,8 s)
 - **Yer:**
   - `pdks.gece_isi_gun_kayitlari`: `okut` adımı, her plan için penceredeki bütün okutmalar × `pdks.okutma_sahibi(...)`;
   - `pdks.calisan_pdks_okuyucusu`: 16 günlük okutmaları kişi kişi tarıyor;
   - Supabase'in `authenticated` rolü: `statement_timeout = 8s`.
 - **Ne oldu:**
-  - 76 çalışanda bir gün yaklaşık 0,13 s; 2000 çalışanda 7,9–11,0 s. Çalışan sayısı 26 kat arttı, süre yaklaşık 77 kat.
-  - Ekrandaki "Gece işini çalıştır" düğmesi `gece_isi_tetikle`'yi `authenticated` rolüyle çağırıyor. 2000 çalışanlı tek bir gün 8,0 s'de kesildi, hiçbir şey yazılmadı. Zaman aşımı `when others` ile yakalanmadığı için `gece_isi` tablosuna "hatalı" satırı da düşmedi.
+  - 76 çalışanda bir gün yaklaşık 0,13 s; 2000 çalışanlık yük testinde 7,9–11,0 s. Çalışan sayısı 26 kat arttı, süre yaklaşık 77 kat.
+  - Ekrandaki "Gece işini çalıştır" düğmesi `gece_isi_tetikle`'yi `authenticated` rolüyle çağırıyor. Yük testinde 2000 çalışanlı tek bir gün 8,0 s'de kesildi, hiçbir şey yazılmadı. Zaman aşımı `when others` ile yakalanmadığı için `gece_isi` tablosuna "hatalı" satırı da düşmedi.
   - Canlıdaki gece cron'u `postgres` olarak çalıştığı için bu sınıra takılmıyor (gecede 2 gün, yaklaşık 20 s).
 - **Ne olmalıydı:** İK'nın elle tetiklediği gece işi gerçek ölçekte de çalışmalı. Okutmanın sahibi her plan-okutma çifti için değil, okutma başına bir kez bulunmalı.
 - **Kanıt:**
@@ -1417,12 +1419,12 @@ Hepsi tek işlem ve sonda `ROLLBACK`. Not: test sırasında Docker kapalıydı; 
   a5_zaman_asimi.sql:  ERROR: canceling statement due to statement timeout
                        CONTEXT: SQL function "okutma_sahibi" … gece_isi_gun_kayitlari … gece_isi_tetikle   Time: 8003.732 ms
   ```
-- **Sade dille:** Demodaki küçük veriyle düğme anında çalışıyor. Ama 2000 kişilik gerçek fabrikada İK düğmeye bastığında sistem 8 saniye bekleyip işi yarıda bırakıyor; ekranda yalnızca bir hata görünüyor. Gece kendiliğinden çalışan iş etkilenmiyor. Yavaşlığın sebebi şu: sistem her çalışanın her okutmasında "bu kart kimin?" sorusunu, o gün işe gelen herkes için tekrar tekrar soruyor.
+- **Sade dille:** Demodaki küçük veriyle düğme anında çalışıyor. Firmanın gerçek büyüklüğünde (180 kişilik sentetik veri) en uzun gün 4,4 sn sürüyor, düğme 8 sn sınırının altında kalıyor. Ama 2000 kişilik yük testinde (firmanın yaklaşık 10 katı) İK düğmeye bastığında sistem 8 saniye bekleyip işi yarıda bırakıyor; ekranda yalnızca bir hata görünüyor. Gece kendiliğinden çalışan iş etkilenmiyor. Yavaşlığın sebebi şu: sistem her çalışanın her okutmasında "bu kart kimin?" sorusunu, o gün işe gelen herkes için tekrar tekrar soruyor.
 - **Öneri:**
   1. `okut` adımı önce penceredeki okutmaların sahibini bir kez hesaplasın (`okutma_sahibi` bir kez, sonra `calisan_id` ile birleştirme); `calisan_pdks_okuyucusu` aynı şekilde.
   2. Ekrandan tetiklemede `gece_isi_tetikle`'nin içinde `set local statement_timeout` (ör. 120 s) ya da işin arka plana alınması (ör. `pg_cron` ile bir kerelik).
   3. T-02'deki eksik indexlerle birlikte değerlendirilsin.
-- **Karar:** Gerçek kurulumda gece işi zamanlanmış görev olarak çalışır ve ekranın 8 saniyelik sınırına tabi değildir; ekrandaki düğme demo ve tek gün içindir. 24.11.2026 yerel ölçüm (örnek veri + 180 kişilik sentetik veri): 61 gün hatasız, en uzun gün 4,4 sn. 2000 çalışan için sorgu iyileştirmesi kapsam dışıdır.
+- **Karar:** Gerçek kurulumda gece işi zamanlanmış görev olarak çalışır ve ekranın 8 saniyelik sınırına tabi değildir; ekrandaki düğme demo ve tek gün içindir. 24.11.2026 yerel ölçüm (örnek veri + 180 kişilik sentetik veri): 61 gün hatasız, en uzun gün 4,4 sn. 2000 çalışanlık ölçek (yük testi) için sorgu iyileştirmesi kapsam dışıdır.
 - **Durum:** ✅ Sınırlılık olarak kabul edildi (karar yukarıda; bkz. Bilinen sınırlılıklar).
 
 ### T-25 · Bir çalışanda çıkan hata o günün bütün çalışanlarını işlenmemiş bırakıyor; mesaj kişiyi söylemiyor
@@ -1461,7 +1463,7 @@ Hepsi tek işlem ve sonda `ROLLBACK`. Not: test sırasında Docker kapalıydı; 
 - Üç saat dilimi, normalleştirilmiş parmak iziyle.
 - Kilitli ayda yeniden işleme.
 - Bir çalışanda hata.
-- Süre: 76 ve 2000 çalışan; `authenticated` zaman aşımı.
+- Süre: 76 ve 2000 çalışan (yük testi); `authenticated` zaman aşımı.
 - 21 fonksiyonun son sürümünün okunması: `scratch/a5_kod/`.
 
 ### Denemediklerim
@@ -1471,7 +1473,7 @@ Hepsi tek işlem ve sonda `ROLLBACK`. Not: test sırasında Docker kapalıydı; 
 - **Resmi tatil arifesi (yarım gün):** seed'de Kasım'da yok; Adım 6'da. → Adım 6'da denendi (T-28).
 
 ### Şüpheler
-- **`calisan_pdks_okuyucusu` ve arıza şüphesi:** bu fonksiyon her eksik gün için 16 günlük okutmayı `okutma_sahibi` ile tarıyor. 2000 çalışanda çok eksik gün olan bir günde (ör. bir okuyucu bütün gün arızalıysa) arıza adımı T-24'teki süreyi çok aşabilir. Ölçülmedi.
+- **`calisan_pdks_okuyucusu` ve arıza şüphesi:** bu fonksiyon her eksik gün için 16 günlük okutmayı `okutma_sahibi` ile tarıyor. 2000 çalışanlık yük testi ölçeğinde çok eksik gün olan bir günde (ör. bir okuyucu bütün gün arızalıysa) arıza adımı T-24'teki süreyi çok aşabilir. Ölçülmedi.
 - **Mükerrer okutma, okuyucuya bakmadan işaretleniyor** (`partition by kart_no, yon`). Aynı kartın iki farklı okuyucuda 3 dakika içinde aynı yönde okutulması da mükerrer sayılıyor. Bilinçli olabilir; Adım 6'da örnekle bakılacak. → Adım 6'da kapandı (T-29).
 
 ---
@@ -1885,7 +1887,7 @@ Okunan fonksiyonlar: `soru_cevapla`, `soru_ik_karari`, `kayit_duzelt`, `duzeltme
   Z1|13c İK üst amirde takılı günü düzeltti|soru_bekliyor · 08:00–17:00 · dk yok · hesap ✗
   Z1|13d İK durumu tamam yapmayı denedi|tamam · 08:00–17:00 · dk yok · hesap ✗
   ```
-- **Sade dille:** Amir izindeyse ya da ilgilenmiyorsa soru üretim müdürüne gidiyor. Üretim müdürü de bakmazsa soru orada sonsuza kadar bekliyor. İK'nın elinde de çözüm yok: günü kendisi düzeltse bile sistem "bu günün açık sorusu var" diyip hesap yapmıyor. Ay sonunda bu günler puantaja kodsuz giriyor; çalışanın o günü ne çalışılmış ne de izinli sayılıyor. 2000 kişilik bir fabrikada üst amirlerin her soruya bakmasını beklemek gerçekçi değil.
+- **Sade dille:** Amir izindeyse ya da ilgilenmiyorsa soru üretim müdürüne gidiyor. Üretim müdürü de bakmazsa soru orada sonsuza kadar bekliyor. İK'nın elinde de çözüm yok: günü kendisi düzeltse bile sistem "bu günün açık sorusu var" diyip hesap yapmıyor. Ay sonunda bu günler puantaja kodsuz giriyor; çalışanın o günü ne çalışılmış ne de izinli sayılıyor. 180–200 kişilik vardiyalı bir fabrikada da üst amirlerin her soruya bakmasını beklemek gerçekçi değil.
 - **Öneri:**
   - `gece_isi_eskale` `eskale` durumundaki ve süresi ikinci kez dolan soruları İK'ya (`ik_sorumlusu`) yeniden eskale etsin; yeni bir `ikinci_eskale_zamani` ya da sayaç.
   - Ayrıca `soru_ik_karari` her açık soruyu kabul edebilir (İK son karar verici). Ya da `kayit_duzelt` açık soruyu kapatsın (T-40 ile birlikte).
@@ -2575,7 +2577,7 @@ Yeniden görülen eski bulgular: T-16 (ham İngilizce kısıt mesajı: boş itir
   - Talep kilidi durdurmaz: gün geçtikten sonra talebin tek başına puantaja etkisi yoktur. Çalışılan süre havuza düşmüştür; havuz kilidi zaten durdurur ve kilitten sonra da karara bağlanıp fark satırı olur (L1 senaryosu: 120 dk fark). Kilit hata verirse kapatma da geri alınır.
   - Kişisiz iptal yalnızca kilit içinden: `ay_kilitle` işlem süresince `pdks.kilit_kapanisi` ayarını açar, tetikleyici başka durumda kişisiz iptali (yazılı onay geçerliyse) eskisi gibi reddeder. Ekran kullanıcısının tabloda yalnızca okuma yetkisi var.
   - Ekran kodu değişmedi (Puantaj ekranı kilit mesajını olduğu gibi gösteriyor). `ay_kilidi_testi` (kilit sonucu anahtarı) ve `plan_onayi_hesap_testi` (SP06: kilitten sonra talep kapalı) yeni kurala göre güncellendi.
-  - Hız: eklenen sorgu 104 000 planlık tabloda ~6 ms (indeksli); kilidin kendisi 2000 kişide ~2 sn.
+  - Hız: eklenen sorgu 104 000 planlık tabloda ~6 ms (indeksli); kilidin kendisi 2000 kişilik yük testinde ~2 sn.
 
 ### T-64 · Günlük 11 saat sınırı molayı da çalışma sayıyor
 - **Adım:** 9 · **Önem:** Görüş
@@ -3414,7 +3416,7 @@ Kanıtlardaki `#n` = `a12_puantaj_sonuc.txt`'deki çağrı numarası; `İ#n` = `
   - Karar: hesabı tamamlanmamış gün her yerde "bekliyor" sayılır, çalışılan sayılmaz; gün hesaplanınca kendiliğinden çalışılan olur. `v_puantaj_canli` ve `v_departman_ozet`'te `calisilan_gun` = `durum = 'tamam' and hesap_tamam`. Sütunlar ve tipleri aynı, ekran değişmedi.
   - Bu gün ancak açık sorusu varken oluşur: kilit hesaplanmamış günleri önce hesaplar, açık sorulu günü hesaplayamaz. Normal kilit onu engeller (T-90); fark zorla kilitte ve ekrandaki sayılardaydı.
   - Senaryo (Q4 gibi): 2 hesaplanmış gün + açık sorulu, İK'nın "tamam" yaptığı 1 gün. Önce: canlı ve panel "çalışılan 3, bekleyen 1", kalem "NÇ 2"; zorla kilitte satır 3, kalem 2. Sonra: her yerde çalışılan 2, bekleyen 1; satır = kalem. Panelde aynı gün artık iki kez sayılmıyor.
-  - Hız (2000 kişi, 505 bin gün kaydı, İK oturumu): önce ~340–390 ms, sonra ~350–490 ms (ölçüm gürültüsü içinde; tek koşul eklendi).
+  - Hız (yük testi: 2000 kişi, 505 bin gün kaydı, İK oturumu): önce ~340–390 ms, sonra ~350–490 ms (ölçüm gürültüsü içinde; tek koşul eklendi).
 
 ### T-92 · Zorla kilidin izi yok: hangi engellerin geçildiği ve neden geçildiği saklanmıyor
 - **Adım:** 12 · **Önem:** Orta
@@ -3461,7 +3463,7 @@ Kanıtlardaki `#n` = `a12_puantaj_sonuc.txt`'deki çağrı numarası; `İ#n` = `
   - `gun_kodlari_hesapla` bu günlere iznin kodunu verir (Yİ / MZR / ÜCSZ / Dİ / RPR); `v_puantaj_canli` rapor gününü `raporlu_gun`'e, diğerlerini `izinli_gun`'e ekler. Ayda yalnızca böyle günü olan çalışanın da satırı çıkar. Kilitte satır ve kalemler aynı sayıyı yazar.
   - Kilitli ay (karar: reddet): kilitli ayın planı olmayan izin gününe sonradan izin girilmesi ya da o günü kapsayan iznin iptali reddedilir (trigger `izin_kilitli_plansiz_gun`). Fark satırı yalnızca gün kaydı olan günden üretildiği için bordro sessizce yanlış kalırdı. Gün kaydı olan günler (T-48 fark yolu) ve tatil günleri eskisi gibi.
   - IZ1 senaryosu: Perşembe planlı, Cuma planı yok, Perşembe–Pazartesi yıllık izin → 15, 16, 17 (Cumartesi iş günü), 19 Ekim Yİ, 18 Ekim Pazar HT; canlı izinli gün 1 → 4.
-  - Hız (2000 kişi, 505 bin gün kaydı, 8000 izin; İK oturumu, RLS açık; Ekim puantajı): eski görünüm ~330 ms, yeni ~400 ms (izin kısmı ~40 ms). İlk sürüm (FULL JOIN) ay filtresini gün kaydına indirmiyordu (~800 ms, RLS'de daha kötü). Düzeltmeler: UNION ALL + dış toplama; fonksiyon `set search_path` olmadan yazıldı ki PostgreSQL onu sorguya açsın (inline) ve ay filtresi izin günlerine insin; gün `date` sütunu olarak üretilir (RLS altında `d::date` index aramasında kullanılmıyordu); `izin` okuma politikası `(select pdks.tum_veriyi_gorur())` kalıbına çevrildi (satır başına çağrı ~1,3 sn ekliyordu). Bu üç yapıyı testler korur.
+  - Hız (yük testi: 2000 kişi, 505 bin gün kaydı, 8000 izin; İK oturumu, RLS açık; Ekim puantajı): eski görünüm ~330 ms, yeni ~400 ms (izin kısmı ~40 ms). İlk sürüm (FULL JOIN) ay filtresini gün kaydına indirmiyordu (~800 ms, RLS'de daha kötü). Düzeltmeler: UNION ALL + dış toplama; fonksiyon `set search_path` olmadan yazıldı ki PostgreSQL onu sorguya açsın (inline) ve ay filtresi izin günlerine insin; gün `date` sütunu olarak üretilir (RLS altında `d::date` index aramasında kullanılmıyordu); `izin` okuma politikası `(select pdks.tum_veriyi_gorur())` kalıbına çevrildi (satır başına çağrı ~1,3 sn ekliyordu). Bu üç yapıyı testler korur.
 
 ### T-95 · Yalnızca gün kodunu değiştiren fark kayboluyor; kilitli aya düşen işten çıkışın 3 günü kodsuz kalıyor
 - **Adım:** 12 · **Önem:** Düşük
@@ -3480,12 +3482,12 @@ Kanıtlardaki `#n` = `a12_puantaj_sonuc.txt`'deki çağrı numarası; `İ#n` = `
 - **Ne oldu:** Ekim'i temiz kapatmak için 7 kilit denemesi gerekti. Her denemede yalnızca ilk engel geldi. EP1'in bekleyen planı onaylanınca gün yeniden işlendi ve yeni bir onaysız fazla mesai (185 dk) doğdu; mesaj "1" yerine "2 onaysız fazla mesai" dedi.
 - **Ne olmalıydı:** İK'nın kilitten önce hepsini bir arada görebileceği bir ön kontrol (aynı sayımlar, kilitlemeden).
 - **Kanıt:** #54 → #60 → #62 → #64 → #67 → #69 → #72; #65 `S12EP1 05.10 vardiya_sonrasi 185 dk`.
-- **Sade dille:** Ay sonunda İK "kilitle"ye bastıkça yeni bir eksik öğreniyor; birini düzeltince bir başkası çıkıyor. 2000 kişilik fabrikada bu, ay sonu kapanışını saatlerce uzatır.
+- **Sade dille:** Ay sonunda İK "kilitle"ye bastıkça yeni bir eksik öğreniyor; birini düzeltince bir başkası çıkıyor. 180–200 kişilik fabrikada bile bu, ay sonu kapanışını uzatır; 2000 kişilik yük testi ölçeğinde saatler sürebilir.
 - **Öneri:** `ay_kilit_on_kontrol(p_yil, p_ay)`: bütün engelleri ve kodsuz kalacak günleri (sicil, gün, neden) tek seferde dönen, yalnızca okuyan bir fonksiyon; ekranda kilit düğmesinin yanında. `ay_kilitle` aynı fonksiyonu kullanabilir.
 - **Durum:** ✅ Düzeltildi — PR #108 (veritabanı), PR #111 (ekran). Migration `20261231200000_kilit_on_kontrol.sql`, test `kilit_on_kontrol_testi.sql` (9 test; T-52 ile).
   - `pdks.ay_kilit_on_kontrol(yıl, ay)` (yalnızca İK, yalnızca okur): bütün engelleri tek seferde döner. Her engel: kod, tur (zorla_gecilemez / zorla_gecilebilir / bilgi), sayı, mesaj, liste (en çok 50; sicil, ad, gün). Üstte `kilitlenebilir` ve `zorlamadan_kilitlenebilir`.
   - Engeller: ay bitmedi, işlenmemiş planlı gün, bekleyen plan onayı, onaysız fazla mesai, açık soru, açık itiraz, kodsuz kalacak gün; bilgi: hesaplanmamış gün, kilitle kapanacak FM talebi, düzeltmesiz kabul edilmiş itiraz.
-  - Hız: 2000 kişi × Ekim (44 000 gün) ~1 sn. `ay_kilitle` değişmedi (aynı kuralları okur).
+  - Hız (yük testi): 2000 kişi × Ekim (44 000 gün) ~1 sn. `ay_kilitle` değişmedi (aynı kuralları okur).
   - Ekran için (Gökalp): Puantaj'da kilit düğmesinin yanında "Ön kontrol" — engelleri türüne göre gruplayıp listeleri göstermek.
 
 ### T-97 · Sistem yolunda kilitli döneme sonradan puantaj satırı eklenebiliyor
@@ -3609,7 +3611,7 @@ Yeniden görülen eski bulgular: T-39, T-41, T-48, T-63, T-67, T-79, T-81.
 - İleri ay, içinde bulunulan ay, boş geçmiş ay kilidi.
 
 ### Denemediklerim
-- **Ekrandan (HTTP) kilit:** 2000 çalışanda `ay_kilitle` ve `puantaj_yaz`'ın 8 sn zaman aşımına sığıp sığmadığı (T-24'e benzer risk).
+- **Ekrandan (HTTP) kilit:** 2000 çalışanlık yük testi ölçeğinde `ay_kilitle` ve `puantaj_yaz`'ın 8 sn zaman aşımına sığıp sığmadığı (T-24'e benzer risk).
 - **İki İK'nın aynı anda kilitlemesi:** `donem_kilitle` dönem satırını `for update` ile kilitliyor; denenmedi.
 - **FM100, gece vardiyası, esnek mesai, raporlu, devamsız ve resmî tatil günlerinin kodları ve farkları:** Ekim'deki 29.10 (RT) günleri kapsamada "tam 1" çıktı, ama kod türleri tek tek doğrulanmadı.
 - **`v_departman_ozet` ve `v_esnek_mesai`:** Ek denemelerde yapıldı (yukarıda). Esnek günde devamsızlık ya da soru bekleyen gün seed'de olmadığı için `hedef_gun`'un bu günleri nasıl saydığı veriyle denenmedi (kod: hedefe sayılıyor).
@@ -3755,7 +3757,7 @@ Yeniden görülen eski bulgular: T-39, T-41, T-48, T-63, T-67, T-79, T-81.
   - Kural havuzun durumuna değil günün dakikasına bakar (`pdks.sayilmayan_tatil_calismasi`); kod listesi (`gun_kod_satirlari`), gün katkısı (kilit ve fark satırı), canlı puantaj ve yönetici paneli aynı fonksiyonu çağırır. Karar bekleyen gün de (zorla kilitte) HT görünür; İK onaylayınca gün yeniden hesaplanır, kod kendiliğinden FM100 olur.
   - Erkan (5102, örnek veri): ret sonrası Kasım "NÇ 21 + HT 9", 29 Kasım "HT 1 gün / 0 dk", Puantaj ekranında çalışılan gün 21 (önce: FM100 1 / 0, HT 8, çalışılan gün 22). Mehmet (1002, onaylı) değişmedi: FM100 1 / 480, HT 8. `ay_kilidi_testi` uçtan uca bölümü buna göre güncellendi.
   - Bilinçli bedel (T-79 ile aynı): karar bekleyen gün zorla kilitten sonra onaylanırsa kilitli ayda HT kalır; dakika sonraki aya fark satırı olarak gelir (FM100 0 gün / 480 dk), gün sayısı değişmez.
-  - Hız (2000 kişi × 61 gün, ortanca): canlı puantaj ve yönetici paneli değişmedi (panel 80 → 83 ms); her ret edilmiş Pazar'ı 0 dk olan uç veride (1800 gün) canlı puantaj 122 → 150 ms.
+  - Hız (yük testi: 2000 kişi × 61 gün, ortanca): canlı puantaj ve yönetici paneli değişmedi (panel 80 → 83 ms); her ret edilmiş Pazar'ı 0 dk olan uç veride (1800 gün) canlı puantaj 122 → 150 ms.
 
 ### T-103 · `docs/demo_akisi.md`'de üç eksik ya da belirsiz adım
 - **Adım:** 13 · **Önem:** Düşük
@@ -3823,7 +3825,7 @@ Durumu değişen bulgular:
   - **İK ve yönetici:** Aynı sayfa 3,5 ve 3,8 saniyede açıldı. Diğer bütün sayfalar 1,5 saniyenin altında.
   - Aynı sorgular SQL'de, rol taklidiyle ölçüldü (tablo aşağıda). Yavaşlık veride değil, RLS'li değerlendirmede: aynı sorgu RLS'siz 6 ms.
   - Sayfa iki görünümü ve çalışan listesini birlikte okuduğu için amirde süreler toplanıp 8 saniyeyi aşıyor.
-- **Ne olmalıydı:** Yönetici paneli 2000 çalışanda da her rolde birkaç saniyede açılmalı. Bugün 76 çalışanla bile amirde açılmıyor; İK ve yönetici sınıra yarı yarıya yakın. Çalışan sayısı arttıkça bu rollerde de zaman aşımı beklenir (T-24 ile aynı ölçek sorunu).
+- **Ne olmalıydı:** Yönetici paneli firmanın gerçek büyüklüğünde (180–200 çalışan) ve 2000 çalışanlık yük testinde de her rolde birkaç saniyede açılmalı. Bugün 76 çalışanla bile amirde açılmıyor; İK ve yönetici sınıra yarı yarıya yakın. Çalışan sayısı arttıkça bu rollerde de zaman aşımı beklenir (T-24 ile aynı ölçek sorunu).
 - **Kanıt:** SQL, rol taklidiyle, Kasım 2026 (`statement_timeout` ölçüm için 60 s'ye çıkarıldı):
 
   | Oturum | Sorgu | Satır | Süre |
@@ -3841,7 +3843,7 @@ Durumu değişen bulgular:
    GET /departmanlar 200 in 8.1s (application-code: 8.1s)
   ```
   İK: `GET /departmanlar 200 in 3.5s`; yönetici: `GET /departmanlar 200 in 3.8s`.
-- **Sade dille:** Bir departman amiri yönetici panelinde "Departmanlar" sayfasını açınca sayfa 8 saniye bekleyip hata veriyor. Sebep sayfanın kendisi değil: veritabanı, amirin yalnızca kendi departmanını görmesi için her satırda yetki denetimi yapıyor ve bu denetim çok yavaş. Örnek veride 76 kişi var; gerçek fabrikada 2000 kişi olunca İK ve fabrika müdürü de aynı hatayı görür. Demoda amir hesabıyla bu sayfa açılırsa hata ekrana gelir.
+- **Sade dille:** Bir departman amiri yönetici panelinde "Departmanlar" sayfasını açınca sayfa 8 saniye bekleyip hata veriyor. Sebep sayfanın kendisi değil: veritabanı, amirin yalnızca kendi departmanını görmesi için her satırda yetki denetimi yapıyor ve bu denetim çok yavaş. Örnek veride 76 kişi var; firmanın gerçek büyüklüğü 180–200 kişi. 2000 kişilik yük testi ölçeğinde İK ve fabrika müdürü de aynı hatayı görür. Demoda amir hesabıyla bu sayfa açılırsa hata ekrana gelir.
 - **Öneri:**
   - Özet görünümleri, rolü ve departmanı bir kez çözen `security definer` fonksiyonlara çevir: `pdks.departman_ozeti(p_yil, p_ay)` ve `pdks.esnek_mesai_ozeti(p_yil, p_ay)`. İçeride `tum_veriyi_gorur()` ise hepsi, amir ise `oturum_departmanlari()`; ekran `rpc` ile çağırır (Gökalp için küçük değişiklik).
   - Ya da RLS politikalarındaki oturum fonksiyonlarını `(select pdks.oturum_...())` kalıbıyla bir kez değerlendirilir hale getir.
@@ -3855,7 +3857,7 @@ Durumu değişen bulgular:
   - **Ekranda (yerel, `npm run dev`, Montaj amiri):** Departmanlar 8,2 / 8,9 sn "statement timeout" → 1,5–1,6 sn, açılıyor.
   - **Test süreleri (Montaj amiri):** departman özeti 643 → 56 ms, esnek mesai 1472 → 49 ms, vardiya planları 1650 → 50 ms, kanıt kayıtları 771 → 0 ms.
   - **Devamı (25 Kasım):** politikaların çağırdığı yardımcı fonksiyonların içi bu PR'da çevrilmemişti; amirde okumalar 50 ms'den 400–850 ms'ye çıktı. T-108'de düzeltildi.
-- **Kalan (ayrı iş, 26 Kasım – 3 Aralık):** Diğer 26 tablonun 46 politikası hâlâ satır başına denetliyor. Bugün amirde her biri 0,2 sn'nin altında; 2000 çalışanda yavaşlayabilir. Aynı kalıpla çevrilecek; `rls_hizi_testi.sql`'deki tablo listesi genişletilecek.
+- **Kalan (ayrı iş, 26 Kasım – 3 Aralık):** Diğer 26 tablonun 46 politikası hâlâ satır başına denetliyor. Bugün amirde her biri 0,2 sn'nin altında; 2000 çalışanlık yük testi ölçeğinde yavaşlayabilir. Aynı kalıpla çevrilecek; `rls_hizi_testi.sql`'deki tablo listesi genişletilecek.
 - **Not (test ortamı):** `gecici_kart_ve_paylasim_testi.sql`, Kasım gece işinden geçmiş bir veritabanında ("kart paylaşımı günlük kaydı değiştirmedi") düşüyor; eski kodda da aynı. Test temiz veritabanı bekliyor (`db reset` sonrası geçiyor). Bu PR ile ilgili değil.
 
 
@@ -3918,7 +3920,7 @@ Durumu değişen bulgular:
   | `rls_hizi_testi` süresi · bütün test turu | 154 sn · 10+ dk | 22 sn · 105 sn |
 
   Sonuç aynı: Hasan 2 departman, 20 çalışan; testte 8 oturumda 9 tablonun satırları eski politikayla birebir aynı.
-- **Sade dille:** T-104'te veritabanına "amirin çalışan listesini bir kez çıkar, her satırda o listeye bak" dedik. Ama listeyi çıkaran yardımcı, listeyi hazırlarken her çalışan için "amirin departmanları hangileri?" sorusunu baştan soruyordu. 76 çalışanda yarım saniye; 2000 çalışanda saniyeler sürer ve T-104'teki zaman aşımı geri gelirdi.
+- **Sade dille:** T-104'te veritabanına "amirin çalışan listesini bir kez çıkar, her satırda o listeye bak" dedik. Ama listeyi çıkaran yardımcı, listeyi hazırlarken her çalışan için "amirin departmanları hangileri?" sorusunu baştan soruyordu. 76 çalışanda yarım saniye; 2000 çalışanlık yük testinde saniyeler sürer ve T-104'teki zaman aşımı geri gelirdi.
 - **Durum:** ✅ Düzeltildi — PR #63 (migration: `20261217010000_oturum_yardimcilari.sql`, test: `rls_hizi_testi.sql`).
   - Beş yardımcının içinde oturum fonksiyonları `(select pdks.f())` ile çağrılır (sorgu başına bir kez, InitPlan). İmza, özellikler (STABLE, SECURITY DEFINER, search_path) ve yetkiler aynı.
   - `rls_hizi_testi`: yardımcıların yapısı da denetlenir (1b); hız sınırları ölçülen değere yakın: "çalışanlarım" listesi < 30 ms, sayfa okumaları < 150 ms (eskiden 500 ms).

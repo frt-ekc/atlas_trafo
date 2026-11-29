@@ -4,7 +4,7 @@ Claude Code bu dosyayı her oturumda okur. Buradaki kurallar her istekte geçerl
 
 ## 1. Proje özeti
 - Bilişim Sistemleri Analizi ve Tasarımı ders projesi; 4 kişilik ekip (Mehmet, Gökalp, Yusuf, Fırat), teslim 07.12.2026.
-- Firma: Atlas Trafo (İzmir), ~2000 çalışan, gece vardiyası dahil vardiyalı üretim.
+- Firma: Atlas Trafo (İzmir), 180–200 çalışan, gece vardiyası dahil vardiyalı üretim.
 - Mevcut kartlı PDKS değişmez. Sistem onun kayıtlarını alır, hatalı/eksik olanları bulur:
   kanıt (kapı, yemekhane, servis kaydı) varsa kendisi düzeltir, yoksa amire sorar.
 - Çalışan aleyhine karar (devamsızlık, itiraz reddi, kart paylaşımı) her zaman İK'dadır (KVKK m.11).
