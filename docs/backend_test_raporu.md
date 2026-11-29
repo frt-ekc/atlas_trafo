@@ -290,7 +290,7 @@ Karar çıkana kadar hepsi "Bilinen sınırlılıklar"da durur.
 | T-52 | Görüş | 8 | Kabul edilip düzeltmesi yapılmayan itiraz hiçbir yerde görünmüyor | K12 | — | ✅ Düzeltildi (#80; feature/T52-T96-T54-T85) |
 | T-53 | Düşük | 8 | `ariza_kaniti_yok` sorusu hiç üretilmiyor | K12 | — | ✅ Sınırlılık (karar verildi) |
 | T-54 | Görüş | 8 | İzinli günde okutma varsa gün sessizce "izinli" oluyor | K5 | Yusuf | ✅ Düzeltildi (feature/T52-T96-T54-T85) |
-| T-55 | Düşük | 8 | Arıza kayıtlarında süre ve karar tutarlılığı denetlenmiyor | K12 | — | ✅ Sınırlılık (karar verildi) |
+| T-55 | Düşük | 8 | Arıza kayıtlarında süre ve karar tutarlılığı denetlenmiyor | K12 | Mehmet | ✅ Tarih kısmı düzeltildi (`20270102010000_ariza_tarihi.sql`); bitişsiz arıza süresi ve reddedilen şüpheye bağlı düzeltme sınırlılık |
 | T-56 | Yüksek | 9 | İK, yazılı onayı olmayan çalışanın onaysız fazla mesaisini puantaja alabiliyor | K4 | Yusuf | ✅ Düzeltildi (feature/T56-havuz-yazili-onay) |
 | T-57 | Yüksek | 9 | Yıllık 270 saat sınırı yalnızca planları sayıyor | K4 | Yusuf | ✅ Düzeltildi (feature/T57-yillik-toplam) |
 | T-58 | Orta | 9 | Havuz onayında günlük 11 saat sınırı denetlenmiyor | K4 | Yusuf | ✅ Düzeltildi (feature/T58-gunluk-sinir) |
@@ -308,7 +308,7 @@ Karar çıkana kadar hepsi "Bilinen sınırlılıklar"da durur.
 | T-70 | Orta | 11 | Departman amirinin hesabı pasif olunca ya da rolü değişince yeni sorular ona açılmaya devam… | K7 | Yusuf | ✅ Düzeltildi (feature/T70-gecersiz-amir) |
 | T-71 | Yüksek | 11 | Çıkmış çalışanın hesabı admin tarafından yeniden açılabiliyor | K6 | Yusuf | ✅ Düzeltildi (PR #56) |
 | T-72 | Yüksek | 11 | Admin, başka bir çalışana bağlı bir İK (ya da admin) hesabı açarak görevler ayrılığını ve "a… | K6 | Yusuf | ✅ Düzeltildi (feature/T72-rol-onayi) |
-| T-73 | Düşük | 11 | Üst amir zincirinde döngü ve amir olmayan üst amir kabul ediliyor | K6 | Mehmet | ✅ Sınırlılık (karar verildi) |
+| T-73 | Düşük | 11 | Üst amir zincirinde döngü ve amir olmayan üst amir kabul ediliyor | K6 | Mehmet | ✅ Döngü ve rol düzeltildi (`20270102020000_ust_amir_zinciri.sql`); üst amiri kaldırma sınırlılık |
 | T-74 | Yüksek | 11 | Ayarlar için yalnızca "0'dan küçük olamaz" kontrolü var | K6 | Yusuf | ✅ Düzeltildi (feature/T74-ayar-sinirlari) |
 | T-75 | Düşük | 11 | `calisan_ekle` ve `kart_tanimla`: tarih aralığı ve büyük/küçük harf kontrolü yok, kart hatal… | K7 | Yusuf | ✅ Düzeltildi (feature/T68-calisma-tarihleri) |
 | T-76 | Orta | 9 | Geçmiş, çalışılmış bir güne "planlı" fazla mesai talebi girilip onaylanabiliyor | K4 | Yusuf | ✅ Düzeltildi (feature/T76-gecmis-plan-talebi) |
@@ -365,10 +365,10 @@ Kodla düzeltilmeyecek konular (karar, bulgunun altında) ve karar ya da düzelt
 - **Kart numarası biçimi.** Veritabanı kart numarasının biçimini denetlemez. Firma bilgisine bağlıdır. Kart numarası biçimi gerçek kurulumda Atlas Trafo'dan öğrenilerek veritabanı kısıtı olarak eklenir; o zamana kadar biçim ekranda denetlenir. (T-36)
 - **Vekile devir.** Amir izne çıkınca önceden açılmış sorular vekile geçmez. Proje kararı. Açılmış soru atandığı amirde kalır; süresi dolduğunda üst amire, sonra İK'ya iletilir ve İK her açık soruya karar verebilir (T-39). Bu nedenle soru cevapsız kalmaz. (T-43)
 - **Arızalı okuyucuda soru türü.** Arızalı okuyucu için amire özel bir soru türü üretilmez. Kapsam dışı. Arızalı okuyucudaki eksik okutma olağan "giriş yok" sorusuyla amire iletilir ve sonuç değişmez; arıza bilgisi İK'nın arıza kayıtlarında yer alır. (T-53)
-- **Arıza kayıtlarının tutarlılığı.** Arıza kayıtlarında süre tutarlılığı denetlenmez. Prosedürle karşılanır. Arıza kayıtlarını yalnızca İK girer ve onaylar; başlangıç ve bitiş saatlerinin doğruluğu İK'nın sorumluluğundadır. (T-55)
+- **Arıza kayıtlarının tutarlılığı.** İleri tarihli ve ters sıralı arıza artık reddedilir (T-55, `20270102010000_ariza_tarihi.sql`). Bitişsiz arızanın en uzun süresi denetlenmez ve sistemin açtığı şüphe reddedilse de o günün düzeltmeleri şüpheye bağlı kalır. Prosedürle karşılanır. Arıza kayıtlarını yalnızca İK girer ve onaylar; bitişin doğruluğu İK'nın sorumluluğundadır. (T-55)
 - **Gece işinden izinli geçmiş günü olan izin (T-46).** Böyle bir izin iptal edilemez. Gün ilk kez izinli olarak işlendiği için dönülecek önceki hali yoktur; o günler önce kayıt düzeltmeyle düzeltilir, sonra izin iptal edilir. İşlenmiş güne sonradan girilen iznin iptali günü kendiliğinden eski haline döndürür.
 - **Yanlış girilen işten çıkış.** Sistemde geri alma yoktur. Prosedürle karşılanır. Yanlış girilen işten çıkış, İK'nın yazılı talebi üzerine veritabanı yöneticisi tarafından kayıt altına alınarak geri alınır; ekrandan geri alma kapsam dışıdır. İşlem adımları gerçek kurulumda işletim prosedürüne yazılacaktır. (T-66)
-- **Üst amir zinciri.** Üst amir döngüsü ve amir olmayan üst amir denetlenmez. Prosedürle karşılanır. Üst amir ilişkisini yalnızca sistem yöneticisi tanımlar ve değişiklik `kullanici_gecmisi`'nde izlenir (T-33). Soru iki kademeden sonra İK'ya iletildiği için döngü soruyu askıda bırakmaz. (T-73)
+- **Üst amir zinciri.** Üst amir döngüsü ve amir ya da yönetici olmayan üst amir artık reddedilir (T-73, `20270102020000_ust_amir_zinciri.sql`). Bir kullanıcının üst amiri ekrandan kaldırılamaz, yalnızca başka bir amirle değiştirilir. Prosedürle karşılanır. Üst amir ilişkisini yalnızca sistem yöneticisi tanımlar ve değişiklik `kullanici_gecmisi`'nde izlenir (T-33). (T-73)
 - **Geçici kart saati.** Geçici kart zimmeti kaydın girildiği andan başlar; geriye dönük girilemez. Proje kararı. Geçici kart zimmeti, kart teslim edilirken güvenlik tarafından girilir; geriye dönük zimmet bilinçli olarak kapalıdır. Unutulan zimmette eksik okutma amir cevabı ya da İK düzeltmesiyle tamamlanır. (T-83)
 - **İSG uyarısı.** Eğitimi ya da muayenesi dolmuş çalışanın okutması bir kez uyarı üretir; nerede okuttuğu ayrıca işaretlenmez. Proje kararı. İSG uyarısı bilgilendirme amaçlıdır; riskli bölgeye yetkisiz giriş ayrı bir uyarıyla bildirilir ve kapı hiçbir durumda kilitlenmez. Bölgeye özel belge şartı gerçek kurulumda İSG uzmanıyla değerlendirilir. (T-88)
 - **Kilitli döneme sistem yoluyla satır.** Veritabanı sahibi kilitli aya ek satır yazabilir. Kapsam dışı. Uygulama rollerinin puantaj tablosuna yazma yetkisi yoktur; kilitli aya satır yalnızca veritabanı sahibinin erişimiyle eklenebilir. Gerçek kurulumda bu erişim tek sorumluyla sınırlandırılır. (T-97)
@@ -2305,7 +2305,7 @@ Okunan fonksiyonlar: `soru_cevapla`, `soru_ik_karari`, `kayit_duzelt`, `duzeltme
 - **Sade dille:** İK yanlışlıkla bitiş saati girmeden ya da yanlış yıl yazarak arıza kaydederse sistem bunu kabul ediyor; okuyucu aylarca "arızalı" kabul edilir. Sistemin kendi açtığı şüpheyi İK "arıza değil" dese de o günün düzeltmeleri "arıza yüzünden" diye işaretli kalıyor. Gün sonucu değişmiyor (düzeltme kanıta dayanıyor), ama kayıt yanıltıcı.
 - **Öneri:** `ariza_gir`: başlangıç gelecekte olamaz, bitişsiz arıza en fazla N gün açık kalır ya da uyarı. Ret sonrası bağlı düzeltmeler için ek not ya da görünümde `ariza.durum` gösterimi.
 - **Karar:** Prosedürle karşılanır. Arıza kayıtlarını yalnızca İK girer ve onaylar; başlangıç ve bitiş saatlerinin doğruluğu İK'nın sorumluluğundadır.
-- **Durum:** ✅ Sınırlılık olarak kabul edildi (karar yukarıda; bkz. Bilinen sınırlılıklar).
+- **Durum:** ✅ Tarih kısmı düzeltildi (feature/T55-T73-ariza-ust-amir). Migration: `20270102010000_ariza_tarihi.sql`, test: `ariza_tarihi_testi.sql` (16 test). `ariza_gir` ileri tarihli başlangıcı ve bitişi, ters ya da sıfır süreyi Türkçe mesajla reddeder. Bitişsiz arızanın en uzun süresi ve reddedilen şüpheye bağlı düzeltmeler bilinen sınırlılık olarak kalır.
 
 ### Bulgular önem sırasıyla
 1. **T-45** · Yüksek · Gece 00:00–03:00 arası dünün planı İK onayı olmadan geçiyor (UTC tarih).
@@ -3146,7 +3146,7 @@ Yeniden görülen eski bulgular: T-68 (çıkmış çalışana kart ve geçici ka
 - **Sade dille:** İki amir birbirinin üstü olarak girilebiliyor. Cevapsız soru bir üst amire gittiğinde ikisi arasında gidip gelir ya da güvenlik görevlisine gider; ikisi de çözmez.
 - **Öneri:** Özyinelemeli sorguyla döngü kontrolü; üst amirin rolü `amir` olmalı; üst amiri kaldırmak için ayrı bir parametre (ör. `p_ust_amir_kaldir boolean`).
 - **Karar:** Prosedürle karşılanır. Üst amir ilişkisini yalnızca sistem yöneticisi tanımlar ve değişiklik `kullanici_gecmisi`'nde izlenir (T-33). Soru iki kademeden sonra İK'ya iletildiği için döngü soruyu askıda bırakmaz.
-- **Durum:** ✅ Sınırlılık olarak kabul edildi (karar yukarıda; bkz. Bilinen sınırlılıklar).
+- **Durum:** ✅ Döngü ve rol düzeltildi (feature/T55-T73-ariza-ust-amir). Migration: `20270102020000_ust_amir_zinciri.sql`, test: `ust_amir_zinciri_testi.sql` (17 test). `kullanici` tablosundaki `ust_amir_kontrol` trigger'ı kendisini, amir ya da yönetici olmayan üst amiri ve zincirdeki döngüyü reddeder; kural tabloda olduğu için RPC'de de doğrudan yazmada da çalışır. Yönetici üst amir olabilir (soru alamadığı için altındaki cevapsız soru İK'ya gider). Üst amiri kaldırma bilinen sınırlılık olarak kalır.
 
 ### T-74 · Ayarlar için yalnızca "0'dan küçük olamaz" kontrolü var; yasal sınırlar ve puantaj kuralları tek çağrıyla anlamsız değerlere çekilebiliyor
 - **Adım:** 11 · **Önem:** Yüksek

@@ -166,6 +166,8 @@ Next.js uygulaması eklendiğinde planlanan yapı:
 | `20261231060000_kilitli_vardiya.sql` | Kilitli ayın vardiyası değişmez; bekleyen plan kilitten sonra yalnızca reddedilir (T-93) |
 | `20261231235000_fazla_mesai_kararlari.sql` | 11 saat net çalışmaya uygulanır (T-64); eşik altı süre gün kaydında ve puantajda (T-77); tatil çalışması İK onayı ister (T-78) |
 | `20270101000000_gecici_kart_guvenlik.sql` | Geçici kart verme, iade alma ve durum değiştirme yalnızca güvenlikte; İK ve yönetici yalnızca görür |
+| `20270102010000_ariza_tarihi.sql` | Arıza kaydında başlangıç ve bitiş bugünden (İstanbul) ileri olamaz, bitiş başlangıçtan sonra olmalı; mesajlar Türkçe (T-55) |
+| `20270102020000_ust_amir_zinciri.sql` | Üst amir kendisi olamaz, rolü amir ya da yönetici olmalı, zincirde döngü olamaz; kural tabloda trigger (T-73) |
 
 ---
 
