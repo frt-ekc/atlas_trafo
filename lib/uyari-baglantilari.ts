@@ -21,11 +21,13 @@ const SAYFA_ROLLERI: Record<string, Rol[]> = {
   puantaj: ["ik"],
 };
 
-// Mesajdaki ilk tarih (GG.AA.YYYY) çalışan sayfasının ayını seçer; uyarıda ayrı bir gün sütunu yoktur.
-function ay(mesaj: string): string | null {
+// Mesajdaki ilk tarih (GG.AA.YYYY → "2026-11-27"); uyarıda ayrı bir gün sütunu yoktur.
+function gun(mesaj: string): string | null {
   const m = /(\d{2})\.(\d{2})\.(\d{4})/.exec(mesaj);
-  return m ? `${m[3]}-${m[2]}` : null;
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : null;
 }
+// Çalışan sayfasının ayı ("2026-11")
+const ay = (mesaj: string) => gun(mesaj)?.slice(0, 7) ?? null;
 
 const GUN_KAYDI = new Set([
   "fm_onay_yok",
@@ -50,21 +52,27 @@ export function uyariBaglantilari(u: UyariOzeti, rol: Rol): UyariBaglantisi[] {
     if (SAYFA_ROLLERI[sayfa].includes(rol)) sonuc.push({ etiket, adres });
   };
   const c = u.calisan;
+  // Hedef sayfa uyarıdaki kişiye süzülür (sayfaların "ara" süzgeci sicil numarasıyla da arar)
+  const kisi = c ? `ara=${encodeURIComponent(c.sicil_no)}` : "";
+  const ek = (adres: string) => (kisi ? `${adres}${adres.includes("?") ? "&" : "?"}${kisi}` : adres);
 
-  if (u.tur === "soru_eskale" && c) ekle("sorular", "Soruyu aç", `/sorular?durum=tumu&ara=${encodeURIComponent(c.sicil_no)}`);
+  if (u.tur === "soru_eskale" && c) {
+    const g = gun(u.mesaj);
+    ekle("sorular", "Soruyu aç", ek(`/sorular?durum=tumu${g ? `&bas=${g}&bit=${g}` : ""}`));
+  }
   if (u.tur === "ariza_suphesi") ekle("veriAktarimi", "Arıza kayıtlarını aç", "/veri-aktarimi?sekme=ariza");
   if (u.tur === "gecici_kart_cakisma" && c) ekle("calisan", "Çalışan kaydını aç", `/calisanlar/${c.id}`);
   if (GUN_KAYDI.has(u.tur) && c) {
     const a = ay(u.mesaj);
     ekle("calisan", "Gün kaydını aç", `/calisanlar/${c.id}${a ? `?ay=${a}` : ""}`);
   }
-  if (HAVUZ.has(u.tur)) ekle("fazlaMesai", "Fazla mesai havuzunu aç", "/fazla-mesai?sekme=havuz");
-  if (YILLIK.has(u.tur)) ekle("fazlaMesai", "Yıllık fazla mesaiyi aç", "/fazla-mesai?sekme=yillik");
-  if (YAZILI_ONAY.has(u.tur)) ekle("yaziliOnaylar", "Yazılı onayları aç", "/fazla-mesai?sekme=onaylar");
-  if (GECICI_KART.has(u.tur)) ekle("geciciKartlar", "Geçici kartları aç", "/gecici-kartlar");
-  if (ISG.has(u.tur)) ekle("isg", "İSG'yi aç", "/isg");
+  if (HAVUZ.has(u.tur)) ekle("fazlaMesai", "Fazla mesai havuzunu aç", ek("/fazla-mesai?sekme=havuz"));
+  if (YILLIK.has(u.tur)) ekle("fazlaMesai", "Yıllık fazla mesaiyi aç", ek("/fazla-mesai?sekme=yillik"));
+  if (YAZILI_ONAY.has(u.tur)) ekle("yaziliOnaylar", "Yazılı onayları aç", ek("/fazla-mesai?sekme=onaylar"));
+  if (GECICI_KART.has(u.tur)) ekle("geciciKartlar", "Geçici kartları aç", ek("/gecici-kartlar"));
+  if (ISG.has(u.tur)) ekle("isg", "İSG'yi aç", ek("/isg"));
   if (u.tur === "yetkisiz_bolge_okutmasi") ekle("isg", "Bölge yetkilerini aç", "/isg?sekme=bolge");
   if (VERI_AKTARIMI.has(u.tur)) ekle("veriAktarimi", "Veri aktarımını aç", "/veri-aktarimi");
-  if (u.tur === "cikis_kilitli_ay") ekle("puantaj", "Puantajı aç", "/puantaj");
+  if (u.tur === "cikis_kilitli_ay") ekle("puantaj", "Puantajı aç", ek("/puantaj"));
   return sonuc;
 }

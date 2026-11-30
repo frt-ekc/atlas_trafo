@@ -102,7 +102,8 @@ export default async function KullanicilarSayfasi({ searchParams }: PageProps<"/
       (!durumSuzgeci ||
         (durumSuzgeci === "aktif" && k.aktif) ||
         (durumSuzgeci === "pasif" && !k.aktif) ||
-        (durumSuzgeci === "hesapsiz" && !k.auth_kullanici_id)) &&
+        // Ana sayfadaki "Giriş hesabı bekleyen" kartıyla aynı: aktif ve giriş hesabı yok
+        (durumSuzgeci === "hesapsiz" && k.aktif && !k.auth_kullanici_id)) &&
       uyar(k.ad_soyad, k.eposta, k.calisan?.sicil_no),
   );
   const suzgecVar = Boolean(rolSuzgeci || durumSuzgeci || araMetni);

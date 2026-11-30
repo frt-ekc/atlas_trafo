@@ -1,14 +1,17 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { GrafikKarti, ParcaliCubuk } from "@/components/panel/grafik";
 import { GununOzeti } from "@/components/panel/gunun-ozeti";
+import { KartListesi } from "@/components/panel/kart-listesi";
 import { GeceIsiGrafigi, type GeceIsiGunu } from "@/components/panel/gece-isi-grafigi";
 import { OzetIzgarasi, OzetKarti } from "@/components/panel/ozet-karti";
 import { VardiyaEtiketi } from "@/components/panel/vardiya-etiketi";
 import { tekDeger } from "@/lib/arama";
 import { geciciKartIadeSaati } from "@/lib/ayar";
 import { tarih, tarihSaat, uzunTarih } from "@/lib/bicim";
+import { ekibiAyir, type EkipPlani } from "@/lib/gunun-ozeti";
 import { bugun } from "@/lib/hafta";
 import { ROL_ADI, oturumKullanicisi } from "@/lib/oturum";
+import { IK_SORU_DURUMLARI, ikteBekliyor, type SoruDurumBilgisi } from "@/lib/soru";
 import { tumSatirlar } from "@/lib/supabase/sayfali";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 
@@ -33,7 +36,10 @@ export default async function AnaSayfa({ searchParams }: PageProps<"/">) {
   const supabase = await sunucuIstemcisi();
   const bugunTarih = bugun();
   // İK panosunda seçilen gün (?gun=2026-11-27); geçersizse panodaki varsayılan gün gösterilir
-  const istenenGun = tekDeger((await searchParams).gun) || undefined;
+  const parametre = await searchParams;
+  const istenenGun = tekDeger(parametre.gun) || undefined;
+  // Kartın altında açık olan liste (?liste=gec); kart tekrar tıklanınca adresten kalkar
+  const istenenListe = tekDeger(parametre.liste) || undefined;
 
   return (
     <div className="flex max-w-6xl flex-col gap-8">
@@ -45,9 +51,15 @@ export default async function AnaSayfa({ searchParams }: PageProps<"/">) {
       </div>
 
       {(kullanici.rol === "ik" || kullanici.rol === "yonetici") && (
-        <IkOzeti supabase={supabase} bugunTarih={bugunTarih} istenenGun={istenenGun} saltOkur={kullanici.rol === "yonetici"} />
+        <IkOzeti
+          supabase={supabase}
+          bugunTarih={bugunTarih}
+          istenenGun={istenenGun}
+          istenenListe={istenenListe}
+          saltOkur={kullanici.rol === "yonetici"}
+        />
       )}
-      {kullanici.rol === "amir" && <AmirOzeti supabase={supabase} bugunTarih={bugunTarih} />}
+      {kullanici.rol === "amir" && <AmirOzeti supabase={supabase} bugunTarih={bugunTarih} istenenListe={istenenListe} />}
       {kullanici.rol === "guvenlik" && <GuvenlikOzeti supabase={supabase} />}
       {kullanici.rol === "isg" && <IsgOzeti supabase={supabase} />}
       {kullanici.rol === "admin" && <AdminOzeti supabase={supabase} />}
@@ -62,11 +74,13 @@ async function IkOzeti({
   supabase,
   bugunTarih,
   istenenGun,
+  istenenListe,
   saltOkur,
 }: {
   supabase: Istemci;
   bugunTarih: string;
   istenenGun: string | undefined;
+  istenenListe: string | undefined;
   saltOkur: boolean;
 }) {
   const [
@@ -81,7 +95,15 @@ async function IkOzeti({
     ilkBekleyenPlan,
     sonGeceIsi,
   ] = await Promise.all([
-    say(supabase.from("amir_sorusu").select("id", SAYIM).eq("durum", "ik_karari_bekliyor"), "Sorular"),
+    // Sorular ekranının "İK kararı bekleyenler" süzgeciyle aynı tanım (ikteBekliyor)
+    tumSatirlar<SoruDurumBilgisi>((bas, son) =>
+      supabase
+        .from("amir_sorusu")
+        .select("durum, atanan:kullanici!atanan_id(rol), eskale:kullanici!eskale_edilen_id(rol)")
+        .in("durum", [...IK_SORU_DURUMLARI])
+        .order("id")
+        .range(bas, son),
+    ).then((satirlar) => satirlar.filter(ikteBekliyor).length),
     say(supabase.from("amir_sorusu").select("id", SAYIM).in("durum", ["acik", "eskale"]), "Sorular"),
     say(supabase.from("itiraz").select("id", SAYIM).in("durum", ["acik", "inceleniyor"]), "İtirazlar"),
     say(supabase.from("uyari").select("id", SAYIM).eq("goruldu", false), "Uyarılar"),
@@ -117,7 +139,7 @@ async function IkOzeti({
         </Alert>
       )}
 
-      <GununOzeti supabase={supabase} istenenGun={istenenGun} bugunTarih={bugunTarih} />
+      <GununOzeti supabase={supabase} istenenGun={istenenGun} istenenListe={istenenListe} bugunTarih={bugunTarih} />
 
       <section aria-labelledby="bekleyen-baslik" className="flex flex-col gap-3">
         <h2 id="bekleyen-baslik" className="text-lg font-semibold">Bekleyen işlemler</h2>
@@ -126,7 +148,7 @@ async function IkOzeti({
             baslik="Geriye dönük vardiya değişikliği"
             deger={vardiyaOnayi}
             aciklama={vardiyaOnayi ? bekliyorMetni : "Bekleyen kayıt bulunmuyor"}
-            href={ilkPlanTarihi ? `/vardiya-plani?hafta=${ilkPlanTarihi}` : "/vardiya-plani"}
+            href={ilkPlanTarihi ? `/vardiya-plani?hafta=${ilkPlanTarihi}#onay-baslik` : "/vardiya-plani"}
             ton={vardiyaOnayi ? "dikkat" : "notr"}
           />
           <OzetKarti
@@ -156,12 +178,18 @@ async function IkOzeti({
       <section aria-labelledby="durum-baslik" className="flex flex-col gap-3">
         <h2 id="durum-baslik" className="text-lg font-semibold">Bugün</h2>
         <OzetIzgarasi>
-          <OzetKarti baslik="İzinli çalışan" deger={bugunIzinli} aciklama={tarih(bugunTarih)} href={`/vardiya-plani?hafta=${bugunTarih}`} />
+          {/* İzinler ekranını yalnızca İK açabilir; yöneticide kart tıklanamaz */}
+          <OzetKarti
+            baslik="İzinli çalışan"
+            deger={bugunIzinli}
+            aciklama={tarih(bugunTarih)}
+            href={saltOkur ? undefined : `/izinler?ay=${bugunTarih.slice(0, 7)}&gun=${bugunTarih}`}
+          />
           <OzetKarti
             baslik="Zimmetli geçici kart"
             deger={acikZimmet}
             aciklama={acikZimmet ? "İade bekleniyor" : "Zimmetli kart bulunmuyor"}
-            href="/gecici-kartlar"
+            href="/gecici-kartlar?durum=zimmetli"
           />
           <OzetKarti
             baslik="Cevap bekleyen soru"
@@ -238,7 +266,7 @@ async function DuzeltmeGrafigi({ supabase, bugunTarih }: { supabase: Istemci; bu
           { etiket: "Otomatik düzeltme", deger: sistem, renk: "var(--grafik-sistem)" },
           { etiket: "Amir cevabı ile düzeltme", deger: amir, renk: "var(--grafik-amir)" },
           { etiket: "İK düzeltmesi", deger: ik, renk: "var(--grafik-ik)" },
-          { etiket: "Cevap bekliyor", deger: bekleyen, renk: "color-mix(in srgb, var(--grafik-bekliyor) 25%, transparent)", desenli: true, href: "/sorular?durum=tumu" },
+          { etiket: "Cevap bekliyor", deger: bekleyen, renk: "color-mix(in srgb, var(--grafik-bekliyor) 25%, transparent)", desenli: true, href: `/sorular?durum=kapanmamis&bas=${baslangic}&bit=${bugunTarih}` },
         ]}
       />
     </GrafikKarti>
@@ -248,9 +276,13 @@ async function DuzeltmeGrafigi({ supabase, bugunTarih }: { supabase: Istemci; bu
 // ---------------------------------------------------------------------
 // Amir: kendi bölümleri (RLS süzer)
 // ---------------------------------------------------------------------
-type BugunPlan = { calisan_id: number; vardiya: { kod: string; baslangic: string } | null };
+type BugunPlan = EkipPlani & { calisan: { id: number; ad: string; soyad: string; sicil_no: string } | null };
+type EkipKisisi = { id: number; ad: string; soyad: string; sicil_no: string };
 
-async function AmirOzeti({ supabase, bugunTarih }: { supabase: Istemci; bugunTarih: string }) {
+// Plan durumu: geriye dönük değişiklik İK onayı bekliyorsa ya da reddedildiyse belirtilir
+const PLAN_DURUMU: Record<string, string> = { bekliyor: "Planlı · İK onayı bekliyor", reddedildi: "Planlı · değişiklik reddedildi" };
+
+async function AmirOzeti({ supabase, bugunTarih, istenenListe }: { supabase: Istemci; bugunTarih: string; istenenListe: string | undefined }) {
   const [bekleyenSoru, acikItiraz, fmTalebi, planlar, izinliler] = await Promise.all([
     say(supabase.from("amir_sorusu").select("id", SAYIM).in("durum", ["acik", "eskale"]), "Sorular"),
     say(supabase.from("itiraz").select("id", SAYIM).in("durum", ["acik", "inceleniyor"]), "İtirazlar"),
@@ -258,7 +290,7 @@ async function AmirOzeti({ supabase, bugunTarih }: { supabase: Istemci; bugunTar
     tumSatirlar<BugunPlan>((bas, son) =>
       supabase
         .from("vardiya_plani")
-        .select("calisan_id, vardiya:vardiya_id(kod, baslangic)")
+        .select("calisan_id, ik_onay_durumu, vardiya:vardiya_id(kod, ad, baslangic), calisan:calisan_id(id, ad, soyad, sicil_no)")
         .eq("tarih", bugunTarih)
         .order("id")
         .range(bas, son),
@@ -274,17 +306,29 @@ async function AmirOzeti({ supabase, bugunTarih }: { supabase: Istemci; bugunTar
     ),
   ]);
 
-  // Bugün izinli olanlar çalışan sayısından düşülür
-  const izinliIdler = new Set(izinliler.map((i) => i.calisan_id));
+  // Bugün izinli olanlar çalışan sayısından düşülür. Kart ve açılan liste aynı ayrımı kullanır (ekibiAyir).
+  const ekip = ekibiAyir(planlar, izinliler.map((i) => i.calisan_id));
   const vardiyaSayilari = new Map<string, { baslangic: string; sayi: number }>();
-  for (const p of planlar) {
-    if (!p.vardiya || izinliIdler.has(p.calisan_id)) continue;
-    const s = vardiyaSayilari.get(p.vardiya.kod) ?? { baslangic: p.vardiya.baslangic, sayi: 0 };
+  for (const p of ekip.planli) {
+    const s = vardiyaSayilari.get(p.vardiya!.kod) ?? { baslangic: p.vardiya!.baslangic, sayi: 0 };
     s.sayi += 1;
-    vardiyaSayilari.set(p.vardiya.kod, s);
+    vardiyaSayilari.set(p.vardiya!.kod, s);
   }
   const vardiyalar = [...vardiyaSayilari.entries()].sort((a, b) => a[1].baslangic.localeCompare(b[1].baslangic));
-  const calisacak = vardiyalar.reduce((t, [, s]) => t + s.sayi, 0);
+  const calisacak = ekip.planli.length;
+
+  // Kart tıklanınca kartın altında bugünün ekip listesi açılır; tekrar tıklanınca kapanır
+  const liste = istenenListe === "planli" || istenenListe === "izinli" ? istenenListe : null;
+  const listeKarti = (k: "planli" | "izinli") => ({ href: liste === k ? "/" : `/?liste=${k}`, secili: liste === k, kaydirma: false });
+
+  // İzinli listesi için adlar: izinli kişinin bugün planı yoksa adı ayrıca okunur (RLS: yalnızca amirin ekibi)
+  const plani = new Map(planlar.map((p) => [p.calisan_id, p]));
+  const izinliKisiler =
+    liste === "izinli" && ekip.izinliIdler.length
+      ? (((await supabase.from("calisan").select("id, ad, soyad, sicil_no").in("id", ekip.izinliIdler)).data ?? []) as EkipKisisi[])
+      : [];
+  const kisiAdi = (k: EkipKisisi | null | undefined) => (k ? `${k.ad} ${k.soyad}` : "—");
+  const vardiyaHucresi = (p: BugunPlan | undefined) => (p?.vardiya ? <VardiyaEtiketi kod={p.vardiya.kod} /> : "—");
 
   return (
     <>
@@ -327,10 +371,45 @@ async function AmirOzeti({ supabase, bugunTarih }: { supabase: Istemci; bugunTar
                 "Bugün için vardiya planı bulunmuyor"
               )
             }
-            href={`/vardiya-plani?hafta=${bugunTarih}`}
+            {...listeKarti("planli")}
           />
-          <OzetKarti baslik="İzinli" deger={izinliIdler.size} aciklama={tarih(bugunTarih)} href={`/vardiya-plani?hafta=${bugunTarih}`} />
+          <OzetKarti baslik="İzinli" deger={ekip.izinliIdler.length} aciklama={tarih(bugunTarih)} {...listeKarti("izinli")} />
         </OzetIzgarasi>
+
+        {liste === "planli" && (
+          <KartListesi
+            id="ekip-listesi"
+            baslik="Planlı çalışan"
+            aciklama={`${tarih(bugunTarih)} için vardiyası olan, izinli olmayan çalışanlar.`}
+            kapatAdres="/"
+            sutunlar={["Çalışan", "Vardiya", "Durum"]}
+            satirlar={[...ekip.planli]
+              .sort((a, b) => kisiAdi(a.calisan).localeCompare(kisiAdi(b.calisan), "tr"))
+              .map((p) => ({
+                anahtar: p.calisan_id,
+                href: `/calisanlar/${p.calisan_id}`,
+                hucreler: [kisiAdi(p.calisan), vardiyaHucresi(p), PLAN_DURUMU[p.ik_onay_durumu ?? ""] ?? "Planlı"],
+              }))}
+          />
+        )}
+        {liste === "izinli" && (
+          <KartListesi
+            id="ekip-listesi"
+            baslik="İzinli"
+            aciklama={`${tarih(bugunTarih)} günü izinli olan çalışanlar.`}
+            kapatAdres="/"
+            sutunlar={["Çalışan", "Vardiya", "Durum"]}
+            satirlar={ekip.izinliIdler
+              .map((id) => ({ id, kisi: izinliKisiler.find((k) => k.id === id) ?? plani.get(id)?.calisan }))
+              .sort((a, b) => kisiAdi(a.kisi).localeCompare(kisiAdi(b.kisi), "tr"))
+              .map(({ id, kisi }) => ({
+                anahtar: id,
+                href: `/calisanlar/${id}`,
+                // İzin türü gösterilmez: amir türü göremez (sağlık verisi olabilir)
+                hucreler: [kisiAdi(kisi), vardiyaHucresi(plani.get(id)), "İzinli"],
+              }))}
+          />
+        )}
       </section>
     </>
   );
@@ -364,13 +443,13 @@ async function GuvenlikOzeti({ supabase }: { supabase: Istemci }) {
     <section aria-labelledby="kart-baslik" className="flex flex-col gap-3">
       <h2 id="kart-baslik" className="text-lg font-semibold">Geçici kartlar</h2>
       <OzetIzgarasi>
-        <OzetKarti baslik="Kullanılabilir kart" deger={bosta} aciklama={`${kartlar.length} karttan`} href="/gecici-kartlar" ton={bosta ? "iyi" : "dikkat"} />
-        <OzetKarti baslik="Zimmetli kart" deger={zimmetler.length} aciklama="İade bekleniyor" href="/gecici-kartlar" />
+        <OzetKarti baslik="Kullanılabilir kart" deger={bosta} aciklama={`${kartlar.length} karttan`} href="/gecici-kartlar?durum=bosta" ton={bosta ? "iyi" : "dikkat"} />
+        <OzetKarti baslik="Zimmetli kart" deger={zimmetler.length} aciklama="İade bekleniyor" href="/gecici-kartlar?durum=zimmetli" />
         <OzetKarti
           baslik="Geciken iade"
           deger={geciken}
           aciklama={`${iadeSaati} saatten uzun süredir zimmetli`}
-          href="/gecici-kartlar"
+          href="/gecici-kartlar?durum=geciken"
           ton={geciken ? "dikkat" : "notr"}
         />
       </OzetIzgarasi>
@@ -396,9 +475,9 @@ async function IsgOzeti({ supabase }: { supabase: Istemci }) {
     <section aria-labelledby="isg-baslik" className="flex flex-col gap-3">
       <h2 id="isg-baslik" className="text-lg font-semibold">İSG</h2>
       <OzetIzgarasi>
-        <OzetKarti baslik="Belgesi olmayan" deger={yok} aciklama="Mavi yaka, belge türü bazında" href="/isg" ton={yok ? "dikkat" : "iyi"} />
-        <OzetKarti baslik="Süresi dolmuş" deger={dolmus} href="/isg" ton={dolmus ? "dikkat" : "iyi"} />
-        <OzetKarti baslik="Süresi doluyor" deger={doluyor} aciklama="Uyarı süresi içinde" href="/isg" ton={doluyor ? "dikkat" : "notr"} />
+        <OzetKarti baslik="Belgesi olmayan" deger={yok} aciklama="Mavi yaka, belge türü bazında" href="/isg?goster=yok" ton={yok ? "dikkat" : "iyi"} />
+        <OzetKarti baslik="Süresi dolmuş" deger={dolmus} href="/isg?goster=dolmus" ton={dolmus ? "dikkat" : "iyi"} />
+        <OzetKarti baslik="Süresi doluyor" deger={doluyor} aciklama="Uyarı süresi içinde" href="/isg?goster=doluyor" ton={doluyor ? "dikkat" : "notr"} />
         <OzetKarti baslik="Yeni uyarı" deger={uyari} aciklama="İSG ve yetkisiz bölge" href="/uyarilar" ton={uyari ? "dikkat" : "notr"} />
       </OzetIzgarasi>
     </section>
@@ -421,8 +500,8 @@ async function AdminOzeti({ supabase }: { supabase: Istemci }) {
     <section aria-labelledby="admin-baslik" className="flex flex-col gap-3">
       <h2 id="admin-baslik" className="text-lg font-semibold">Sistem</h2>
       <OzetIzgarasi>
-        <OzetKarti baslik="Aktif kullanıcı" deger={aktif} href="/kullanicilar" />
-        <OzetKarti baslik="Giriş hesabı bekleyen" deger={hesapsiz} aciklama="Giriş hesabı oluşturulmalıdır" href="/kullanicilar" ton={hesapsiz ? "dikkat" : "iyi"} />
+        <OzetKarti baslik="Aktif kullanıcı" deger={aktif} href="/kullanicilar?durum=aktif" />
+        <OzetKarti baslik="Giriş hesabı bekleyen" deger={hesapsiz} aciklama="Giriş hesabı oluşturulmalıdır" href="/kullanicilar?durum=hesapsiz" ton={hesapsiz ? "dikkat" : "iyi"} />
         <OzetKarti
           baslik="Son gece işlemi"
           deger={gece ? (gece.durum === "basarili" ? "Başarılı" : gece.durum === "hatali" ? "Hatalı" : "Çalışıyor") : "—"}

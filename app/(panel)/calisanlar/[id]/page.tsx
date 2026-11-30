@@ -262,7 +262,9 @@ export default async function CalisanSayfasi({ params, searchParams }: PageProps
                               <span className="text-xs whitespace-nowrap text-muted-foreground">Çalışma dönemi dışında</span>
                             )}
                             {itirazGirebilir && !calismaDisi(g.tarih) && acikItirazliGun.has(g.gunKaydiId) && (
-                              <Link href="/itirazlar" className="text-xs whitespace-nowrap text-muted-foreground underline-offset-4 hover:underline">
+                              <Link
+                                href={`/itirazlar?ara=${encodeURIComponent(calisan.sicil)}&bas=${g.tarih}&bit=${g.tarih}`}
+                                className="text-xs whitespace-nowrap text-muted-foreground underline-offset-4 hover:underline">
                                 Açık itiraz var
                               </Link>
                             )}

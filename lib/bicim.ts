@@ -34,6 +34,13 @@ export function gunAdi(deger: string): string {
   return gunAdiBicimi.format(new Date(`${deger}T12:00:00Z`));
 }
 
+const gunBicimi = new Intl.DateTimeFormat("en-CA", { timeZone: SAAT_DILIMI });
+
+// Zaman damgasının Türkiye'deki günü: "2026-11-28T00:30:00Z" → "2026-11-28"
+export function yerelGun(deger: string): string {
+  return gunBicimi.format(new Date(deger));
+}
+
 // "18 Kasım 2026 Çarşamba"
 export function uzunTarih(deger: string): string {
   return uzunTarihBicimi.format(new Date(`${deger}T12:00:00Z`));

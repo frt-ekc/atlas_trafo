@@ -14,6 +14,7 @@ import { tekDeger } from "@/lib/arama";
 import { saat, tarih, tarihSaat, yerelZamanGirdisi } from "@/lib/bicim";
 import { IK_KARARI, SORU_CEVABI, SORU_DURUMU, SORU_TURU } from "@/lib/etiketler";
 import { bugun } from "@/lib/hafta";
+import { IK_SORU_DURUMLARI, ikteBekliyor } from "@/lib/soru";
 import { rolGerekli } from "@/lib/oturum";
 import { tumSatirlar } from "@/lib/supabase/sayfali";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
@@ -57,19 +58,13 @@ type Soru = {
 const SUZGECLER = {
   bekleyen: { ad: "Cevap bekleyenler", durumlar: ["acik", "eskale"] },
   // Açık / eskale sorulardan İK'da duranlar aşağıda ayrıca süzülür (ikteBekliyor)
-  ik: { ad: "İK kararı bekleyenler", durumlar: ["ik_karari_bekliyor", "acik", "eskale"] },
+  ik: { ad: "İK kararı bekleyenler", durumlar: IK_SORU_DURUMLARI },
+  // Henüz kapanmamış: amir cevabı ya da İK kararı bekleyen (ana sayfadaki düzeltme grafiğinin "Cevap bekliyor" dilimi)
+  kapanmamis: { ad: "Cevap ya da karar bekleyenler", durumlar: ["acik", "eskale", "ik_karari_bekliyor"] },
   kapanan: { ad: "Cevaplanan ve kapananlar", durumlar: ["cevaplandi", "kapandi"] },
   tumu: { ad: "Tümü", durumlar: null },
 } as const;
 type Suzgec = keyof typeof SUZGECLER;
-
-// İK'nın karar vereceği soru (soru_ik_karari): amirin "gelmedi / bilmiyorum" dediği soru, üst amir de
-// süresinde cevaplamadığı için İK'ya geçen soru (ik_karari_bekliyor, T-39) ya da İK'ya eskale edilmiş /
-// doğrudan İK'ya atanmış açık soru (ör. üst amiri olmayan amirin kendi günü).
-function ikteBekliyor(s: Soru) {
-  if (s.durum === "ik_karari_bekliyor") return true;
-  return (s.durum === "acik" || s.durum === "eskale") && (s.eskale ?? s.atanan)?.rol === "ik";
-}
 
 // Gece işi kanıt bulamadığı kayıtlar için amire sabah soru açar.
 // Amir yalnızca kendisine atanan (ya da kendisine eskale edilen) soruları görür (RLS).

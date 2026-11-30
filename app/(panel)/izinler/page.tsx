@@ -21,7 +21,7 @@ import { TabloKutusu } from "@/components/liste/tablo-kutusu";
 import { Zaman } from "@/components/liste/zaman";
 import { tekDeger } from "@/lib/arama";
 import { saat, tarih } from "@/lib/bicim";
-import { bugun } from "@/lib/hafta";
+import { bugun, gecerliTarihMi } from "@/lib/hafta";
 import { rolGerekli } from "@/lib/oturum";
 import { ayAdi, ayKaydir } from "@/lib/puantaj";
 import { tumSatirlar } from "@/lib/supabase/sayfali";
@@ -75,7 +75,11 @@ export default async function IzinlerSayfasi({ searchParams }: PageProps<"/izinl
   const kullanici = await rolGerekli(["ik"]);
   const parametre = await searchParams;
   const istenen = tekDeger(parametre.ay);
-  const ay = /^\d{4}-(0[1-9]|1[0-2])$/.test(istenen) ? istenen : bugun().slice(0, 7);
+  // Gün süzgeci (?gun=2026-11-30): yalnızca o günü kapsayan, iptal edilmemiş izinler. Ana sayfadaki
+  // "İzinli çalışan" kartı buraya gelir; ay, seçilen günün ayı olur.
+  const istenenGun = tekDeger(parametre.gun);
+  const gun = gecerliTarihMi(istenenGun) ? istenenGun : "";
+  const ay = gun ? gun.slice(0, 7) : /^\d{4}-(0[1-9]|1[0-2])$/.test(istenen) ? istenen : bugun().slice(0, 7);
   const ayBasi = `${ay}-01`;
   const sonrakiAyBasi = `${ayKaydir(ay, 1)}-01`;
   const bugunTarih = bugun();
@@ -119,8 +123,12 @@ export default async function IzinlerSayfasi({ searchParams }: PageProps<"/izinl
   ]);
 
   // Ad / sicil araması ekranda süzülür
-  const izinler = ayinIzinleri.filter((i) => uyar(i.calisan?.ad, i.calisan?.soyad, i.calisan?.sicil_no));
-  const saatlikler = ayinSaatlikleri.filter((s) => uyar(s.calisan?.ad, s.calisan?.soyad, s.calisan?.sicil_no));
+  const izinler = ayinIzinleri.filter(
+    (i) => uyar(i.calisan?.ad, i.calisan?.soyad, i.calisan?.sicil_no) && (!gun || (!i.iptal_zamani && i.baslangic <= gun && i.bitis >= gun)),
+  );
+  const saatlikler = ayinSaatlikleri.filter(
+    (s) => uyar(s.calisan?.ad, s.calisan?.soyad, s.calisan?.sicil_no) && (!gun || (!s.iptal_zamani && s.tarih === gun)),
+  );
   const gecerli = izinler.filter((i) => !i.iptal_zamani);
   const gecerliSaatlik = saatlikler.filter((s) => !s.iptal_zamani);
   const adres = (a: string) => `/izinler?ay=${a}${saatlikSekme ? "&sekme=saatlik" : ""}`;
@@ -128,6 +136,7 @@ export default async function IzinlerSayfasi({ searchParams }: PageProps<"/izinl
     const p = new URLSearchParams({ ay });
     if (saatlik) p.set("sekme", "saatlik");
     if (araMetni) p.set("ara", araMetni);
+    if (gun) p.set("gun", gun);
     return `/izinler?${p}`;
   };
   // Açıklama türün adını tekrar ediyorsa (ör. tür "Yıllık izin", açıklama "Yıllık izin") gösterilmez
@@ -223,9 +232,12 @@ export default async function IzinlerSayfasi({ searchParams }: PageProps<"/izinl
         ]}
       />
 
-      <FiltreCubugu temizleAdres={saatlikSekme ? `/izinler?ay=${ay}&sekme=saatlik` : `/izinler?ay=${ay}`} suzgecVar={Boolean(araMetni)}>
+      <FiltreCubugu temizleAdres={saatlikSekme ? `/izinler?ay=${ay}&sekme=saatlik` : `/izinler?ay=${ay}`} suzgecVar={Boolean(araMetni || gun)}>
         <input type="hidden" name="ay" value={ay} />
         {saatlikSekme && <input type="hidden" name="sekme" value="saatlik" />}
+        <FiltreAlani etiket="Gün" htmlFor="gun">
+          <TarihSecici id="gun" name="gun" defaultValue={gun} className="w-36 sm:w-40" />
+        </FiltreAlani>
         <FiltreAlani etiket="Çalışan ara" htmlFor="ara" className="min-w-48 flex-1 sm:max-w-xs">
           <Input id="ara" name="ara" type="search" defaultValue={araMetni} placeholder="Ad, soyad veya sicil" />
         </FiltreAlani>
@@ -240,7 +252,7 @@ export default async function IzinlerSayfasi({ searchParams }: PageProps<"/izinl
             </p>
           </div>
           {izinler.length === 0 ? (
-            <BosDurum aciklama={araMetni ? "Seçilen filtrelere uygun kayıt bulunmuyor." : "Kayıt bulunmuyor."} />
+            <BosDurum aciklama={araMetni || gun ? "Seçilen filtrelere uygun kayıt bulunmuyor." : "Kayıt bulunmuyor."} />
           ) : (
             <TabloKutusu>
               <Table>
@@ -317,7 +329,7 @@ export default async function IzinlerSayfasi({ searchParams }: PageProps<"/izinl
             </p>
           </div>
           {saatlikler.length === 0 ? (
-            <BosDurum aciklama={araMetni ? "Seçilen filtrelere uygun kayıt bulunmuyor." : "Kayıt bulunmuyor."} />
+            <BosDurum aciklama={araMetni || gun ? "Seçilen filtrelere uygun kayıt bulunmuyor." : "Kayıt bulunmuyor."} />
           ) : (
             <TabloKutusu>
               <Table>
