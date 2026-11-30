@@ -59,13 +59,13 @@ export function CalisanSecici({
         autoComplete="off"
         placeholder="Sicil ya da ad yazın"
         className={cn(
-          "h-9 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base outline-none transition-colors md:text-sm",
-          "placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 dark:bg-input/30",
+          "alan h-9 w-full min-w-0 rounded-xl border px-3 py-1 text-base outline-none md:text-sm",
+          "placeholder:text-muted-foreground",
         )}
       />
       <Autocomplete.Portal>
         <Autocomplete.Positioner sideOffset={6} className="z-[60] outline-none">
-          <Autocomplete.Popup className="max-h-[min(18rem,var(--available-height))] w-[var(--anchor-width)] overflow-y-auto rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg shadow-black/10 outline-none empty:hidden">
+          <Autocomplete.Popup className="max-h-[min(14rem,var(--available-height))] w-[var(--anchor-width)] overflow-y-auto p-1 outline-none empty:hidden yuzen">
             <Autocomplete.Empty className="px-2.5 py-2 text-sm text-muted-foreground empty:hidden">
               {deger ? "Eşleşen çalışan yok." : null}
             </Autocomplete.Empty>
@@ -74,9 +74,9 @@ export function CalisanSecici({
                 <Autocomplete.Item
                   key={o.sicil}
                   value={o}
-                  className="flex cursor-default items-baseline gap-2.5 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground"
+                  className="yuzen-oge flex cursor-default items-baseline gap-2.5 px-2.5 py-1 text-[0.8125rem] outline-none select-none"
                 >
-                  <span className="font-mono text-xs text-muted-foreground tabular-nums">{o.sicil}</span>
+                  <span className="yuzen-sonuk font-mono text-xs tabular-nums">{o.sicil}</span>
                   <span className="truncate">{o.ad}</span>
                 </Autocomplete.Item>
               )}

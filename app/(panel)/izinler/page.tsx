@@ -280,10 +280,10 @@ export default async function IzinlerSayfasi({ searchParams }: PageProps<"/izinl
                             {turAdi}
                           </Badge>
                         </TableCell>
-                        <TableCell className="min-w-56 whitespace-normal text-sm">
+                        <TableCell className="min-w-40 xl:min-w-56 whitespace-normal text-sm">
                           {i.iptal_zamani ? `İptal nedeni: ${i.iptal_nedeni ?? "—"}` : ayniMi(i.aciklama, turAdi) ? "" : i.aciklama}
                         </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">
+                        <TableCell className="text-sm">
                           {i.giren?.ad_soyad ?? "—"}
                           <div className="text-xs"><Zaman deger={i.giris_zamani} /></div>
                         </TableCell>
@@ -357,10 +357,10 @@ export default async function IzinlerSayfasi({ searchParams }: PageProps<"/izinl
                             {turAdi}
                           </Badge>
                         </TableCell>
-                        <TableCell className="min-w-56 whitespace-normal text-sm">
+                        <TableCell className="min-w-40 xl:min-w-56 whitespace-normal text-sm">
                           {s.iptal_zamani ? `İptal nedeni: ${s.iptal_nedeni ?? "—"}` : ayniMi(s.aciklama, turAdi) ? "" : s.aciklama}
                         </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">
+                        <TableCell className="text-sm">
                           {s.giren?.ad_soyad ?? "—"}
                           <div className="text-xs"><Zaman deger={s.giris_zamani} /></div>
                         </TableCell>

@@ -450,7 +450,7 @@ export default async function PuantajSayfasi({ searchParams }: PageProps<"/puant
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="sticky left-0 z-10 min-w-44 bg-card shadow-[inset_-1px_0_0_var(--border)]">Çalışan</TableHead>
+                <TableHead className="sticky left-0 z-10 min-w-36 bg-card xl:min-w-44 shadow-[inset_-1px_0_0_var(--border)]">Çalışan</TableHead>
                 <TableHead className="text-right whitespace-normal">Çalışılan gün</TableHead>
                 <TableHead className="text-right whitespace-normal">Çalışma</TableHead>
                 <TableHead className="text-right whitespace-normal">Fazla mesai</TableHead>
@@ -460,13 +460,13 @@ export default async function PuantajSayfasi({ searchParams }: PageProps<"/puant
                 <TableHead className="text-right whitespace-normal">İzinli</TableHead>
                 <TableHead className="text-right whitespace-normal">Raporlu</TableHead>
                 <TableHead className="text-right whitespace-normal">Tatil</TableHead>
-                {!kilitli && <TableHead className="text-right whitespace-normal">Kesinleşmemiş</TableHead>}
+                {!kilitli && <TableHead className="text-right whitespace-normal">Kesin&shy;leşmemiş</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
               {gosterilenSatirlar.map((s) => (
                 <TableRow key={s.sicil}>
-                  <TableCell className="sticky left-0 z-10 bg-card whitespace-normal shadow-[inset_-1px_0_0_var(--border)]">
+                  <TableCell className="sticky left-0 z-10 bg-inherit whitespace-normal shadow-[inset_-1px_0_0_var(--border)]">
                     <div className="font-medium">{s.adSoyad}</div>
                     <div className="text-xs text-muted-foreground">
                       <span className="font-mono">{s.sicil}</span> · {s.bolum}

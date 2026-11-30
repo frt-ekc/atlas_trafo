@@ -202,7 +202,7 @@ export default async function AyarlarSayfasi({ searchParams }: PageProps<"/ayarl
                   return (
                     <TableRow key={g.id}>
                       <TableCell className="tarih-hucre"><Zaman deger={g.degisim_zamani} /></TableCell>
-                      <TableCell className="min-w-64 whitespace-normal">
+                      <TableCell className="min-w-48 xl:min-w-64 whitespace-normal">
                         {ayar?.ad ?? "—"}
                       </TableCell>
                       <TableCell>

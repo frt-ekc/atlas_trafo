@@ -108,16 +108,15 @@ export function Secim({ id, name, defaultValue, value, onChange, required, disab
         data-secim=""
         style={{ "--secim-en": `min(calc(${enUzun}ch + 2.75rem), calc(100vw - 4.5rem))` } as React.CSSProperties}
         className={cn(
-          "flex h-9 min-w-(--secim-en) items-center justify-between gap-2 rounded-lg border border-input bg-card px-2.5 text-left text-sm outline-none transition-colors",
-          "hover:border-ring/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 data-[popup-open]:border-ring",
-          "disabled:cursor-not-allowed disabled:opacity-50 dark:bg-input/30",
+          "alan flex h-9 min-w-(--secim-en) items-center justify-between gap-2 rounded-xl border px-3 text-left text-sm outline-none",
+          "disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
       >
         <Select.Value className="truncate data-[placeholder]:text-muted-foreground">
           {(v: string | null) => (v === null || v === undefined ? (yerTutucu?.label ?? "") : (etiketler[v] ?? v))}
         </Select.Value>
-        <Select.Icon className="shrink-0 text-muted-foreground">
+        <Select.Icon className="alan-simge shrink-0 transition-transform duration-200 in-data-[popup-open]:rotate-180">
           <ChevronDownIcon className="size-4" aria-hidden />
         </Select.Icon>
       </Select.Trigger>
@@ -125,8 +124,7 @@ export function Secim({ id, name, defaultValue, value, onChange, required, disab
         <Select.Positioner sideOffset={6} alignItemWithTrigger={false} className="z-[60] outline-none">
           <Select.Popup
             className={cn(
-              "max-h-[min(20rem,var(--available-height))] min-w-[var(--anchor-width)] overflow-y-auto rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg shadow-black/10 outline-none",
-              "origin-[var(--transform-origin)] transition-[transform,opacity] data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
+              "yuzen max-h-[min(15rem,var(--available-height))] min-w-[var(--anchor-width)] overflow-y-auto p-1 outline-none",
             )}
           >
             {gorunen.map((g, gi) => {
@@ -136,27 +134,29 @@ export function Secim({ id, name, defaultValue, value, onChange, required, disab
                   value={o.value}
                   disabled={o.disabled}
                   className={cn(
-                    "flex cursor-default items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-sm outline-none select-none",
-                    "data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground data-[selected]:font-medium",
+                    "yuzen-oge flex cursor-default items-center justify-between gap-3 px-2.5 py-1 text-[0.8125rem] outline-none select-none",
+                    "data-[selected]:font-medium",
                     "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
-                    g.baslik && "pl-4",
+                    g.baslik && "pl-3.5",
                   )}
                 >
                   <Select.ItemText>{o.label}</Select.ItemText>
-                  <Select.ItemIndicator className="text-vurgu">
-                    <CheckIcon className="size-3.5" aria-hidden />
+                  <Select.ItemIndicator className="yuzen-isaret shrink-0">
+                    <CheckIcon className="size-3.5" strokeWidth={2.75} aria-hidden />
                   </Select.ItemIndicator>
                 </Select.Item>
               ));
               return g.baslik ? (
-                <Select.Group key={`g${gi}`} className={cn(gi > 0 && "mt-1 border-t pt-1")}>
-                  <Select.GroupLabel className="px-2.5 pt-1.5 pb-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                <Select.Group key={`g${gi}`}>
+                  {gi > 0 && <div className="yuzen-ayrac" aria-hidden />}
+                  <Select.GroupLabel className="yuzen-grup">
                     {g.baslik}
                   </Select.GroupLabel>
                   {ogeler}
                 </Select.Group>
               ) : (
-                <div key={`g${gi}`} className={cn(gi > 0 && "mt-1 border-t pt-1")}>
+                <div key={`g${gi}`}>
+                  {gi > 0 && <div className="yuzen-ayrac" aria-hidden />}
                   {ogeler}
                 </div>
               );

@@ -253,10 +253,10 @@ export default async function GeciciKartlarSayfasi({ searchParams }: PageProps<"
               <TableBody>
                 {gosterilenHareketler.map((z) => (
                   <TableRow key={z.id}>
-                    <TableCell className="tarih-hucre">{tarihSaat(z.verilis_zamani)}</TableCell>
+                    <TableCell className="tarih-hucre whitespace-normal xl:whitespace-nowrap">{tarihSaat(z.verilis_zamani)}</TableCell>
                     <TableCell className="font-mono">{kartNo.get(z.gecici_kart_id) ?? "—"}</TableCell>
                     <TableCell><KisiAdi kisi={z.calisan} /></TableCell>
-                    <TableCell className="tabular-nums">
+                    <TableCell className="tabular-nums whitespace-normal xl:whitespace-nowrap">
                       {z.iade_zamani ? (
                         tarihSaat(z.iade_zamani)
                       ) : (
@@ -266,10 +266,10 @@ export default async function GeciciKartlarSayfasi({ searchParams }: PageProps<"
                       )}
                     </TableCell>
                     <TableCell className="tabular-nums">{sure(z.verilis_zamani, z.iade_zamani, simdi)}</TableCell>
-                    <TableCell className="min-w-36 whitespace-normal text-muted-foreground">
+                    <TableCell className="min-w-28 whitespace-normal xl:min-w-36">
                       {z.veren?.ad_soyad ?? "—"} / {z.iade_zamani ? (z.iade_alan?.ad_soyad ?? "—") : "—"}
                     </TableCell>
-                    <TableCell className="min-w-48 whitespace-normal text-muted-foreground">{z.aciklama ?? "—"}</TableCell>
+                    <TableCell className="min-w-28 whitespace-normal text-muted-foreground xl:min-w-48">{z.aciklama ?? "—"}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>

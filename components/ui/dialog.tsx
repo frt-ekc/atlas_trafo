@@ -31,7 +31,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-[#0b0e28]/30 duration-100 dark:bg-black/60 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -53,7 +53,7 @@ function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full grid-cols-1 max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 pt-5 text-sm text-popover-foreground shadow-2xl shadow-[#1f2357]/25 ring-1 ring-foreground/10 duration-100 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-1 before:rounded-t-xl before:bg-[image:var(--dugme-gecis)] outline-none sm:max-w-sm [&_[data-secim]]:w-full [&_[data-secim]]:min-w-0 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed top-1/2 left-1/2 z-50 grid w-full grid-cols-1 max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl bg-popover p-4 pt-5 text-sm text-popover-foreground shadow-2xl shadow-[#1f2357]/25 ring-1 ring-foreground/10 duration-100 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-1 before:rounded-t-xl before:bg-[image:var(--dugme-gecis)] outline-none sm:max-w-sm [&_[data-secim]]:w-full [&_[data-secim]]:min-w-0 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
           className
         )}
         {...props}

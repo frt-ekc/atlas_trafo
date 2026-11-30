@@ -336,7 +336,7 @@ export default async function VardiyaPlaniSayfasi({ searchParams }: PageProps<"/
                   return (
                     <TableHead
                       key={g.tarih}
-                      className={cn("min-w-24 text-center", g.haftaSonu && "text-muted-foreground", bugunMu && "bg-primary/5")}
+                      className={cn("min-w-20 text-center xl:min-w-24", g.haftaSonu && "text-muted-foreground", bugunMu && "bg-primary/5")}
                       title={tatil ? `${tatil.ad}${tatil.yarim_gun ? " (yarım gün)" : ""}` : undefined}
                     >
                       <div className={cn("font-medium", bugunMu && "text-primary")}>{g.ad}</div>
@@ -350,7 +350,7 @@ export default async function VardiyaPlaniSayfasi({ searchParams }: PageProps<"/
             <TableBody>
               {calisanlar.map((c) => (
                 <TableRow key={c.id}>
-                  <TableCell className="sticky left-0 z-10 bg-card shadow-[inset_-1px_0_0_var(--border)]">
+                  <TableCell className="sticky left-0 z-10 max-w-56 min-w-44 bg-inherit whitespace-normal shadow-[inset_-1px_0_0_var(--border)]">
                     <div className="font-medium">{c.ad} {c.soyad}</div>
                     <div className="text-xs text-muted-foreground">
                       <span className="font-mono">{c.sicil_no}</span> · {c.departman?.ad ?? "—"}
@@ -429,7 +429,7 @@ function Hucre({
   }
 
   if (!plan || !v) {
-    return <span className="text-muted-foreground">{haftaSonu ? "" : "—"}</span>;
+    return <span className="text-muted-foreground/45">{haftaSonu ? "" : "—"}</span>;
   }
 
   const bekliyor = plan.ik_onay_durumu === "bekliyor";

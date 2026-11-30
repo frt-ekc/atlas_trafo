@@ -192,10 +192,10 @@ export default async function IsgSayfasi({ searchParams }: PageProps<"/isg">) {
                 <TableBody>
                   {gosterilen.map((d) => (
                     <TableRow key={`${d.calisan_id}-${d.tur}`}>
-                      <TableCell>
+                      <TableCell className="font-semibold">
                         {adById.get(d.calisan_id) ?? "—"} <span className="font-mono text-xs text-muted-foreground">{d.sicil_no}</span>
                       </TableCell>
-                      <TableCell className="whitespace-normal text-sm">
+                      <TableCell className="whitespace-normal text-sm font-normal text-muted-foreground">
                         {departmanAdi.get(d.departman_id) ?? "—"}
                         <span className="ml-1 text-xs text-muted-foreground">({d.yaka} yaka)</span>
                       </TableCell>
@@ -283,16 +283,39 @@ export default async function IsgSayfasi({ searchParams }: PageProps<"/isg">) {
           )}
 
           {gecmis.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <h3 className="text-sm font-semibold">Son değişiklikler</h3>
-              <ul className="flex flex-col gap-1 text-sm text-muted-foreground">
-                {gecmis.map((g) => (
-                  <li key={g.id}>
-                    <Zaman deger={g.zaman} /> · {departmanAdi.get(g.departman_id) ?? "—"} →{" "}
-                    {bolgeAdi.get(g.bolge_id) ?? "—"}: {g.islem === "verildi" ? "verildi" : "kaldırıldı"} ({g.yapan?.ad_soyad ?? "sistem"})
-                  </li>
-                ))}
-              </ul>
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1">
+                <h3 className="text-lg font-semibold">Son değişiklikler</h3>
+                <p className="text-sm text-muted-foreground">Bölge yetkisinde yapılan son {gecmis.length} değişiklik. Kayıtlar silinemez.</p>
+              </div>
+              <TabloKutusu>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Zaman</TableHead>
+                      <TableHead>Departman</TableHead>
+                      <TableHead>Bölge</TableHead>
+                      <TableHead>İşlem</TableHead>
+                      <TableHead>İşlemi yapan</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {gecmis.map((g) => (
+                      <TableRow key={g.id}>
+                        <TableCell className="tarih-hucre"><Zaman deger={g.zaman} /></TableCell>
+                        <TableCell className="min-w-36 font-semibold whitespace-normal">{departmanAdi.get(g.departman_id) ?? "—"}</TableCell>
+                        <TableCell className="min-w-36 whitespace-normal">{bolgeAdi.get(g.bolge_id) ?? "—"}</TableCell>
+                        <TableCell>
+                          <DurumRozeti ton={g.islem === "verildi" ? "iyi" : "kotu"}>
+                            {g.islem === "verildi" ? "Yetki verildi" : "Yetki kaldırıldı"}
+                          </DurumRozeti>
+                        </TableCell>
+                        <TableCell className="whitespace-normal">{g.yapan?.ad_soyad ?? "Sistem"}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TabloKutusu>
             </div>
           )}
         </section>

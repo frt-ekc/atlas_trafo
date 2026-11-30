@@ -16,6 +16,7 @@ import { iseGirisAraligi } from "@/lib/tarih-sinirlari";
 import { rolGerekli } from "@/lib/oturum";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { calisanEkle } from "./actions";
+import { gorunumYok } from "@/lib/supabase/gorunum-yok";
 
 export const metadata = { title: "Çalışanlar" };
 
@@ -53,22 +54,33 @@ export default async function CalisanlarSayfasi({ searchParams }: PageProps<"/ca
   const alanlar = admin
     ? "id, sicil_no, ad, soyad, departman_ad"
     : "id, sicil_no, ad, soyad, ise_giris_tarihi, isten_cikis_tarihi, aktif, departman:departman_id(ad)";
-  let sorgu = supabase.from(tablo).select(alanlar).order("sicil_no");
+  const sorguKur = (kaynak: string, secilen: string, yalnizAktif: boolean) => {
+    let sorgu = supabase.from(kaynak).select(secilen).order("sicil_no");
+    if (departmanId) sorgu = sorgu.eq("departman_id", departmanId);
+    if (yalnizAktif) sorgu = sorgu.eq("aktif", true);
+    // Her kelime sicil, ad ya da soyaddan birinde geçmeli ("elif şen" iki kelime de eşleşmeli).
+    for (const k of kelimeler) {
+      sorgu = sorgu.or(`sicil_no.ilike.*${k}*,ad.ilike.*${k}*,soyad.ilike.*${k}*`);
+    }
+    return sorgu;
+  };
 
-  if (departmanId) sorgu = sorgu.eq("departman_id", departmanId);
-  if (!tumu && !admin) sorgu = sorgu.eq("aktif", true);
-  // Her kelime sicil, ad ya da soyaddan birinde geçmeli ("elif şen" iki kelime de eşleşmeli).
-  for (const k of kelimeler) {
-    sorgu = sorgu.or(`sicil_no.ilike.*${k}*,ad.ilike.*${k}*,soyad.ilike.*${k}*`);
-  }
-
-  const [calisanSonucu, departmanlar] = await Promise.all([sorgu, gorunurBolumler(supabase, kullanici.rol)]);
+  const [ilkSonuc, departmanlar] = await Promise.all([
+    sorguKur(tablo, alanlar, !tumu && !admin),
+    gorunurBolumler(supabase, kullanici.rol),
+  ]);
+  // v_calisan_admin veritabanında henüz yoksa (T-80 migration'ı kurulmadıysa) eski yoldan, calisan
+  // tablosundan yalnızca aktif çalışanların aynı alanları okunur; sayfa çökmez.
+  const calisanSonucu =
+    admin && gorunumYok(ilkSonuc.error)
+      ? await sorguKur("calisan", "id, sicil_no, ad, soyad, departman:departman_id(ad)", true)
+      : ilkSonuc;
 
   if (calisanSonucu.error) throw new Error(`Çalışanlar okunamadı: ${calisanSonucu.error.message}`);
 
   const satirlar = (calisanSonucu.data ?? []) as unknown as (CalisanSatiri & { departman_ad?: string | null })[];
   const calisanlar: CalisanSatiri[] = admin
-    ? satirlar.map((c) => ({ ...c, departman: c.departman_ad ? { ad: c.departman_ad } : null }))
+    ? satirlar.map((c) => ({ ...c, departman: c.departman ?? (c.departman_ad ? { ad: c.departman_ad } : null) }))
     : satirlar;
   const suzgecVar = Boolean(araMetni || departmanId || tumu);
   const bugunTarih = bugun();
@@ -163,14 +175,14 @@ export default async function CalisanlarSayfasi({ searchParams }: PageProps<"/ca
               {calisanlar.map((c) => (
                 <TableRow key={c.id}>
                   <TableCell className="font-mono tabular-nums">{c.sicil_no}</TableCell>
-                  <TableCell className="font-medium">
+                  <TableCell className="font-semibold">
                     {!["amir", "ik", "yonetici"].includes(kullanici.rol) ? (
                       `${c.ad} ${c.soyad}`
                     ) : (
                       <Link href={`/calisanlar/${c.id}`} className="underline-offset-4 hover:underline">{c.ad} {c.soyad}</Link>
                     )}
                   </TableCell>
-                  <TableCell className="whitespace-normal">{c.departman?.ad ?? "—"}</TableCell>
+                  <TableCell className="whitespace-normal text-muted-foreground">{c.departman?.ad ?? "—"}</TableCell>
                   {!admin && <TableCell className="tarih-hucre">{tarih(c.ise_giris_tarihi)}</TableCell>}
                   {!admin && <TableCell>
                     {c.aktif && c.ise_giris_tarihi > bugunTarih ? (

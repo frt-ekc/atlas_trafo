@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { IslemSonucu } from "@/lib/islem-sonucu";
 import { kararAl, metinAl, rpcCagir, sayiAl } from "@/lib/supabase/rpc";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
+import { gorunumYok } from "@/lib/supabase/gorunum-yok";
 
 const ROLLER = ["amir", "ik", "guvenlik", "yonetici", "isg", "admin"];
 
@@ -15,7 +16,11 @@ async function hesapAcilacakCalisan(
   const sicil = metinAl(form, "sicil")?.split(/\s+/)[0] ?? null;
   if (!sicil) return { tamam: false, mesaj: "Çalışanın sicil numarası girilmelidir." };
   const supabase = await sunucuIstemcisi();
-  const { data, error } = await supabase.from("v_calisan_admin").select("id, ad, soyad").eq("sicil_no", sicil).maybeSingle();
+  let { data, error } = await supabase.from("v_calisan_admin").select("id, ad, soyad").eq("sicil_no", sicil).maybeSingle();
+  // Görünüm henüz kurulmadıysa (T-80) eski yoldan: calisan tablosunda aktif çalışan
+  if (gorunumYok(error)) {
+    ({ data, error } = await supabase.from("calisan").select("id, ad, soyad").eq("sicil_no", sicil).eq("aktif", true).maybeSingle());
+  }
   if (error) return { tamam: false, mesaj: "Çalışan aranamadı. Lütfen tekrar deneyin." };
   if (!data) return { tamam: false, mesaj: `${sicil} sicil numaralı aktif bir çalışan bulunamadı.` };
   return { tamam: true, calisan: { id: data.id, adSoyad: `${data.ad} ${data.soyad}` } };

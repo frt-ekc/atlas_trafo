@@ -46,7 +46,7 @@ export function IslemMenusu({ children, etiket = "İşlemler" }: { children: Rea
             onClickCapture={(e) => {
               if ((e.target as HTMLElement).closest("button")) setAcik(false);
             }}
-            className="flex min-w-44 flex-col gap-1 rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-md outline-none [&_button]:w-full [&_button]:justify-start [&_form]:w-full"
+            className="yuzen flex min-w-44 flex-col gap-1 p-1.5 outline-none [&_button]:w-full [&_button]:justify-start [&_form]:w-full"
           >
             {islemler.map((islem) => dugmeTuruVer(islem, "ghost"))}
           </Popover.Popup>

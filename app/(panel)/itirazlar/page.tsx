@@ -107,33 +107,52 @@ export default async function ItirazlarSayfasi({ searchParams }: PageProps<"/iti
       </FiltreCubugu>
 
       {duzeltmeBekleyen.length > 0 && (
-        <section aria-labelledby="duzeltme-bekleyen" className="flex flex-col gap-2 rounded-xl border border-dikkat/40 bg-dikkat-zemin/60 p-4">
-          <h2 id="duzeltme-bekleyen" className="flex items-center gap-2 font-semibold">
-            Düzeltme bekleyen kabul edilmiş itirazlar
-            <DurumRozeti ton="dikkat">{duzeltmeBekleyen.length}</DurumRozeti>
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Bu itirazlar kabul edildi ama kayıt henüz düzeltilmedi. Düzeltme yapılıp itiraza bağlanınca listeden düşer.
-          </p>
-          <ul className="flex flex-col divide-y divide-dikkat/20">
-            {duzeltmeBekleyen.map((d) => (
-              <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                <span className="min-w-0">
-                  <span className="font-medium">{d.calisan ? `${d.calisan.ad} ${d.calisan.soyad}` : "—"}</span>
-                  {d.calisan && <span className="ml-1.5 font-mono text-xs text-muted-foreground">{d.calisan.sicil_no}</span>}
-                  <span className="text-muted-foreground"> · {d.gun ? tarih(d.gun.is_gunu) : "—"} · {d.metin.slice(0, 60)}</span>
-                </span>
-                {d.calisan && d.gun && (
-                  <Link
-                    href={`/calisanlar/${d.calisan.id}?ay=${d.gun.is_gunu.slice(0, 7)}&duzelt=${d.gun_kaydi_id}`}
-                    className={buttonVariants({ size: "sm" })}
-                  >
-                    Düzeltmeyi yap
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
+        <section aria-labelledby="duzeltme-bekleyen" className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 id="duzeltme-bekleyen" className="flex items-center gap-2 text-lg font-semibold">
+              Düzeltme bekleyen kabul edilmiş itirazlar
+              <DurumRozeti ton="dikkat">{duzeltmeBekleyen.length}</DurumRozeti>
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Bu itirazlar kabul edildi ama kayıt henüz düzeltilmedi. Düzeltme yapılıp itiraza bağlanınca listeden düşer.
+            </p>
+          </div>
+          <TabloKutusu>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Çalışan</TableHead>
+                  <TableHead>Gün</TableHead>
+                  <TableHead className="w-full">İtiraz</TableHead>
+                  <TableHead className="text-right">İşlem</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {duzeltmeBekleyen.map((d) => (
+                  <TableRow key={d.id}>
+                    <TableCell className="font-semibold">
+                      {d.calisan ? `${d.calisan.ad} ${d.calisan.soyad}` : "—"}
+                      {d.calisan && <span className="block font-mono text-xs">{d.calisan.sicil_no}</span>}
+                    </TableCell>
+                    <TableCell className="tarih-hucre">{d.gun ? tarih(d.gun.is_gunu) : "—"}</TableCell>
+                    <TableCell className="min-w-48 whitespace-normal">{d.metin}</TableCell>
+                    <TableCell className="text-right">
+                      {d.calisan && d.gun ? (
+                        <Link
+                          href={`/calisanlar/${d.calisan.id}?ay=${d.gun.is_gunu.slice(0, 7)}&duzelt=${d.gun_kaydi_id}`}
+                          className={buttonVariants({ size: "sm" })}
+                        >
+                          Düzeltmeyi yap
+                        </Link>
+                      ) : (
+                        "—"
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TabloKutusu>
         </section>
       )}
 
@@ -176,8 +195,8 @@ export default async function ItirazlarSayfasi({ searchParams }: PageProps<"/iti
                       </Link>
                     ) : "—"}
                   </TableCell>
-                  <TableCell className="min-w-72 whitespace-normal">
-                    {i.metin}
+                  <TableCell className="min-w-52 whitespace-normal xl:min-w-72">
+                    <div className="font-medium">{i.metin}</div>
                     <div className="mt-1 text-xs text-muted-foreground">
                       <Zaman deger={i.olusturma_zamani} etiket="Kayıt" />
                     </div>

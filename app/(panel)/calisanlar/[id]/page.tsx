@@ -231,7 +231,7 @@ export default async function CalisanSayfasi({ params, searchParams }: PageProps
                     {g.cikisKaynagi && g.cikisKaynagi !== "PDKS" && <span className="ml-1 text-xs text-muted-foreground">({g.cikisKaynagi})</span>}
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{g.calismaDk != null ? sureMetni(g.calismaDk) : "—"}</TableCell>
-                  <TableCell className="min-w-56 whitespace-normal text-sm text-muted-foreground">{notlar.join(" · ") || ""}</TableCell>
+                  <TableCell className="min-w-40 xl:min-w-56 whitespace-normal text-sm text-muted-foreground">{notlar.join(" · ") || ""}</TableCell>
                   <TableCell>
                     {/* Durum ve işlemler tek dar sütunda: İK için ana işlem Düzelt, İtiraz menüde; amir için İtiraz görünür */}
                     <DurumIslem yatay durum={<DurumEtiketi kod={g.durumKodu}>{g.durum}</DurumEtiketi>}>
@@ -326,8 +326,8 @@ export default async function CalisanSayfasi({ params, searchParams }: PageProps
                     <TableCell>{d.alan}{d.aleyhine && <Badge variant="destructive" className="ml-2">Çalışan aleyhine</Badge>}</TableCell>
                     <TableCell className="tabular-nums">{d.eski}</TableCell>
                     <TableCell className="tabular-nums">{d.yeni}</TableCell>
-                    <TableCell className="min-w-56 whitespace-normal">{d.gerekce}</TableCell>
-                    <TableCell className="text-muted-foreground">{d.kaynak} · {d.yapan}<div className="text-xs">{d.zaman}</div></TableCell>
+                    <TableCell className="min-w-40 xl:min-w-56 whitespace-normal">{d.gerekce}</TableCell>
+                    <TableCell>{d.kaynak} · {d.yapan}<div className="text-xs">{d.zaman}</div></TableCell>
                   </TableRow>
                 ))}
               </TableBody>

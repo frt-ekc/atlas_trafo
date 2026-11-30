@@ -24,9 +24,9 @@ export type KilitOnKontrolu = {
 };
 
 const GRUPLAR: { tur: KilitEngeli["tur"]; baslik: string; aciklama: string; renk: string }[] = [
-  { tur: "zorla_gecilemez", baslik: "Zorla geçilemez", aciklama: "Bu engeller çözülmeden ay kilitlenemez.", renk: "border-l-kotu" },
-  { tur: "zorla_gecilebilir", baslik: "Zorla geçilebilir", aciklama: "Sonuçlanmadan kilitlenirse izleyen aya fark satırı olarak aktarılır; zorla kilit gerekçe ister.", renk: "border-l-dikkat" },
-  { tur: "bilgi", baslik: "Bilgi", aciklama: "Kilidi engellemez.", renk: "border-l-border" },
+  { tur: "zorla_gecilemez", baslik: "Zorla geçilemez", aciklama: "Bu engeller çözülmeden ay kilitlenemez.", renk: "bg-kotu" },
+  { tur: "zorla_gecilebilir", baslik: "Zorla geçilebilir", aciklama: "Sonuçlanmadan kilitlenirse izleyen aya fark satırı olarak aktarılır; zorla kilit gerekçe ister.", renk: "bg-(--vurgu-canli)" },
+  { tur: "bilgi", baslik: "Bilgi", aciklama: "Kilidi engellemez.", renk: "bg-muted-foreground/50" },
 ];
 
 // Listede gelen itiraz / soru durumlarının ekrandaki adı
@@ -68,9 +68,12 @@ export function KilitOnKontrolPaneli({ sonuc }: { sonuc: KilitOnKontrolu }) {
         const engeller = sonuc.engeller.filter((e) => e.tur === g.tur);
         if (!engeller.length) return null;
         return (
-          <div key={g.tur} className={cn("flex flex-col gap-2 rounded-lg border border-l-4 bg-card p-3", g.renk)}>
+          <div key={g.tur} className="flex flex-col gap-2 rounded-xl border bg-card p-3">
             <div>
-              <h3 className="text-sm font-semibold">{g.baslik}</h3>
+              <h3 className="flex items-center gap-2 text-sm font-semibold">
+                <span className={cn("size-2 shrink-0 rounded-full", g.renk)} aria-hidden />
+                {g.baslik}
+              </h3>
               <p className="text-xs text-muted-foreground">{g.aciklama}</p>
             </div>
             <ul className="flex flex-col gap-1.5">

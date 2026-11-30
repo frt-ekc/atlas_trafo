@@ -63,7 +63,7 @@ export function BekleyenRoller({ oneriler, kararVerebilir, benId }: { oneriler: 
                     </TableCell>
                     <TableCell className="text-sm break-all">{o.kullanici?.eposta ?? "—"}</TableCell>
                     <TableCell className="whitespace-normal">{degisiklik}</TableCell>
-                    <TableCell className="text-muted-foreground">
+                    <TableCell>
                       <div>{o.oneren?.ad_soyad ?? "—"}</div>
                       <div className="text-xs"><Zaman deger={o.oneri_zamani} /></div>
                     </TableCell>

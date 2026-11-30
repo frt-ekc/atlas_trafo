@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 // cacheComponents kapalı: her sayfa oturumdaki kullanıcıya ve rolüne göre
 // her istekte yeniden üretilir. Yetkiyi zaten veritabanı (RLS) belirliyor.
 const nextConfig: NextConfig = {
+  // Geliştirme sırasında görünen "N" göstergesi sol altta menünün oturum kartını örtüyordu
+  devIndicators: { position: "bottom-right" },
   turbopack: {
     rules: {
       "*.css": {
