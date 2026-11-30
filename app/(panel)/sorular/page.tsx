@@ -21,6 +21,7 @@ import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { soruCevapla, soruIkKarari } from "./actions";
 import { CevapAlanlari } from "./cevap-alanlari";
 import { IkKararAlanlari } from "./ik-karar-alanlari";
+import type { GunBilgisi } from "./zorunlu-saatler";
 
 export const metadata = { title: "Sorular" };
 
@@ -230,6 +231,17 @@ export default async function SorularSayfasi({ searchParams }: PageProps<"/sorul
   );
 }
 
+// Saat alanlarının günü ve planı: kullanıcı yalnızca saati girer (gün değiştirilemez)
+function gunBilgisi(g: Soru["gun"]): GunBilgisi | null {
+  if (!g) return null;
+  return {
+    gun: g.is_gunu,
+    planliBaslangic: yerelZamanGirdisi(g.planli_baslangic),
+    planliBitis: yerelZamanGirdisi(g.planli_bitis),
+    kayitliGiris: yerelZamanGirdisi(g.giris_zamani),
+  };
+}
+
 function CevaplaPenceresi({ soru }: { soru: Soru }) {
   const g = soru.gun;
   const kisi = g?.calisan ? `${g.calisan.ad} ${g.calisan.soyad}` : "Çalışan";
@@ -260,6 +272,7 @@ function CevaplaPenceresi({ soru }: { soru: Soru }) {
         cikisVarsayilan={cikisVarsayilan}
         kayitliGiris={g?.giris_zamani ? saat(g.giris_zamani) : null}
         kayitliCikis={g?.cikis_zamani ? saat(g.cikis_zamani) : null}
+        gunBilgisi={gunBilgisi(g)}
       />
     </IslemPenceresi>
   );
@@ -306,6 +319,7 @@ function IkKararPenceresi({ soru }: { soru: Soru }) {
         cikisVarsayilan={yerelZamanGirdisi(g?.cikis_zamani ? null : ((soru.soru_turu === "cikis_yok" ? soru.onerilen_zaman : null) ?? g?.planli_bitis))}
         kayitliGiris={g?.giris_zamani ? saat(g.giris_zamani) : null}
         kayitliCikis={g?.cikis_zamani ? saat(g.cikis_zamani) : null}
+        gunBilgisi={gunBilgisi(g)}
       />
     </IslemPenceresi>
   );

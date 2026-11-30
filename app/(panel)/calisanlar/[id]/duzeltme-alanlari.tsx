@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { TarihSecici } from "@/components/panel/tarih-secici";
+import { GunSaatAlanlari } from "@/components/panel/gun-saat-alanlari";
 import { Textarea } from "@/components/ui/textarea";
 import { Secim } from "@/components/panel/secim";
 import { ITIRAZ_DURUMU } from "@/lib/etiketler";
@@ -20,11 +20,19 @@ const DURUMLAR: Record<string, string> = {
 export type DuzeltmeItirazi = { id: number; metin: string; durum: string };
 
 export function DuzeltmeAlanlari({
+  gun,
+  planliBaslangic,
+  planliBitis,
+  kayitliGiris,
   girisVarsayilan,
   cikisVarsayilan,
   itirazlar,
 }: {
-  girisVarsayilan: string;
+  gun: string; // gün kaydının günü; değiştirilemez, yalnızca saat girilir
+  planliBaslangic: string; // "2026-11-14T08:00" ya da ""
+  planliBitis: string;
+  kayitliGiris: string; // çıkış düzeltilirken çıkışın gününü belirler (gece vardiyası)
+  girisVarsayilan: string; // kayıtlı okutma, yoksa plan
   cikisVarsayilan: string;
   itirazlar: DuzeltmeItirazi[]; // o güne girilmiş, reddedilmemiş itirazlar (düzeltme bir itiraza bağlanabilir)
 }) {
@@ -44,17 +52,29 @@ export function DuzeltmeAlanlari({
         </Secim>
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="yeni_deger" className="text-sm font-medium">Yeni değer</label>
-        {alan === "durum" ? (
+      {alan === "durum" ? (
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="yeni_deger" className="text-sm font-medium">Yeni değer</label>
           <Secim key="durum" id="yeni_deger" name="yeni_deger" required defaultValue="" className="h-9">
             <option value="" disabled>Seçin</option>
             {Object.entries(DURUMLAR).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </Secim>
-        ) : (
-          <TarihSecici saatli key={alan} id="yeni_deger" name="yeni_deger" required defaultValue={alan === "giris_zamani" ? girisVarsayilan : cikisVarsayilan} />
-        )}
-      </div>
+        </div>
+      ) : (
+        // Gün değiştirilemez; çıkış saati girişten önceyse ertesi güne yazılır (gece vardiyası)
+        <GunSaatAlanlari
+          key={alan}
+          gun={gun}
+          planliBaslangic={planliBaslangic}
+          planliBitis={planliBitis}
+          kayitliGiris={kayitliGiris}
+          alanlar={[
+            alan === "giris_zamani"
+              ? { tur: "giris", ad: "yeni_deger", id: "yeni_deger", etiket: "Yeni giriş saati", varsayilan: girisVarsayilan, zorunlu: true }
+              : { tur: "cikis", ad: "yeni_deger", id: "yeni_deger", etiket: "Yeni çıkış saati", varsayilan: cikisVarsayilan, zorunlu: true },
+          ]}
+        />
+      )}
 
       {itirazlar.length > 0 && (
         <div className="flex flex-col gap-1.5">

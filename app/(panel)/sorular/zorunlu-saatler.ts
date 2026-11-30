@@ -12,6 +12,10 @@
 export type ZorunluSaatler = { giris: boolean; cikis: boolean };
 export type GundekiSaatler = { giris: boolean; cikis: boolean } | null; // null: gün görünmüyor
 
+// Saat alanları için sorunun günü ve planı (Türkiye saatiyle "2026-11-14T08:00"; yoksa "").
+// Gün görünmüyorsa (RLS) bilinmez: o zaman pencere eskisi gibi tarih ve saat sorar.
+export type GunBilgisi = { gun: string; planliBaslangic: string; planliBitis: string; kayitliGiris: string };
+
 const TURE_GORE: Record<string, ZorunluSaatler> = {
   hic_kayit_yok: { giris: true, cikis: true },
   giris_yok: { giris: true, cikis: false },
