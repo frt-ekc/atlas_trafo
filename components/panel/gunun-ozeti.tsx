@@ -135,6 +135,8 @@ export async function GununOzeti({
   // Aynı gün birden çok kez işlendiyse aynı uyarı iki pencereye düşmesin
   const uyarilar = [...new Map(uyariParcalari.flat().map((u) => [u.id, u])).values()];
   const ay = gun.slice(0, 7);
+  // "Amir teyidi" kartı: teyit bekleyen + amir teyidiyle sonuçlanan gün kayıtları (açılan listenin satır sayısı)
+  const amirTeyidi = o.gruplar.teyitBekliyor + o.gruplar.teyitSonuclandi;
   // Başlık yalnızca varsayılan günde "Son işlenen gün" der; oklarla geçilen günde "İşlenen gün"
   const varsayilanMi = gun === gunSec(islenenGunler, undefined, bugunTarih)?.gun;
 
@@ -144,14 +146,23 @@ export async function GununOzeti({
   const listeKarti = (k: ListeKodu) => ({ href: listeAdresi(k), secili: liste === k, kaydirma: false });
 
   const dilimler: Dilim[] = [
-    { etiket: "Kendiliğinden doğru", deger: o.gruplar.dogru, renk: "var(--iyi)", href: listeAdresi("dogru"), kaydirma: false },
-    { etiket: "Kanıtla düzeltildi", deger: o.gruplar.kanitla, renk: "var(--grafik-sistem)", href: listeAdresi("kanitla"), kaydirma: false },
-    { etiket: "Amire soruldu", deger: o.gruplar.soruldu, renk: "var(--grafik-amir)", href: listeAdresi("soruldu"), kaydirma: false },
+    { etiket: "Sorunsuz kayıt", deger: o.gruplar.dogru, renk: "var(--iyi)", href: listeAdresi("dogru"), kaydirma: false },
+    { etiket: "Otomatik düzeltildi", deger: o.gruplar.kanitla, renk: "var(--grafik-sistem)", href: listeAdresi("kanitla"), kaydirma: false },
+    // Bekleyen dilim, sayfadaki diğer "bekliyor" dilimleri gibi çizgili çizilir
+    {
+      etiket: "Teyit bekliyor",
+      deger: o.gruplar.teyitBekliyor,
+      renk: "color-mix(in srgb, var(--grafik-bekliyor) 25%, transparent)",
+      desenli: true,
+      href: listeAdresi("soruldu"),
+      kaydirma: false,
+    },
+    { etiket: "Amir teyidiyle sonuçlandı", deger: o.gruplar.teyitSonuclandi, renk: "var(--grafik-amir)", href: listeAdresi("soruldu"), kaydirma: false },
     { etiket: "İzinli / raporlu", deger: o.gruplar.izinli, renk: "color-mix(in srgb, var(--muted-foreground) 45%, transparent)" },
   ];
-  // Tatil, plansız gelinen gün gibi kayıtlar yalnızca varsa gösterilir; böylece dilimlerin toplamı gün kaydı sayısıdır
+  // Tatil ve plansız gelinen gün kayıtları yalnızca varsa gösterilir; böylece dilimlerin toplamı gün kaydı sayısıdır
   if (o.gruplar.diger > 0) {
-    dilimler.push({ etiket: "Diğer (tatil, plansız gün vb.)", deger: o.gruplar.diger, renk: "color-mix(in srgb, var(--muted-foreground) 20%, transparent)", desenli: true });
+    dilimler.push({ etiket: "Tatil ve plansız gün", deger: o.gruplar.diger, renk: "color-mix(in srgb, var(--muted-foreground) 20%, transparent)", desenli: true });
   }
 
   const ok = (hedef: string | null, metin: string, etiket: string) =>
@@ -185,13 +196,13 @@ export async function GununOzeti({
 
       <OzetIzgarasi>
         <OzetKarti baslik="Aktif çalışan" deger={aktif} aciklama={`${pasif} pasif · ${aktif + pasif} toplam`} href="/calisanlar" />
-        <OzetKarti baslik="Kaydı doğru" deger={o.gruplar.dogru} aciklama="Düzeltme gerekmedi" ton="iyi" {...listeKarti("dogru")} />
-        <OzetKarti baslik="Kanıtla düzeltildi" deger={o.gruplar.kanitla} aciklama="Kapı, yemekhane ya da servis kaydıyla" {...listeKarti("kanitla")} />
+        <OzetKarti baslik="Sorunsuz kayıt" deger={o.gruplar.dogru} aciklama="Düzeltme gerekmedi" ton="iyi" {...listeKarti("dogru")} />
+        <OzetKarti baslik="Otomatik düzeltildi" deger={o.gruplar.kanitla} aciklama="Kapı, yemekhane ya da servis kaydıyla" {...listeKarti("kanitla")} />
         <OzetKarti
-          baslik="Amire soruldu"
-          deger={o.gruplar.soruldu}
-          aciklama={o.gruplar.soruldu ? "Kanıt bulunamayan kayıtlar" : "Soru açılmadı"}
-          ton={o.gruplar.soruldu ? "dikkat" : "notr"}
+          baslik="Amir teyidi"
+          deger={amirTeyidi}
+          aciklama={amirTeyidi ? `${o.gruplar.teyitBekliyor} bekliyor · ${o.gruplar.teyitSonuclandi} sonuçlandı` : "Soru açılmadı"}
+          ton={o.gruplar.teyitBekliyor ? "dikkat" : "notr"}
           {...listeKarti("soruldu")}
         />
         <OzetKarti
@@ -213,9 +224,9 @@ export async function GununOzeti({
           {...listeKarti("eksik")}
         />
         <OzetKarti
-          baslik="O gece oluşan uyarı"
+          baslik="Yeni uyarı"
           deger={uyarilar.length}
-          aciklama="Başka günlere ait uyarılar da olabilir"
+          aciklama="O gece oluşan; başka günlere ait olabilir"
           ton={uyarilar.length ? "dikkat" : "notr"}
           {...listeKarti("uyari")}
         />
@@ -267,7 +278,7 @@ function GunListesi({
       return (
         <KartListesi
           {...ortak}
-          baslik="Kaydı doğru"
+          baslik="Sorunsuz kayıt"
           aciklama="Planlı, giriş ve çıkışı tam; düzeltme gerekmedi."
           sutunlar={[...KISI, "Giriş", "Çıkış"]}
           satirlar={o.listeler.dogru.map((g) => gunSatiri(g, [saat(g.giris_zamani), saat(g.cikis_zamani)]))}
@@ -277,7 +288,7 @@ function GunListesi({
       return (
         <KartListesi
           {...ortak}
-          baslik="Kanıtla düzeltildi"
+          baslik="Otomatik düzeltildi"
           aciklama="Gece işi eksik okutmayı kapı, yemekhane ya da servis kaydıyla tamamladı."
           sutunlar={[...KISI, "Kanıt"]}
           satirlar={o.listeler.kanitla.map(({ gun: g, kanitlar }) =>
@@ -298,11 +309,12 @@ function GunListesi({
       return (
         <KartListesi
           {...ortak}
-          baslik="Amire soruldu"
-          aciklama="Her satır bir gün kaydıdır; bir güne birden çok soru açılmış olabilir."
-          sutunlar={[...KISI, "Sorular"]}
-          satirlar={o.listeler.soruldu.map(({ gun: g, sorular }) => ({
+          baslik="Amir teyidi"
+          aciklama="Her satır bir gün kaydıdır; bir güne birden çok soru açılmış olabilir. Teyit bekleyenler üstte."
+          sutunlar={[...KISI, "Durum", "Sorular"]}
+          satirlar={[...o.listeler.soruldu].sort((a, b) => Number(b.bekliyor) - Number(a.bekliyor)).map(({ gun: g, sorular, bekliyor }) => ({
             ...gunSatiri(g, [
+              bekliyor ? <span key="d" className="text-dikkat">Teyit bekliyor</span> : "Amir teyidiyle sonuçlandı",
               <span key="s" className="flex flex-col">
                 {sorular.map((s, i) => (
                   <span key={i}>
@@ -364,8 +376,8 @@ function GunListesi({
       return (
         <KartListesi
           {...ortak}
-          baslik="O gece oluşan uyarı"
-          aciklama="Gece işinin bu günü işlediği sırada oluşan uyarılar. Satır, uyarıyı Uyarılar ekranında açar."
+          baslik="Yeni uyarı"
+          aciklama="O gece oluşan uyarılar (gece işinin bu günü işlediği sırada); başka günlere ait olabilir. Satır, uyarıyı Uyarılar ekranında açar."
           sutunlar={["Tür", "Kişi", "Mesaj"]}
           satirlar={uyarilar.map((u) => {
             const p = new URLSearchParams();
