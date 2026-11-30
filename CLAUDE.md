@@ -7,7 +7,7 @@ Claude Code bu dosyayı her oturumda okur. Buradaki kurallar her istekte geçerl
 - Firma: Atlas Trafo (İzmir), 180–200 çalışan, gece vardiyası dahil vardiyalı üretim.
 - Mevcut kartlı PDKS değişmez. Sistem onun kayıtlarını alır, hatalı/eksik olanları bulur:
   kanıt (kapı, yemekhane, servis kaydı) varsa kendisi düzeltir, yoksa amire sorar.
-- Çalışan aleyhine karar (devamsızlık, itiraz reddi, kart paylaşımı) her zaman İK'dadır (KVKK m.11).
+- Çalışan aleyhine karar (devamsızlık, itiraz reddi) her zaman İK'dadır (KVKK m.11).
 - Biyometri kullanma; akıllı telefon varsayma (KVKK ve proje kararı).
 - Veritabanı: Supabase (PostgreSQL). Tüm tablolar `pdks` şemasında (39 tablo). Ayrıntı: `docs/veritabani.md`.
 - İş kuralları veritabanındadır: PostgreSQL fonksiyonları ve trigger'lar (gece işi, düzeltme, görevler ayrılığı, ay kilidi).

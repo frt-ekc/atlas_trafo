@@ -85,7 +85,7 @@ Birleşmeden sonra bir sonraki gruba geç (yeniden 2. adımdan).
 - Mevcut migration'ları değiştirme; her değişiklik yeni dosya.
 - Değiştirilemez tablolar (`ham_okutma`, `kanit_kaydi`, `aktarim`, `okutma_isareti`, `duzeltme`, `puantaj_satiri`) değiştirilemez ve silinemez kalmalı.
 - `gun_kaydi` yalnızca `pdks.duzeltme_uygula(...)` ile değişir.
-- Çalışan aleyhine kararlar (devamsızlık, itiraz reddi, kart paylaşımı) yalnızca İK'da kalmalı.
+- Çalışan aleyhine kararlar (devamsızlık, itiraz reddi) yalnızca İK'da kalmalı.
 - Yeni tabloda RLS açılır ve rol bazlı politika yazılır.
 - Repoda yalnızca sahte veri.
 

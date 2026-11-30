@@ -31,7 +31,6 @@ olarak veritabanının içinde çalışır.
 | `supabase/migrations/20261115000500_fazla_mesai.sql` | Fazla mesai: yazılı onay, plan, 270 saat / 11 saat sınırları (+2 tablo) |
 | `supabase/migrations/20261117010000_kiosk_kaldir.sql` | Şema düzenlemesi: PIN alanları ve ilgili fonksiyonlar |
 | `supabase/migrations/20261117020000_gecici_kart.sql` | Geçici kart ve zimmet, `guvenlik` rolü, geçici kart uyarıları, `okutma_sahibi()` |
-| `supabase/migrations/20261117030000_kart_paylasimi.sql` | Kart paylaşımı şüphe kuralı (`kart_paylasim_kontrol()`) |
 | `supabase/migrations/20261118010000_sema_temizligi.sql` | Tablo açıklamaları ve ayar geçmişi düzenlemesi |
 | `supabase/migrations/20261118020000_gorevler_ayriligi.sql` | `kullanici.calisan_id`, "kimse kendi kaydında işlem yapamaz" trigger'ları |
 | `supabase/migrations/20261118030000_giris_ve_yetki.sql` | Oturum fonksiyonları, `authenticated` okuma yetkisi, RLS politikaları, görünüm ayarları |
@@ -66,15 +65,15 @@ olarak veritabanının içinde çalışır.
 | `supabase/tests/isg_testi.sql` | Bölge yetkisi ve izi, İSG belgeleri, uyarılar ve İSG yetkileri için 30 test |
 | `supabase/tests/erp_aktarim_testi.sql` | ERP aktarımı: yalnızca kilitli ay, kalemlerle tutarlılık, fark satırı, yetkiler için 9 test |
 | `supabase/tests/dosya_yukle_testi.sql` | Dosya yükleme: özet, satır sayısı, çakışan okutmalar, hatalı girdiler, eski çağrı biçimi için 24 test |
-| `supabase/tests/gece_isi_testi.sql` | Gece işi: 23 mekanik test (her zaman) + örnek veri yüklüyse S1–S23 senaryoları (26 test) |
+| `supabase/tests/gece_isi_testi.sql` | Gece işi: 23 mekanik test (her zaman) + örnek veri yüklüyse S1–S23 senaryoları (25 test) |
 | `supabase/tests/fazla_mesai_testi.sql` | Fazla mesai kural testleri |
-| `supabase/tests/gecici_kart_ve_paylasim_testi.sql` | Geçici kart (çakışma mesajı dahil), kart paylaşımı ve fonksiyon yetkileri için 39 test |
+| `supabase/tests/gecici_kart_testi.sql` | Geçici kart (çakışma mesajı dahil) ve fonksiyon yetkileri için 31 test |
 | `supabase/tests/gorevler_ayriligi_testi.sql` | Görevler ayrılığı için 20 test |
 | `supabase/tests/giris_ve_yetki_testi.sql` | Rol bazında görünürlük (RLS) ve görünüm fonksiyonu yetkileri için 29 test |
 | `supabase/tests/ekran_fonksiyonlari_testi.sql` | Ekran fonksiyonlarının rol, departman ve görevler ayrılığı kontrolleri için 42 test |
 | `supabase/seed.sql` | Örnek (sahte) veri: Kasım 2026, 19 departman, 76 çalışan, 23 senaryo. Ayrıntı: `docs/ornek_veri.md` |
 | `scripts/sentetik_veri.mjs` | Sentetik veri seti üreticisi: 180 çalışan, Ekim 2026, gerçeğe benzer sicil / kart / hata oranları. Ayrıntı: `docs/sentetik_veri.md` |
-| `supabase/tests/ornek_veri_testi.sql` | Örnek verinin büyüklüğü ve senaryoları için 37 test (seed'den sonra çalışır) |
+| `supabase/tests/ornek_veri_testi.sql` | Örnek verinin büyüklüğü ve senaryoları için 36 test (seed'den sonra çalışır) |
 | `supabase/tests/sema_temizligi_testi.sql` | Şemada kullanılmayan özelliklere ait kalıntı olmadığını doğrulayan 8 test |
 | `supabase/tests/where_siz_guncelleme_testi.sql` | `pdks` fonksiyonlarında WHERE'siz `UPDATE` / `DELETE` taraması (tarayıcının kendi sınaması dahil) için 9 test |
 | `supabase/migrations/20261205010000_istanbul_tarihi.sql` | `pdks.bugun()`: İstanbul'a göre bugün; şemadaki bütün `current_date`'ler buna çevrildi (T-45). Yazılı onayın geri alınması her zaman kaydedilir: ileri tarihli planlar sistemce iptal, geçmiş / kilitli aydakiler korunur (T-59) |
@@ -151,8 +150,6 @@ olarak veritabanının içinde çalışır.
 | `supabase/tests/kart_tanimlayan_testi.sql` | Kart tanımlayan (T-82): yazılır, kendine tanımlama reddi, başka İK tanımlar, değiştirilemez, doğrudan ekleme reddi için 8 test |
 | `supabase/migrations/20261231120000_dosya_tarihi.sql` | Dosyanın günü ve satır tarihleri: satır dosyanın günü ya da ertesi gün olmalı (önceden gelmiş okutmanın tekrarı hariç), ileri tarih ve kilitli ay reddedilir; gece işi bugünden ileri günü işlemez; hata mesajı girdiyi kısaltır (T-17, T-18, T-21) |
 | `supabase/tests/dosya_tarihi_testi.sql` | Dosya tarihi (T-17, T-18, T-21): yanlış günün dosyası, gece vardiyası ve saat dilimi, çakışan dışa aktarım, ileri tarihli dosya / satır / gece işi, kilitli ay, uzun girdi için 13 test |
-| `supabase/migrations/20261231130000_paylasim_karari.sql` | Kart paylaşımı şüphesinde İK kararı: uyarı günleri / saati / okuyucuyu yazar (`uyari.ayrinti`), `kart_paylasim_karar` (yalnızca İK, gerekçeli, bir kez, değiştirilemez); "var" kararı gün kaydına dokunmaz (T-81) |
-| `supabase/tests/paylasim_karari_testi.sql` | Kart paylaşımı kararı (T-81): mesaj ve ayrıntı, karar bekleyen uyarının güncellenmesi, yetki, görevler ayrılığı, gerekçe, tür, karar sonucu, gün kaydına dokunmama, değiştirilemezlik için 18 test |
 | `supabase/migrations/20261231140000_calisan_kart_kurallari.sql` | Plan, izin ve saatlik izin yalnızca çalışma tarihleri içinde (`calisan_tarih_denetle`); kart ayrılmış çalışana verilmez, geçici kart yalnızca çalışana; kart numarası kimde söylenir; iptal nedeni zorunlu; işe giriş aralığı ve büyük/küçük harfe duyarsız sicil (T-68, T-75, T-86) |
 | `supabase/tests/calisan_kart_kurallari_testi.sql` | Çalışma tarihi, kart, geçici kart, iptal nedeni ve çalışan ekleme kuralları (T-68, T-75, T-86) için 28 test |
 | `supabase/migrations/20261231150000_isg_belge_sirasi.sql` | İSG'de geçerli belge en geç biten belge; bitiş bugün ± 10 yıl; `v_isg_durum.izleniyor` (T-87) |
@@ -188,6 +185,8 @@ olarak veritabanının içinde çalışır.
 | `supabase/tests/gece_isi_hizi_testi.sql` | Kasım (örnek veri) yeni kodla ve eski kodla (testte geçici olarak geri kurulur) işlenir; gün kayıtları, sorular, düzeltmeler, işaretler, uyarılar ve özetler birebir aynı; `calisan_pdks_okuyucusu` 76 çalışan × 30 gün aynı (11 test) |
 | `supabase/migrations/20270103020000_gece_isi_hata_mesaji.sql` | Gece işi hata mesajı (T-25): adım adı ve Türkçe mesaj, teknik bağlam `gece_isi.ozet`'te; `amir_sorusu` trigger'ı `amir_sorusu_z_atanan_var` atanacak kimse yoksa çalışanı ve günü söyler |
 | `supabase/tests/gece_isi_hata_mesaji_testi.sql` | Atanacak kimse yokken gece işinin Türkçe ve çalışanı söyleyen hatası, günün geri alınması, sorun giderilince yeniden çalıştırma, doğrudan soru ekleme için 16 test |
+| `supabase/migrations/20270104010000_kart_paylasim_kaldir.sql` | Gece işinin uyarı adımının son hâli (`gece_isi_uyarilar`: geçici kart, İSG ve bölge kontrolleri), `uyari` tablosunun ve tür listesinin (`uyari_tur_check`) son hâli, uyarıda görevler ayrılığı (`goren_id`); art arda kart okutma tek başına uyarı üretmez |
+| `supabase/tests/kart_paylasimi_uyari_yok_testi.sql` | Aynı okuyucuda 2 sn arayla art arda okutan iki çalışan için 5 günlük gece işinin uyarı üretmemesi, geçici kart çakışma uyarısının sürmesi, uyarıda görevler ayrılığı için 14 test |
 
 > **Migration** = veritabanını adım adım kuran, sırayla çalıştırılan SQL dosyası.
 > **Trigger** = bir tabloya ekleme/değiştirme/silme yapılırken kendiliğinden çalışan kontrol.
@@ -256,7 +255,6 @@ olarak veritabanının içinde çalışır.
 | 13 Ay sonu yığılması | `amir_sorusu.son_cevap_tarihi`, `eskale_*`, `kullanici.ust_amir_id`, `departman.vekil_amir_id` (amir bugün `izin` tablosunda izinliyse soru vekile gider), `gece_isi` + `v_gece_isi_durumu` |
 | 14 İzin/rapor | `izin` (gün), `saatlik_izin` (saat aralığı, vizite dahil); amir `v_izin_amir` ve `v_saatlik_izin_amir` görünümlerinden yalnızca "izinli" / "saatlik izin" görür |
 | 16 Tesis kayıtları (basit) | `aktarim` (aynı dosya iki kez yüklenemez), `kanit_kaydi` |
-| 6 Kart paylaşımı | `kart_paylasim_kontrol()`: aynı PDKS okuyucusunda `ayar.kart_paylasim_sn` saniye içinde arka arkaya okutan iki farklı çalışan, ayda `ayar.kart_paylasim_gun` farklı günde tekrar ederse `uyari` (`kart_paylasim_suphesi`). Tek seferlik olay uyarı değil; ceza yok, karar İK'da |
 | 10 Fazla mesai | `fazla_mesai_onayi`, `fazla_mesai_plani`, onaysız fazla mesai havuzu `fazla_mesai_inceleme`, `gun_kaydi.fazla_mesai_dk` (= `fm50_dk` + `fm100_dk`), `v_fazla_mesai_yillik` |
 | 15 Bordro aktarımı | `puantaj_satiri` ve kod kırılımı `puantaj_kalemi` (NÇ, FM50, FM100, Yİ, RPR, MZR, ÜCSZ, Dİ, DVMSZ, RT, HT); ERP için `v_puantaj_aktarim` (yalnızca kilitli ay). Excel, CSV ve XML dosyalarını uygulama üretir |
 | 17 Çalışan kendi kaydını göremiyor | Çalışan isterse İK, sistemden PDF döküm verir; itirazı (`itiraz`) amir ya da İK girer, reddi yalnızca İK |
@@ -525,7 +523,7 @@ Dosyalar ekrandan yüklenir (`dosya_yukle`; aynı dosya ikinci kez reddedilir). 
    `ik_eskale_zamani`; T-39). Bir gecede soru en çok bir kademe ilerler. İK her açık soruya karar verebilir.
 7. **Hesap:** giriş ve çıkışı belli, açık sorusu olmayan günlerde geç kalma, erken çıkış (toleranslarla), mola düşülmüş çalışma dakikası, onaylı kadar fazla mesai (FM50 / FM100) ve gece çalışması; `hesap_tamam = true`. Ardından onaysız süre havuza yazılır, gece sınırı aşıldıysa uyarı verilir. Tek günün hesabı `gun_hesapla(gün)`'dür; amir cevabı, İK kararı ve İK düzeltmesi de onu hemen çağırır (kilitli ayda değil). Saatlik izin sonrası yeniden hesap (`gun_hesabini_yenile`) aynı `gun_hesabi`'nı aynı parametrelerle kullanır; mola dahil sonuç aynıdır (testi `ay_kilidi_testi.sql`'de).
    Planı hiç olmayan günde geçerli okutma varsa gün vardiyasız açılır, süre havuza düşer, `plansiz_gun_calismasi` uyarısı yazılır (T-79).
-8. **Uyarılar:** `fm_plansiz_calisma`, `fm_onay_yok`, `fm_gunluk_sinir_asildi`, `dosya_gelmedi`; geçici kart (`gecici_kart_kontrol`) ve kart paylaşımı (`kart_paylasim_kontrol`).
+8. **Uyarılar:** `fm_plansiz_calisma`, `fm_onay_yok`, `fm_gunluk_sinir_asildi`, `dosya_gelmedi`; geçici kart (`gecici_kart_kontrol`).
 
 Sistem devamsızlık kararı vermez; en fazla soru ve uyarı üretir.
 
@@ -590,7 +588,6 @@ Değerler fonksiyona parametre olarak gider; kullanıcı girdisi SQL metnine ekl
 - Amir sorusu yalnızca soru alabilen kişiye açılır (hesap aktif, rol amir, çalışanı çıkmamış): amir (izinde değilse) → vekil → amir → amirin üst amiri → İK; eskale de aynı koşulla. Amir ya da vekil soru alamaz hâle gelince açık soruları devredilir ve İK'ya `amirsiz_departman` uyarısı yazılır (T-70).
 - Kartı tanımlayan `kart.tanimlayan_id`'de saklanır ve değiştirilemez; kimse kendine kart tanımlayamaz (T-82).
 - Dosya yüklenirken her satırın İstanbul tarihi dosyanın günü ya da ertesi gün olmalıdır (önceki dosyada gelmiş okutmanın tekrarı hariç); dosyanın günü ve satırlar bugünden ileri olamaz, kilitli aya dosya yüklenemez. Gece işi bugünden ileri bir günü işlemez (T-17, T-18).
-- Kart paylaşımı şüphesinde kararı İK verir (`kart_paylasim_karar`: paylaşım var / yanlış alarm, gerekçeli, bir kez); karar gün kaydına dokunmaz, "var" ise düzeltilecek günler listelenir ve İK elle düzeltir (T-81).
 - Plan, izin, saatlik izin ve itiraz yalnızca çalışanın çalışma tarihleri içindeki günler için girilir; asıl kart ayrılmış çalışana, geçici kart bugün çalışmayan kişiye verilmez. İşten çıkış, çıkış sonrası günlerin açık itirazlarını kapatır (T-68, T-69).
 - Bir güne aynı anda tek açık itiraz olur (T-51). İSG'de geçerli belge en geç biten belgedir (T-87).
 - Mükerrer okutmada girişte ilk, çıkışta son okutma tutulur (T-29). Fark satırı yalnızca gün kodu değiştiğinde de yazılır (T-95). Yazılı fazla mesai onayı yılda en çok bir geçerli (geri alınmamış) satırdır (T-60).

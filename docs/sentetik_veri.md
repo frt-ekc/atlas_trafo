@@ -2,7 +2,7 @@
 
 Bilgi işlemden gerçek veri alınamadığı için, sistemi firmanın gerçek ölçeğinde denemek üzere **sahte ama gerçeğe benzeyen** bir veri seti üretilir. Hiçbir satır gerçek Atlas Trafo verisi değildir.
 
-`supabase/seed.sql` (76 kişi, 32 senaryo, Kasım) olduğu gibi kalır; bu veri seti onun **üstüne** Ekim ayını ekler. Demo kişileri 4 haneli (1001), sentetik çalışanlar 8 haneli (20180214) sicil taşır; ikisi çakışmaz.
+`supabase/seed.sql` (76 kişi, 31 senaryo, Kasım) olduğu gibi kalır; bu veri seti onun **üstüne** Ekim ayını ekler. Demo kişileri 4 haneli (1001), sentetik çalışanlar 8 haneli (20180214) sicil taşır; ikisi çakışmaz.
 
 ## Üretme
 
@@ -79,11 +79,10 @@ Gerçek oranlarla neredeyse hiç oluşmayan durumlar, sunumda gösterilebilsin d
 | 9 | İzinli günde okutma | İzinli bir günde vardiya saatlerinde kapı ve PDKS okutması | `izin_gununde_okutma`; gün izinli kalır |
 | 10 | Cumartesi plansız çalışma | Ekim, Kasım ve **5 Aralık** Cumartesi ≈08:00–13:00 | `plansiz_gun_calismasi`; plansız gün kaydı ve fazla mesai havuzu |
 | 11 | Günlük 11 saati aşan çalışma | 08:00 vardiyasında çıkış ≈20:45 (net ≈11 sa 45 dk) | `fm_gunluk_sinir_asildi` ve `fm_plansiz_calisma`, havuz |
-| 12 | Kart paylaşımı | Bobinaj'da aynı vardiyadaki iki kişinin kartı PDKS-2'de 2–3 sn arayla: Kasım'da 6 gün, 1–4 Aralık'ta 4 gün | Kasım: `kart_paylasim_suphesi` (5. günde, İK kararı). Aralık: 4 gün, uyarı yok; 5. gün 7 Aralık demosunda yapılır (çift o gün V1 vardiyasındadır) |
 
 Not: Gündüz vardiyasının okutma penceresi bitişten 4 saat sonra (21:00) kapanır. 11 saat senaryosunda çıkış bu yüzden 21:00'den öncedir; daha geç bir çıkış görülmez, gün "çıkış yok" sorusuna düşer.
 
-**Doğrulama (29 Kasım 2026, yerel deneme veritabanları, seed'li veritabanına dokunmadan):** iki kurulum da (`--bit 2026-11-29` ve `--bit 2026-12-05`) kontrol bloğundan geçti, gece işi 60 / 66 gün `basarili`. 12 senaryonun hepsi beklenen uyarıyı ya da soruyu üretti. Toplamlar:
+**Doğrulama (29 Kasım 2026, yerel deneme veritabanları, seed'li veritabanına dokunmadan):** iki kurulum da (`--bit 2026-11-29` ve `--bit 2026-12-05`) kontrol bloğundan geçti, gece işi 60 / 66 gün `basarili`. 11 senaryonun hepsi beklenen uyarıyı ya da soruyu üretti. Toplamlar:
 
 | | `--bit 2026-11-29` | `--bit 2026-12-05` |
 |---|---:|---:|
@@ -92,7 +91,7 @@ Not: Gündüz vardiyasının okutma penceresi bitişten 4 saat sonra (21:00) kap
 | Düzeltme | 286 | 304 |
 | Soru | 40 | 44 |
 | Havuz | 41 | 46 |
-| Uyarı | 144 | 154 |
+| Uyarı | 143 | 153 |
 
 ## Demo dosyaları (`--demo`)
 
@@ -108,7 +107,7 @@ node scripts/sentetik_veri.mjs --demo
   - `pdks_`, `kapi_`, `yemekhane_`, `servis_20261207.csv`: 7 Aralık 23:59'a kadar. 8 Aralık sabahındaki çıkışlar yoktur; ekran bugünden ileri tarihli satırı kabul etmez.
   - `ozet.md`: yükleme sırası, senaryolar, hocaya özel çalışanlar ve satırları.
 - **Olağan gün temizlenir:** 7 Aralık'ın rastgele hataları düzeltilir, ekranda yalnızca demo senaryoları görünür. Bunlar eksik PDKS okutması, mükerrer giriş, haber vermeden gelmeme, vardiya sonrası kalma, geçici kartlı gün ve Depo'nun Boyahane geçişidir. Kaç tanesinin temizlendiği `ozet.md`'de yazar. Geç kalma ve erken çıkış soru ya da uyarı üretmediği için olduğu gibi kalır.
-- **Senaryolar:** 13 senaryo ve 4 temiz çalışan konur. Seçim, sunum senaryolarının üretecinin devamıyla yapılır. Senaryo kişileri kadro dışındandır (6. senaryo bilerek Montaj amiridir), o gün zamanında gelmiş olanlardan ve mümkünse farklı departmanlardan seçilir.
+- **Senaryolar:** 12 senaryo ve 4 temiz çalışan konur. Seçim, sunum senaryolarının üretecinin devamıyla yapılır. Senaryo kişileri kadro dışındandır (6. senaryo bilerek Montaj amiridir), o gün zamanında gelmiş olanlardan ve mümkünse farklı departmanlardan seçilir.
 - **Temiz çalışan ölçütü:** dönem boyunca soru, uyarı ya da düzeltme üretecek günü olmamalı; izni, geçici kartı ve 2027 Ocak sonundan önce dolacak İSG belgesi de olmamalı.
 - **Geçici kart senaryosu yoktur:** demoda güvenlik hesabıyla ekrandan canlı gösterilir.
 - **`--kurulum` çıktısı değişmez.** Demo kodu yalnızca `--demo` ile çalışır. İSG belgelerinin üretimi demo seçimi için okutmalardan hemen sonraya alındı; ana üretecin sırası aynı kaldığı için 29 Kasım ve 6 Aralık kurulumlarının ve seed'li modun bütün dosyaları birebir aynıdır (dosya dosya karşılaştırıldı).

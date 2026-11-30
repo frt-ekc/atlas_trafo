@@ -22,7 +22,7 @@ Bu sistem mevcut PDKS'yi **değiştirmez**, kayıtlarını alıp yanında çalı
 7. Ay sonunda İK ayı kilitler; bordroya hazır puantaj (gün ve dakika, NÇ / FM50 / FM100 / izin kodları) Excel olarak, ERP'ye aktarılacak icmal CSV ve XML olarak alınır.
 
 ### Temel kararlar
-- **Çalışan aleyhine her karar İK'dadır** (KVKK m.11): devamsızlık, itirazın reddi, kart paylaşımı, plansız fazla mesai. Sistem en fazla "şüphe" ya da "uyarı" üretir.
+- **Çalışan aleyhine her karar İK'dadır** (KVKK m.11): devamsızlık, itirazın reddi, plansız fazla mesai. Sistem en fazla "şüphe" ya da "uyarı" üretir.
 - Personel PDKS kartıyla tanınır.
 - Çalışan isterse İK, sistemden kayıt dökümünü PDF olarak verir; itirazı amir ya da İK sisteme girer.
 - **Kart unutana:** güvenlikten zimmetli **geçici kart**; o da yoksa amir onayı.
@@ -122,7 +122,6 @@ Next.js uygulaması eklendiğinde planlanan yapı:
 | `20261115000500_fazla_mesai.sql` | Yazılı onay, plan, 11 / 270 saat sınırı |
 | `20261117010000_kiosk_kaldir.sql` | Şema düzenlemesi: PIN alanları ve ilgili fonksiyonlar |
 | `20261117020000_gecici_kart.sql` | Geçici kart ve zimmet, güvenlik rolü, geçici kart uyarıları |
-| `20261117030000_kart_paylasimi.sql` | Kart paylaşımı şüphe kuralı |
 | `20261118010000_sema_temizligi.sql` | Tablo açıklamaları ve ayar geçmişi düzenlemesi |
 | `20261118020000_gorevler_ayriligi.sql` | Kullanıcı ↔ çalışan bağı, "kimse kendi kaydında işlem yapamaz" kuralları |
 | `20261118030000_giris_ve_yetki.sql` | Supabase Auth bağlantısı, RLS politikaları, görünüm yetkileri |
@@ -184,6 +183,7 @@ Next.js uygulaması eklendiğinde planlanan yapı:
 | `20270102020000_ust_amir_zinciri.sql` | Üst amir kendisi olamaz, rolü amir ya da yönetici olmalı, zincirde döngü olamaz; kural tabloda trigger (T-73) |
 | `20270103010000_gece_isi_hizi.sql` | Gece işinde okutmanın sahibi okutma başına bir kez bulunur; çalışanın PDKS okuyucusu yalnızca kendi kartlarından; `ham_okutma(okutma_zamani)` indeksi. Sonuç aynı, yalnızca hız (T-24) |
 | `20270103020000_gece_isi_hata_mesaji.sql` | Gece işi hata verirse mesaj adımı söyler; atanacak kimse olmayan soruda çalışanın sicili, adı ve günüyle Türkçe hata (T-25) |
+| `20270104010000_kart_paylasim_kaldir.sql` | Gece işinin uyarı adımı ve uyarı türleri son hâlinde; art arda kart okutma tek başına uyarı üretmez, geçici kart çakışması uyarısı sürer |
 
 ---
 
@@ -236,8 +236,7 @@ Uygulama yerelde çalıştığı için bu değişkenler yalnızca `.env.local`'e
 |---|---|
 | Veritabanı şeması ve kurallar (27 test) | ✅ |
 | Fazla mesai (34 test) | ✅ |
-| Geçici kart ve zimmet (39 test, kart paylaşımıyla birlikte) | ✅ |
-| Kart paylaşımı şüphe kuralı (testli) | ✅ |
+| Geçici kart ve zimmet (31 test) | ✅ |
 | Giriş ve yetki: Supabase Auth bağlantısı, RLS politikaları (29 test) | ✅ |
 | Görevler ayrılığı: kimse kendi kaydında işlem yapamaz (20 test) | ✅ |
 | Ekran fonksiyonları (RPC): soru cevaplama, itiraz, geçici kart, İK kararları, dosya yükleme (42 test) | ✅ |
@@ -250,7 +249,7 @@ Uygulama yerelde çalıştığı için bu değişkenler yalnızca `.env.local`'e
 | Yeni vardiyalar (08-16, 16-24, 00-08, 08:30-18:00), esnek mesai, otomatik vardiya tanıma, mola (28 test) | ✅ |
 | Esnek mesaide PDKS girişi eksikse amire soru yerine kanıt saatini (kapı / servis + yürüme payı) doğrudan yazmak | ✅ |
 | Geçici kart zimmeti çakışma hatasında çakışan zimmeti göstermek | ✅ |
-| Örnek veri: Kasım 2026, 19 departman, 76 çalışan, 32 senaryo; 1 Aralık sabah dosyaları ve 7 Aralık demo planı (59 kontrol) | ✅ |
+| Örnek veri: Kasım 2026, 19 departman, 76 çalışan, 31 senaryo; 1 Aralık sabah dosyaları ve 7 Aralık demo planı (58 kontrol) | ✅ |
 | Mavi / beyaz yaka, İSG uzmanı ve sistem yöneticisi rolleri, kullanıcı ve ayar yönetimi (35 test) | ✅ |
 | İSG: bölge yetkisi (verilme / kaldırılma izi dahil), eğitim / muayene geçerliliği, yalnızca uyarı (30 test) | ✅ |
 | CSV içe aktarma (Papa Parse): ekranda denetim ve Yükle düğmesi `dosya_yukle`'ye bağlı (24 test) | ✅ |

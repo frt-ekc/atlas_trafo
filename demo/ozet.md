@@ -36,7 +36,6 @@
 | 10 | Belirgin geç kalma ve erken çıkış | Okan Aytekin | 20240028 | Kalite Kontrol ve YG Test Laboratuvarı | GUNDUZ | 0013567322 | Giriş 09:20, çıkış 15:40 | Gün tamam; geç kalma ≈80 dk ve erken çıkış ≈80 dk hesaplanır, soru yok | İK → Çalışanlar, Puantaj |
 | 11 | Vardiya sonrası ≈1 saat kaldı | Ahmet Can Gül | 20190009 | Finans ve Muhasebe | BEYAZ | 0005583563 | Çıkış 19:05 | Fazla mesai havuzu (İK kararı); fm_plansiz_calisma ya da fm_onay_yok uyarısı | İK → Fazla mesai |
 | 12 | Yetkisiz İSG bölgesine giriş (Boyahane kapısı) | Eren Sarı | 20210026 | Depo ve Sevkiyat | GUNDUZ_8 | 0006345509 | BOYA-KAPI 11:06 | yetkisiz_bolge_okutmasi uyarısı | İSG uzmanı → İSG; İK → Uyarılar |
-| 13 | Kart paylaşımının 5. günü (Muhammet Emin Bakır 20180028 ile) | Mustafa Özdemir | 20190018 | Bobinaj | V1 | 0003611022 · 0011543373 | PDKS-2 05:35:34 ve 05:35:37 (o dakikada başka okutma yok) | Aralık için yeni kart_paylasim_suphesi (5 gün: 1–4 ve 7 Aralık); karar İK'da | İK → Uyarılar (kart paylaşımı kararı) |
 
 ## Hocaya özel: 4 temiz çalışan
 

@@ -707,51 +707,13 @@ if (KURULUM) {
       "fm_gunluk_sinir_asildi; vardiya sonrası süre fm_plansiz_calisma / fm_onay_yok ve havuz");
   }
 
-  // 12. Kart paylaşımı: Bobinaj'da aynı vardiyadaki iki kişinin kartı PDKS-2'de 2–3 sn arayla okutuldu
-  {
-    const paylasimGunu = (a, b, d) => {
-      const t = gunMetni(d);
-      if (yasakGun.has(t) || !planKodu.has(`${a.sicil}|${t}`) || !planKodu.has(`${b.sicil}|${t}`) || izinli(a, d) || izinli(b, d)) return null;
-      const ao = okutmaGunu(a.kart, t).filter((x) => x.kaynak === "pdks" && x.yon === "giris");
-      const bo = okutmaGunu(b.kart, t).filter((x) => x.kaynak === "pdks" && x.yon === "giris");
-      if (ao.length !== 1 || bo.length !== 1) return null;
-      const aZaman = new Date(Math.floor(ao[0].zaman.getTime() / 1000) * 1000);
-      // Aradan başka bir okutma girmemeli (okuyucu sırası)
-      const arada = okutmalar.some((x) => x.okuyucu === ao[0].okuyucu && x !== ao[0] && x !== bo[0] && !silinecek.has(x)
-        && x.zaman >= snEkle(aZaman, -1) && x.zaman <= snEkle(aZaman, 6));
-      return arada ? null : { a: ao[0], b: bo[0], aZaman };
-    };
-    const bobinaj = aktifKisiler.filter((k) => temelAday(k) && k.dep.ad === "Bobinaj" && "ABC".includes(k.duzen) && !k.izin)
-      .sort((x, y) => x.sicil.localeCompare(y.sicil));
-    const ciftler = [];
-    bobinaj.forEach((a, i) => bobinaj.slice(i + 1).forEach((b) => { if (a.duzen === b.duzen) ciftler.push([a, b]); }));
-    const aralikGunleri = ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"].map(gun);
-    let secim = null;
-    while (ciftler.length && !secim) {
-      const [a, b] = ciftler.splice(Math.floor(sr() * ciftler.length), 1)[0];
-      if (planKodu.get(`${a.sicil}|2026-12-07`) !== "V1") continue; // demo günü sabah vardiyasında olsunlar
-      const kasim = gunListesi(...KASIM, (d) => paylasimGunu(a, b, d));
-      if (kasim.length >= 6 && aralikGunleri.every((d) => paylasimGunu(a, b, d))) secim = { a, b, kasim };
-    }
-    if (!secim) throw new Error("Kart paylaşımı için uygun çift bulunamadı");
-    const { a, b } = secim;
-    const kasimGunleri = [];
-    while (kasimGunleri.length < 6) {
-      const d = sSec(secim.kasim.filter((x) => !kasimGunleri.includes(x)));
-      kasimGunleri.push(d);
-    }
-    kasimGunleri.sort((x, y) => x - y);
-    for (const d of [...kasimGunleri, ...aralikGunleri]) {
-      const p = paylasimGunu(a, b, d);
-      p.b.zaman = snEkle(p.aZaman, sAralik(2, 3));
-      const kapi = okutmaGunu(b.kart, gunMetni(d)).find((x) => x.kaynak === "kapi" && x.yon === "giris" && x.okuyucu === b.kapi);
-      if (kapi && kapi.zaman > p.b.zaman) kapi.zaman = dkEkle(p.b.zaman, -sAralik(2, 5) - sr());
-    }
-    kullanilan.add(a); kullanilan.add(b);
-    const demo = planKodu.get(`${a.sicil}|2026-12-07`);
-    senaryoYaz(12, `Kart paylaşımı şüphesi: ${a.ad} ${a.soyad} (${a.sicil}, ${a.kart}) ile aynı vardiyada; PDKS-2'de 2–3 sn arayla. 7 Aralık planı: ${demo}`,
-      b, `${b.kart} · ${a.kart}`, [...kasimGunleri, ...aralikGunleri].map(gunMetni),
-      "Kasım: 5. günde kart_paylasim_suphesi (İK kararı). 1–4 Aralık: 4 gün, uyarı yok; 5. gün 7 Aralık demosunda");
+  // Üreteç sırası: sonraki seçimler (7 Aralık demosu dahil) bu noktada üretecten 34 değer çekilmiş ve
+  // Bobinaj'dan iki kişi (20180028, 20190018) senaryo kişisi olarak ayrılmış hâlde yapılır. Aynı tohumla
+  // aynı kişi ve saatlerin çıkması için bu sıra korunur; iki kişinin okutmaları olağan kalır.
+  for (let i = 0; i < 34; i++) sr();
+  for (const sicil of ["20180028", "20190018"]) {
+    const k = kisiler.find((x) => x.sicil === sicil);
+    if (k) kullanilan.add(k);
   }
   senaryolar.sort((x, y) => x.no - y.no || x.gunler[0].localeCompare(y.gunler[0]));
 
@@ -930,25 +892,8 @@ if (KURULUM) {
       ekle("kapi", "BOYA-KAPI", k.kart, z, "giris");
       demoYaz(12, "Yetkisiz İSG bölgesine giriş (Boyahane kapısı)", k, k.kart, `BOYA-KAPI ${saat(z)}`, "yetkisiz_bolge_okutmasi uyarısı", "İSG uzmanı → İSG; İK → Uyarılar");
     }
-    { // 13. Kart paylaşımının 5. günü: PDKS-2'de art arda, o dakikada başka okutma yok
-      const a = kisiler.find((x) => x.sicil === "20180028"), b = kisiler.find((x) => x.sicil === "20190018");
-      if (!a || !b || planKodu.get(`${a.sicil}|${dMetin}`) !== "V1" || planKodu.get(`${b.sicil}|${dMetin}`) !== "V1") throw new Error("Paylaşım çifti 7 Aralık V1'de değil");
-      const ag = bul(a, "pdks", "giris")[0], bg = bul(b, "pdks", "giris")[0];
-      const dolu = (dk) => okutmalar.some((o) => o.okuyucu === "PDKS-2" && o !== ag && o !== bg && !silinecek.has(o)
-        && o.zaman >= dk && o.zaman < dkEkle(dk, 1));
-      const dakika = [...Array(21).keys()].map((i) => saatte(dGun, `05:${String(35 + i).padStart(2, "0")}`)).find((dk) => !dolu(dk));
-      if (!dakika) throw new Error("PDKS-2'de boş dakika yok");
-      ag.zaman = snEkle(dakika, sAralik(10, 40));
-      bg.zaman = snEkle(ag.zaman, sAralik(2, 3));
-      for (const [k, g] of [[a, ag], [b, bg]]) {
-        const kapi = bul(k, "kapi", "giris", k.kapi)[0];
-        if (kapi && kapi.zaman > dkEkle(g.zaman, -1)) kapi.zaman = dkEkle(g.zaman, -sAralik(2, 4) - sr());
-      }
-      kullanilan.add(a); kullanilan.add(b);
-      demoYaz(13, `Kart paylaşımının 5. günü (${a.ad} ${a.soyad} ${a.sicil} ile)`, b, `${b.kart} · ${a.kart}`,
-        `PDKS-2 ${zamanMetni(ag.zaman).slice(11)} ve ${zamanMetni(bg.zaman).slice(11)} (o dakikada başka okutma yok)`,
-        "Aralık için yeni kart_paylasim_suphesi (5 gün: 1–4 ve 7 Aralık); karar İK'da", "İK → Uyarılar (kart paylaşımı kararı)");
-    }
+    // Üreteç sırası: 14. senaryo bu noktada üretecten 6 değer çekilmiş hâlde seçilir (aynı tohum → aynı kişiler)
+    for (let i = 0; i < 6; i++) sr();
     // 14. Hocaya özel 4 temiz çalışan: hiçbir senaryoda yok, gündüz vardiyası, bütün kayıtları eksiksiz
     {
       const tam = (k) => {

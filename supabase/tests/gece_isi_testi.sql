@@ -250,9 +250,6 @@ begin
         and (select count(*) >= 4 from pdks.duzeltme
              where is_gunu = '2026-11-19' and alan = 'giris_zamani' and ariza_id is not null)
         and exists (select 1 from pdks.uyari where tur = 'ariza_suphesi'));
-    perform test.dogrula('S11 kart paylaşımı şüphesi (karar İK''da)',
-        exists (select 1 from pdks.uyari where tur = 'kart_paylasim_suphesi'
-                and calisan_id in (test.c('2002'), test.c('2003'))));
     perform test.dogrula('S12 gece vardiyası tek iş günü: 16 Kas girişi, 17 Kas çıkışı',
         (select durum = 'tamam' and (giris_zamani at time zone 'Europe/Istanbul')::date = '2026-11-16'
                 and (cikis_zamani at time zone 'Europe/Istanbul')::date = '2026-11-17'

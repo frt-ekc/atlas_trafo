@@ -50,7 +50,7 @@ Kullanıcıya görünen metinlerin listesi ve önerilen karşılıkları (24 Kas
 | soru, amir sorusu | **soru** | "Onay talebi" kullanılmaz |
 | eskale, üst amire gitti, İK'ya gitti | **üst amire / İK'ya iletildi** | |
 | uyarı, işaret, bilgi raporu | **uyarı** | "düştü / gitti" yerine "iletilir" |
-| şüphe, arıza şüphesi | **arıza şüphesi** | Yalnızca okuyucu arızası ve kart paylaşımında |
+| şüphe, arıza şüphesi | **arıza şüphesi** | Yalnızca okuyucu arızasında |
 | karar gerekli, karar bekliyor, İK kararı bekliyor | **İK incelemesi bekliyor** (uyarı), **İK kararı bekliyor** (soru, talep) | |
 | bölüm, departman | **departman** | |
 | personel, kişi, çalışan | **çalışan** | "Esnek çalışan personel" istisna |
@@ -101,8 +101,6 @@ Ayarlar ekranında teknik anahtar görünmez. `cumartesi_hafta_sonu` "Açık / K
 | Okuyucu ve kart | Okuyucu arıza kişi sayısı | Kapı kaydı bulunan ancak PDKS okutması bulunmayan çalışan sayısı bu değere ulaştığında arıza şüphesi oluşturulur. | Aynı gün bir PDKS okuyucusunda okutması olmayan ama kapı kaydı olan bu kadar kişi varsa arıza şüphesi |
 | Okuyucu ve kart | Geçici kart iade süresi | Bu süre içinde iade edilmeyen geçici kartlar için İK'ya uyarı gönderilir. | Sorun 4: geçici kart bu kadar saattir iade edilmediyse İK'ya uyarı |
 | Okuyucu ve kart | Geçici kart kullanım sınırı | Bir ay içinde bu sayıda geçici kart kullanan çalışan için İK'ya bilgi gönderilir. | Sorun 4: ayda bu kadar kart unutmada İK'ya bilgi raporu |
-| Okuyucu ve kart | Kart paylaşımı süre aralığı | Aynı okuyucuda bu süre içinde art arda okutulan iki farklı kart, kart paylaşımı incelemesine dahil edilir. | Sorun 6: aynı okuyucuda bu kadar saniye içindeki iki farklı kart "ardışık çift" sayılır |
-| Okuyucu ve kart | Kart paylaşımı gün sayısı | Aynı iki kartın bir ay içinde bu sayıda farklı günde art arda okutulması durumunda İK'ya uyarı gönderilir. | Sorun 6: aynı iki çalışan ayda bu kadar farklı günde ardışık çift oluşturursa İK'ya uyarı |
 | İSG | Belge bitiş uyarı süresi | İSG eğitimi veya sağlık muayenesinin geçerlilik bitişinden bu süre önce uyarı oluşturulur. | İSG eğitimi / sağlık muayenesi bitişine bu kadar gün kala uyarı |
 | Soru akışı | Soru cevap süresi | Bu süre içinde cevaplanmayan sorular üst amire, ardından İK'ya gönderilir. | Sorun 13: cevapsız soru bu kadar gün sonra üst amire ve İK'ya gider |
 
@@ -791,7 +789,7 @@ Rol: Tümü
 | başlık | Amirlerde bekleyen soru | Cevap bekleyen soru |
 | açıklama | Kanıt bulunamayan kayıtlar | Amir cevabı bekleniyor |
 | başlık | Görülmemiş uyarı | Yeni uyarı |
-| açıklama | Arıza, dosya gelmedi, kart paylaşımı şüphesi… | Henüz görüldü olarak işaretlenmedi |
+| açıklama | Arıza, dosya gelmedi… | Henüz görüldü olarak işaretlenmedi |
 | açıklama | Son gece işi: | Son gece işlemi: |
 | açıklama | günü · | — |
 | açıklama | başarılı ({tarihSaat(geceIsi.bitis)}) | — |
@@ -1471,7 +1469,6 @@ Rol: Tümü
 | metin | Geçici kart ve asıl kart birlikte okutuldu | Geçici ve asıl kartın birlikte kullanımı |
 | metin | Zimmetsiz geçici kart okutuldu | — |
 | metin | Geçici kart iade edilmedi | — |
-| metin | Kart paylaşımı şüphesi | — |
 | metin | Gece çalışma sınırı aşıldı | — |
 | metin | Yıllık fazla mesai sınırı aşıldı | — |
 | metin | İSG belgesi kaydı yok | İSG belgesi eksik |
@@ -1550,7 +1547,6 @@ Yeni kayıtlarda değişir; eski kayıtlar olduğu gibi kalır (`duzeltme` zaten
 | `gun_sonrasi_kontroller` | %s: gece çalışması (20:00–06:00) %s dk; sınır %s dk (7,5 saat). | {tarih} tarihinde {sa dk} gece çalışması yapıldı (yasal sınır 7 sa 30 dk). |
 | `isg_kontrol` | %s: %s kaydı yok; çalışan %s günü okuttu. Kapı kilitlenmedi. | {belge} kaydı bulunmuyor; {tarih} tarihinde okutma yapıldı. |
 | `isg_kontrol` | %s: %s süresi %s tarihinde doldu; çalışan %s günü okuttu. Kapı kilitlenmedi. | {belge} geçerliliği {tarih} tarihinde sona erdi; {tarih} tarihinde okutma yapıldı. |
-| `kart_paylasim_kontrol` | Kart paylaşımı şüphesi: %s (%s %s) ve %s (%s %s) kartları %s ayında %s farklı günde %s saniye içinde arka arkaya okutuldu. Ceza değildir; İK incelemeli. | {kişi 1} ve {kişi 2} kartları {ay} döneminde {n} farklı günde {s} saniye içinde art arda okutuldu. |
 | `isten_cikis_gir` | İşten çıkış ( | (değişmez) |
 | `soru_cevapla` | Amir cevabı: {cevap kodu} | Amir cevabı: {cevabın Türkçe adı} (bugün "geldi_saat_farkli" gibi kod yazılıyor) |
 | `vardiya_plani_onayla` | Geriye dönük vardiya planı onaylandı | (değişmez) |

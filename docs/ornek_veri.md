@@ -80,7 +80,6 @@ Bölgeler: Yüksek Gerilim Test Laboratuvarı (kapı okuyucusu `YG-KAPI`) ve Boy
 | S8 | Emre Koç (1009), 12 Kas | Kartını kaybetti; o gün geçici kart, sonra yeni kart (K1009B). 16 Kas'ta iptal edilmiş eski kartı okutuldu | 4 | Eski kart okutması iptal kart olarak işaretlenir |
 | S9 | Burak Kurt (1010), 18 Kas | Geçici kart GK-02'yi iade etmedi; ertesi gün asıl kartını kullandı | 4 | `gecici_kart_iade_edilmedi` ve `gecici_kart_cakisma` uyarıları |
 | S10 | Atölye PDKS (PDKS-2), 19 Kas 05:30–09:30 | Okuyucu çalışmadı; kapı kayıtları var | 5 | Arıza şüphesi; girişler kapı kaydıyla düzeltilir |
-| S11 | Kemal Aslan (2002) ve Murat Polat (2003), 2–6 Kas | İki kart aynı okuyucuda 3 sn arayla; Murat kapıdan 35 dk geç girdi | 6 | `kart_paylasim_suphesi` (karar İK'da) |
 | S12 | Cem Erdoğan (2004), 16 Kas | V3: giriş 16 Kas 21:50 civarı, çıkış 17 Kas 06:00 sonrası | 7 | Tek iş günü (16 Kas) olarak hesaplanır |
 | S13 | Okan Yıldız (2005), 13 Kas | V3 yerine V2'de çalıştı; plan ertesi gün geriye dönük düzeltildi | 8 | Plan İK onayı bekliyor; gün onaya kadar işlenmez (Kasım gece işinden sonra 1597 gün kaydı). Onaylanınca gün hemen V2'ye göre oluşur |
 | S14 | Selin Uçar (3002), 9 ve 13 Kas | 9 Kas 08:35'te girdi; 13 Kas 16:20'de çıktı | 9 | Geç kalma 35 dk, erken çıkış 40 dk |

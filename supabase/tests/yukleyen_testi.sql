@@ -159,11 +159,11 @@ select test.dogrula('güvenlik ne uyarıyı ne aktarımı görür',
 reset role;
 
 -- 6) Başka uyarılarda kural değişmedi; eski satır boş kalabilir; iz silinemez ----------
-insert into pdks.uyari (tur, calisan_id, mesaj) values ('kart_paylasim_suphesi', test.c('YUI1'), 'Örnek uyarı');
+insert into pdks.uyari (tur, calisan_id, mesaj) values ('sik_kart_unutma', test.c('YUI1'), 'Örnek uyarı');
 set local role authenticated;
 select test.oturum('yu_ik1@ornek.test');
 select test.dogrula('İK kendisi hakkındaki başka uyarıları eskisi gibi görür',
-    (select count(*) from pdks.uyari where tur = 'kart_paylasim_suphesi' and calisan_id = test.c('YUI1')) = 1);
+    (select count(*) from pdks.uyari where tur = 'sik_kart_unutma' and calisan_id = test.c('YUI1')) = 1);
 reset role;
 insert into pdks.aktarim (kaynak, dosya_adi, dosya_ozeti, veri_tarihi, satir_sayisi)
 values ('pdks', 'yu_sql.csv', repeat('e', 64), '2026-09-13', 0);

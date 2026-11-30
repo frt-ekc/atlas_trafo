@@ -59,7 +59,7 @@ select test.hata('rapor: ' || a || ' = ' || d || ' reddedilir', 'arasında olmal
 from (values ('gunluk_azami_calisma_dk', '1440'), ('fm_yillik_sinir_dk', '60000'), ('gece_calisma_sinir_dk', '0'),
              ('gec_kalma_tolerans_dk', '100000'), ('gec_kalma_tolerans_dk', '2147483647'), ('mola_uzun_dk', '0'),
              ('mola_kisa_sinir_dk', '600'), ('cumartesi_hafta_sonu', '7'), ('fm_yaklasma_uyari_yuzde', '500'),
-             ('soru_eskalasyon_gun', '0'), ('kart_paylasim_sn', '0')) v(a, d);
+             ('soru_eskalasyon_gun', '0'), ('sik_kart_unutma_esigi', '0')) v(a, d);
 reset role;
 
 -- 2) Tanım ---------------------------------------------------------------------
@@ -125,7 +125,7 @@ begin
         n := n + 1;
         raise notice 'GEÇTİ  %: % ve % reddedilir, % ve % kabul edilir', r.anahtar, r.en_az - 1, r.en_cok + 1, r.en_az, r.en_cok;
     end loop;
-    if n < 26 then raise exception 'KALDI  en az 26 ayar denenmeliydi, % denendi', n; end if;
+    if n < 24 then raise exception 'KALDI  en az 24 ayar denenmeliydi, % denendi', n; end if;
 end $$;
 
 -- 4) Sayı olmayan girişler Türkçe mesajla ---------------------------------------

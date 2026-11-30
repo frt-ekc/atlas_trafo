@@ -139,7 +139,7 @@ select test.dogrula('başka İK, İK''nın iznini girebilir',
 select test.kural_hatasi('İK kendi vardiyasını giremez', 'Görevler ayrılığı',
     $$insert into pdks.vardiya_plani (calisan_id, tarih, vardiya_id, giren_id)
       values (test.c('GA11'), '2026-12-03', 1, test.k('gokalp@ornek.test'))$$);
-insert into pdks.uyari (tur, calisan_id, mesaj) values ('kart_paylasim_suphesi', test.c('GA11'), 'Örnek uyarı');
+insert into pdks.uyari (tur, calisan_id, mesaj) values ('sik_kart_unutma', test.c('GA11'), 'Örnek uyarı');
 select test.kural_hatasi('İK kendisiyle ilgili uyarıyı "görüldü" yapamaz', 'Görevler ayrılığı',
     $$update pdks.uyari set goruldu = true, goren_id = test.k('gokalp@ornek.test'), gorulme_zamani = now()
       where calisan_id = test.c('GA11')$$);

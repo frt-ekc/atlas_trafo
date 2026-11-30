@@ -17,7 +17,7 @@ Sistem önce firmanın **gerçek ölçeğinde**, sonra büyüme payını görmek
 | Kanıt kaydı (kapı, yemekhane, servis) | 20.147 | 154.877 |
 | Ekim'in gece işi sonrası: gün kaydı / düzeltme / soru / uyarı | 3.730 / 109 / 25 / 204 | 37.300 / 1.090 / 295 / 2.117 |
 
-Gerçek ölçek: seed (76 kişi) + 187 kişilik sentetik veri; Atlas Trafo'nun büyüklüğü (180–200). Yük testi: `supabase/scripts/yuk_testi_cogalt.sql` her sentetik çalışanı 9 kez kopyalar (çalışan, kart, plan, izin, İSG belgesi, okutmalar). Kopyalar aynı departmanlardadır, yani departmanlar ve amirin ekibi de 10 kat büyür. Kopyaların okutmaları k × 13 saniye kaydırılır; böylece sahte "kart paylaşımı" uyarısı üretmezler.
+Gerçek ölçek: seed (76 kişi) + 187 kişilik sentetik veri; Atlas Trafo'nun büyüklüğü (180–200). Yük testi: `supabase/scripts/yuk_testi_cogalt.sql` her sentetik çalışanı 9 kez kopyalar (çalışan, kart, plan, izin, İSG belgesi, okutmalar). Kopyalar aynı departmanlardadır, yani departmanlar ve amirin ekibi de 10 kat büyür. Kopyaların okutmaları k × 13 saniye kaydırılır; böylece kopyalar aslıyla aynı okuyucuda aynı saniyede okutmaz.
 
 ## 1. Gece işi
 

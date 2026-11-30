@@ -139,7 +139,7 @@ flowchart TD
 | Kanıt kullanılır mı? | Hayır | Kapı, yemekhane ve servis kaydı varsa sistem kendisi düzeltir |
 | Amire ne zaman sorulur? | Ay sonunda, telefonla | Ertesi sabah, sistemde; cevapsız soru üst amire, sonra İK'ya gider |
 | Düzeltmenin izi | Yok | Kim, ne zaman, eski ve yeni değer, gerekçe ve dayanak silinemez tabloda |
-| Çalışan aleyhine karar | Belirsiz | Yalnızca İK (devamsızlık, itiraz reddi, kart paylaşımı) |
+| Çalışan aleyhine karar | Belirsiz | Yalnızca İK (devamsızlık, itiraz reddi) |
 | Ay sonu | Excel'de son düzeltmeler | Ay kilidi; puantaj ve ERP dosyası sistemden; kilitten sonraki düzeltme fark satırı |
 | Çalışanın bilgisi | Bordroda fark eder | İsterse İK'dan PDF döküm alır, itirazı sisteme girilir |
 | Ham kayıt | Excel'de üzerine yazılır | Değiştirilemez ve silinemez |
@@ -179,7 +179,7 @@ flowchart LR
         UC16(["Vardiya planını onayla"])
         UC17(["Fazla mesaiye karar ver,<br/>yazılı onay gir"])
         UC18(["Çalışan ekle, işten çıkış gir,<br/>kart tanımla"])
-        UC19(["Arıza ve uyarıları yönet,<br/>kart paylaşımına karar ver"])
+        UC19(["Arıza ve uyarıları yönet"])
         UC20(["Ayı kilitle"])
         UC21(["Puantaj Excel'i ve ERP dosyası al"])
         UC22(["PDF kayıt dökümü ver"])

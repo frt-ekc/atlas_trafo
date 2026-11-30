@@ -85,7 +85,7 @@ select test.gk(s), t, 'Örnek soru', (select id from pdks.kullanici where eposta
 from (values ('EF01', 'giris_yok', 'ef_amir_m@ornek.test'),
              ('EF02', 'hic_kayit_yok', 'ef_amir_m@ornek.test'),
              ('EF03', 'cikis_yok', 'ef_amir_b@ornek.test')) v(s, t, e);
-insert into pdks.uyari (tur, calisan_id, mesaj) values ('kart_paylasim_suphesi', test.c('EF01'), 'Örnek uyarı');
+insert into pdks.uyari (tur, calisan_id, mesaj) values ('sik_kart_unutma', test.c('EF01'), 'Örnek uyarı');
 
 set role authenticated;
 

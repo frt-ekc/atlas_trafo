@@ -17,7 +17,7 @@ with beklenen(surum, ad, nesne) as (values
     ('20261115000500', 'fazla_mesai',                    to_regclass('pdks.fazla_mesai_plani') is not null),
     ('20261117010000', 'kiosk_kaldir',                   not exists (select 1 from information_schema.columns where table_schema = 'pdks' and table_name = 'calisan' and column_name = 'pin_ozeti')),
     ('20261117020000', 'gecici_kart',                    to_regclass('pdks.gecici_kart') is not null),
-    ('20261117030000', 'kart_paylasimi',                 exists (select 1 from pg_proc where pronamespace = 'pdks'::regnamespace and proname = 'kart_paylasim_kontrol')),
+    ('20261117030000', 'kart_paylasimi',                 null::boolean),   -- nesnelerini 20270104010000 kaldırır; nesneyle anlaşılmaz
     ('20261118010000', 'sema_temizligi',                 null::boolean),   -- yalnızca açıklama düzenler
     ('20261118020000', 'gorevler_ayriligi',              exists (select 1 from information_schema.columns where table_schema = 'pdks' and table_name = 'kullanici' and column_name = 'calisan_id')),
     ('20261118030000', 'giris_ve_yetki',                 exists (select 1 from pg_proc where pronamespace = 'pdks'::regnamespace and proname = 'oturum_kullanici_id')),
@@ -104,7 +104,7 @@ with beklenen(surum, ad, nesne) as (values
     ('20261231110000', 'kart_tanimlayan',                exists (select 1 from information_schema.columns where table_schema = 'pdks'
                                                                  and table_name = 'kart' and column_name = 'tanimlayan_id')),
     ('20261231120000', 'dosya_tarihi',                   pg_get_functiondef('pdks.dosya_yukle(text, text, date, jsonb, text)'::regprocedure) like '%ertesi gün değil%'),
-    ('20261231130000', 'paylasim_karari',                to_regprocedure('pdks.kart_paylasim_karar(bigint, boolean, text)') is not null),
+    ('20261231130000', 'paylasim_karari',                null::boolean),   -- nesnelerini 20270104010000 kaldırır; nesneyle anlaşılmaz
     ('20261231140000', 'calisan_kart_kurallari',         to_regprocedure('pdks.calisan_tarih_denetle(bigint, date, date)') is not null),
     ('20261231150000', 'isg_belge_sirasi',               exists (select 1 from information_schema.columns where table_schema = 'pdks'
                                                                  and table_name = 'v_isg_durum' and column_name = 'izleniyor')),
@@ -120,7 +120,10 @@ with beklenen(surum, ad, nesne) as (values
     ('20270102010000', 'ariza_tarihi',                   pg_get_functiondef('pdks.ariza_gir(smallint, timestamptz, timestamptz, text)'::regprocedure) like '%bugünden ileri%'),
     ('20270102020000', 'ust_amir_zinciri',               exists (select 1 from pg_trigger where tgname = 'kullanici_ust_amir_kontrol')),
     ('20270103010000', 'gece_isi_hizi',                  to_regclass('pdks.ham_okutma_zaman') is not null),
-    ('20270103020000', 'gece_isi_hata_mesaji',           exists (select 1 from pg_trigger where tgname = 'amir_sorusu_z_atanan_var'))
+    ('20270103020000', 'gece_isi_hata_mesaji',           exists (select 1 from pg_trigger where tgname = 'amir_sorusu_z_atanan_var')),
+    ('20270104010000', 'kart_paylasim_kaldir',           to_regprocedure('pdks.kart_paylasim_kontrol(date)') is null
+                                                         and not exists (select 1 from pdks.ayar where anahtar = 'kart_paylasim_sn')
+                                                         and exists (select 1 from pg_trigger where tgname = 'amir_sorusu_z_atanan_var'))
 ), kayit as (
     -- CLI hiç kullanılmadıysa kayıt tablosu yoktur; o zaman hepsi "hayır" görünür
     select (xpath('/row/v/text()', x))[1]::text as surum

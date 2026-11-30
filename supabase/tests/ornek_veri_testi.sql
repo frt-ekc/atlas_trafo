@@ -165,10 +165,7 @@ select test.dogrula('S32 İrem 18 Kasım: PDKS girişi yok, kapı girişi 09:12'
     and (select min(z) from test.okutma('6202', '2026-11-18', 'kapi', 'giris') z) = '2026-11-18 09:12+03');
 
 -- Hazır kontrol fonksiyonları beklenen uyarıları üretiyor ------------------------
-select pdks.kart_paylasim_kontrol('2026-11-30');
 select pdks.gecici_kart_kontrol(g::date) from generate_series(date '2026-11-01', date '2026-11-30', interval '1 day') g;
-select test.dogrula('S11 Kemal ve Murat için kart paylaşımı şüphesi',
-    exists (select 1 from pdks.uyari where tur = 'kart_paylasim_suphesi'));
 select test.dogrula('S6  İbrahim''in asıl kartı geçici kart zimmetliyken okutuldu uyarısı',
     exists (select 1 from pdks.uyari where tur = 'gecici_kart_cakisma' and calisan_id = test.c('1007')));
 select test.dogrula('S7  Osman için sık kart unutma bilgisi',
