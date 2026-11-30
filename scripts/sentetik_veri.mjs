@@ -19,7 +19,7 @@
 // Ayrıntı: docs/sentetik_veri.md
 // =====================================================================
 import { createHash } from "node:crypto";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as I from "./isimler.mjs";
 import { KADRO, BOBINAJ_VEKILI, MAVI_UST_AMIR, BEYAZ_UST_AMIR } from "./kadro.mjs";
@@ -393,6 +393,7 @@ function seferZamani(hat, tarih, v, yon, taban) {
 // Geçici kart havuzu GK-10 … GK-39 (seed GK-01 … GK-05'i kullanır)
 const geciciKartlar = Array.from({ length: 30 }, (_, i) => ({ no: `GK-${i + 10}`, bosZaman: new Date(0) }));
 const zimmetler = [];
+let gelmemeOzeti = 0; // 6e: departmana göre eklenen gelmeme günü (ozet.md)
 
 planlar.forEach(({ k, d, v }) => {
   const tarih = gunMetni(d);
@@ -1024,6 +1025,11 @@ if (KURULUM) {
     const cevir = (b, t, olayVar) => (olayVar ? t < b && ar() < (b - t) / b : t > b && ar() < (t - b) / (1 - b));
     const BOLGE_KAPILARI = new Set(["YG-KAPI", "BOYA-KAPI"]);
 
+    // 6e, ay farkının değiştirdiği günlere dokunmaz: her günün ay farkından önceki hâli (bayraklar ve okutma saatleri)
+    const imza = (g) => JSON.stringify([g.devamsiz, g.gec, g.erken, g.fm, g.girisYok, g.cikisYok, g.izYok,
+      (g.okutmalar ?? []).map((o) => `${o.okuyucu}|${o.zaman?.getTime()}|${silinecek.has(o)}`)]);
+    const ayFarkiOncesi = new Map(gunKayitlari.map((g) => [g, imza(g)]));
+
     gunKayitlari.filter((g) => g.d >= AY_FARKI_BAS && g.d < AY_FARKI_BIT).forEach((g) => {
       const { k } = g;
       const tarih = gunMetni(g.d);
@@ -1112,6 +1118,74 @@ if (KURULUM) {
         }
       }
     });
+
+    // -----------------------------------------------------------------
+    // 6e. Haber vermeden gelmeme, departmana göre (yalnızca --kurulum ve --demo)
+    //    Ana üretimde gelmeme çok seyrek (%0,3) olduğu için departmanların devam oranı hep %100'e yakın
+    //    kalıyordu. Senaryolar, demo seçimi ve Kasım ay farkı uygulandıktan SONRA, kendi üreteciyle
+    //    (tohum + 5) bazı olağan günlerin bütün okutmaları kaldırılır: gece işi o gün için "hiç okutma yok"
+    //    sorusu açar, kararı sonra İK verir (scripts/karar_betigi.mjs).
+    //    Oran (planlı kişi-güne göre): üretim hatları %5, diğer mavi yaka %3, beyaz yaka %2; her departmanda
+    //    her dönemde (Ekim, 1–15 Kasım, 16–30 Kasım) en az 1 gün. Bir kişide ardı ardına en çok 2 gün.
+    //    Dokunulmayanlar: kadro (hesabı olanlar), sunum ve demo senaryolarının kişileri, temiz çalışan adayları,
+    //    arıza günleri, ay farkının değiştirdiği günler, hatalı / geçici kartlı / arife günleri, Aralık.
+    //    Bütün kişileri kadroda ya da senaryoda olan departmanlara (İK, İSG, Üst Yönetim) gün eklenemez.
+    // -----------------------------------------------------------------
+    const gr = uretec(TOHUM + 5);
+    const URETIM = new Set(["Bobinaj", "Aktif Kısım ve Montaj", "Kazan İmalat ve Kaynak", "Nüve Dizme", "Boyahane ve Yüzey İşlem"]);
+    const gelmemeOrani = (dep) => (URETIM.has(dep.ad) ? 0.05 : dep.yaka === "mavi" ? 0.03 : 0.02);
+    const GELMEME_DONEMLERI = [["2026-10-01", "2026-11-01"], ["2026-11-01", "2026-11-16"], ["2026-11-16", "2026-12-01"]];
+    // Kişinin planlı günleri sırayla: ardı ardına gelmeme sayılırken komşu günlere bakılır
+    const kisininGunleri = new Map();
+    gunKayitlari.forEach((g) => kisininGunleri.set(g.k, [...(kisininGunleri.get(g.k) ?? []), g]));
+    const ardArda = (g) => {
+      const l = kisininGunleri.get(g.k);
+      const i = l.indexOf(g);
+      let n = 1;
+      for (let j = i - 1; j >= 0 && l[j].devamsiz; j--) n++;
+      for (let j = i + 1; j < l.length && l[j].devamsiz; j++) n++;
+      return n;
+    };
+    // Demo senaryolarının ve temiz çalışanların kişileri. Seçim yalnızca --demo'da yapılır; --kurulum aynı
+    // seçimi repodaki demo/ozet.md'den okur (aynı tohumla üretilmiştir). Böylece iki çıktı birbiriyle tutarlıdır.
+    const demoKisileri = new Set(DEMO
+      ? [...demoSenaryolar.map((d) => d.sicil), ...demoTemiz.map((d) => d.k.sicil)]
+      : existsSync("demo/ozet.md") ? [...readFileSync("demo/ozet.md", "utf8").matchAll(/\| (\d{8}) \|/g)].map((m) => m[1]) : []);
+    if (!DEMO && demoKisileri.size === 0) console.warn("Uyarı: demo/ozet.md okunamadı; demo kişileri gelmeme seçiminden ayrılamadı.");
+    const uygun = (g) => {
+      const { k } = g;
+      const tarih = gunMetni(g.d);
+      return !k.kadro && !dokunulmaz.has(k) && !demoKisileri.has(k.sicil) && !kullanilanGun.has(`${k.sicil}|${tarih}`) && !yasakGun.has(tarih)
+        && !g.devamsiz && !g.arife && !g.gecici && ayFarkiOncesi.get(g) === imza(g)
+        && !g.gec && !g.erken && !g.fm && !g.girisYok && !g.cikisYok && !g.izYok && !g.mukerrer && !g.yetkisiz
+        && g.okutmalar.length > 0 && g.okutmalar.every((o) => !silinecek.has(o) && o.kart === k.kart);
+    };
+    let gelmemeEklenen = 0;
+    DEPARTMANLAR.forEach((dep) => {
+      GELMEME_DONEMLERI.forEach(([bas, bit]) => {
+        const donemde = gunKayitlari.filter((g) => g.k.dep === dep && g.d >= gun(bas) && g.d < gun(bit) && !g.arife && !g.k.kadro);
+        const hedef = Math.max(1, Math.round(gelmemeOrani(dep) * donemde.length));
+        let eksik = hedef - donemde.filter((g) => g.devamsiz).length;
+        // Adaylar tohumla karıştırılır (Fisher–Yates); sıra her çalıştırmada aynıdır
+        const aday = donemde.filter(uygun);
+        for (let i = aday.length - 1; i > 0; i--) {
+          const j = Math.floor(gr() * (i + 1));
+          [aday[i], aday[j]] = [aday[j], aday[i]];
+        }
+        for (const g of aday) {
+          if (eksik <= 0) break;
+          if (ardArda(g) > 2) continue;
+          g.okutmalar.forEach((o) => silinecek.add(o));
+          g.devamsiz = true;
+          sayilir = g.d < okutmaSonu;
+          ay = gunMetni(g.d).slice(0, 7);
+          say("devamsiz_gun");
+          gelmemeEklenen += 1;
+          eksik -= 1;
+        }
+      });
+    });
+    gelmemeOzeti = gelmemeEklenen;
   }
 }
 
@@ -1539,6 +1613,8 @@ const ayOzeti = KURULUM ? `
 Kasım günlerinde olasılıklar Ekim'inkiyle katsayılar çarpılarak kullanılır; çalışanların ~%15'i kötüleşir (×2–3), ~%15'i iyileşir (×0,2–0,5) (devamsızlık, geç kalma, erken çıkış). Senaryo kişileri ve demoda temiz seçilebilecek çalışanlar değişmez (docs/sentetik_veri.md). Yüzde = adet / planlı kişi-gün. Katsayılar: ${Object.entries(KASIM_KATSAYI).map(([a, v]) => `${a} ×${String(v).replace(".", ",")}`).join(", ")}.
 
 Kasım eğilimi: ${aktifKisiler.filter((k) => k.egilim > 1).length} kişi kötüleşen, ${aktifKisiler.filter((k) => k.egilim < 1).length} kişi iyileşen.
+
+Departmana göre haber vermeden gelmeme (6e, tohum + 5): ${gelmemeOzeti} gün eklendi (Ekim ve Kasım; üretim %5, diğer mavi yaka %3, beyaz yaka %2, her departmanda dönem başına en az 1 gün).
 
 | Durum | ${aylar.map((a) => `${a} adet | ${a} %`).join(" | ")} |
 |---|${aylar.map(() => "---:|---:").join("|")}|

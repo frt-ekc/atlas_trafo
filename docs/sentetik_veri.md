@@ -79,6 +79,32 @@ Personeli aya göre karşılaştıran ekranda bir fark görülsün diye Kasım'�
 - **Sayılar:** `ozet.md` içindeki **Aylara göre** tablosu her ayın adedini ve planlı kişi-güne oranını verir. Aylar iş günü sayısı bakımından farklıdır (29 Ekim tatil, 28 Ekim arife); karşılaştırmada adet yerine oran kullanılmalıdır.
 - Seed'li mod (`--kurulum` ve `--demo` verilmezse) etkilenmez.
 
+### Departmana göre haber vermeden gelmeme (yalnızca `--kurulum` ve `--demo`)
+
+Ana üretimde haber vermeden gelmeme çok seyrektir (%0,3). Kurulumdan sonra bu günlere İK karar verse bile departmanların devam oranı %99,5'in üstünde kalıyordu. Devam raporu bir şey göstersin diye Ekim ve Kasım'a departmana göre ek gelmeme günleri konur. Kararı `scripts/karar_betigi.mjs` verir (bkz. `docs/canli_kurulum.md`).
+
+| Departman | Oran (planlı kişi-güne göre) |
+|---|---:|
+| Üretim hatları (Bobinaj, Aktif Kısım ve Montaj, Kazan İmalat, Nüve Dizme, Boyahane) | %5 |
+| Diğer mavi yaka (Depo, Kalite, İdari İşler, Bakım) | %3 |
+| Beyaz yaka | %2 |
+
+- **Kurallar:**
+  - Her departmanda her dönemde (Ekim, 1–15 Kasım, 16–30 Kasım) en az 1 gün olur.
+  - Bir kişide ardı ardına en çok 2 gün olur.
+  - Gün, kişinin bütün okutmaları kaldırılarak oluşur. Gece işi o gün için "hiç okutma yok" sorusu açar.
+- **Nasıl uygulanır:** Ana üretim, sunum senaryoları, demo seçimi ve Kasım ay farkı bittikten **sonra** çalışır. Kendi üretecini (tohum + 5) kullanır. Yalnızca olağan günlere dokunur: hatası, geçici kartı, arızası ya da arifesi olmayan günler. Ay farkının değiştirdiği günlere de dokunmaz.
+- **Dokunulmayanlar:**
+  - Kadro (hesabı olan 25 kişi).
+  - Sunum ve demo senaryolarının kişileri, temiz çalışan adayları ve temiz 4 çalışan. `--kurulum`, demo kişilerini repodaki `demo/ozet.md`'den okur.
+  - Aralık günleri.
+- **Gün eklenemeyen departmanlar:** İK, İSG ve Üst Yönetim'de kadroda, senaryoda ya da demoda olmayan kimse yoktur. Bu departmanlar %100 kalır.
+- **Karşılaştırma (1 Aralık 2026, eski ve yeni çıktı):**
+  - Bütün CSV'ler ve 7 Aralık demo dosyaları birebir aynı: çalışan, kart, plan, izin, İSG, zimmet, kullanıcı, yazılı onay.
+  - Okutmalarda yalnızca silme var, ekleme yok. `--bit 2026-12-05`'te 251 kişi-günün (Ekim 122, Kasım 129) bütün okutmaları kaldırıldı; yarım kalan gün yok.
+  - Kadroya, senaryo ve demo kişilerine ve temiz 4 çalışana dokunulmadı.
+  - Aralık'taki tek fark, 30 Kasım gece vardiyasının 1 Aralık 00:0x'teki çıkışları; bunlar o güne ait.
+
 ### Sunum senaryoları (yalnızca `--kurulum`)
 
 Gerçek oranlarla neredeyse hiç oluşmayan durumlar, sunumda gösterilebilsin diye belirli kişilere ve günlere elle konur. Her biri dönemde 2–3 kez geçer; kişiler kadro dışındandır, mümkün olduğunca farklı departmanlardandır. Hangi kişide, hangi günde olduğu ve beklenen sonuç `veri/kurulum/ozet.md` içindeki **Sunum senaryoları** tablosundadır.
