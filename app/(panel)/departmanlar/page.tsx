@@ -8,8 +8,12 @@ import { BosDurum } from "@/components/liste/bos-durum";
 import { FiltreAlani, FiltreCubugu } from "@/components/liste/filtre-cubugu";
 import { Sekmeler } from "@/components/liste/sekmeler";
 import { TabloKutusu } from "@/components/liste/tablo-kutusu";
+import { GrafikKarti, YatayCubuklar } from "@/components/panel/grafik";
 import { OzetIzgarasi, OzetKarti } from "@/components/panel/ozet-karti";
+import { Secim } from "@/components/panel/secim";
 import { tekDeger } from "@/lib/arama";
+import { bolumNumarasi, gorunurBolumler } from "@/lib/bolumler";
+import { devamOrani, oranMetni } from "@/lib/devam";
 import { bugun } from "@/lib/hafta";
 import { rolGerekli } from "@/lib/oturum";
 import { sureMetni } from "@/lib/bicim";
@@ -53,8 +57,12 @@ function isaretliSure(dk: number): string {
   return `${dk > 0 ? "+" : "−"}${sureMetni(Math.abs(dk))}`;
 }
 
-// Yönetici paneli: departmanların aylık devam özeti. Yönetici ve İK tüm departmanları,
-// amir yalnızca kendi departmanını görür (RLS). Sayfa yalnızca okur.
+// Seçili departmanın geçmiş ayları (küçük grafik için)
+type AySatiri = { yil: number; ay: number; calisilan_gun: number; devamsiz_gun: number };
+
+// Yönetici paneli: departmanların aylık devam raporu. Yönetici ve İK tüm departmanları,
+// amir yalnızca sorumlu olduğu departmanları görür (seçim listesi + RLS). Sayfa yalnızca okur.
+// ?departman= boşsa "Tüm departmanlar", doluysa tek departman görünümü.
 export default async function DepartmanlarSayfasi({ searchParams }: PageProps<"/departmanlar">) {
   const kullanici = await rolGerekli(["yonetici", "ik", "amir"]);
   const parametre = await searchParams;
@@ -64,10 +72,24 @@ export default async function DepartmanlarSayfasi({ searchParams }: PageProps<"/
   const esnekSekmesi = tekDeger(parametre.sekme) === "esnek";
   const araMetni = tekDeger(parametre.ara).slice(0, 100);
   const uyar = aramaSuzgeci(araMetni);
+  const istenenDepartman = bolumNumarasi(tekDeger(parametre.departman));
 
   const supabase = await sunucuIstemcisi();
-  const [ozetSonucu, yakaSonucu, esnekler, calisanlar] = await Promise.all([
+  const [bolumler, ozetSonucu, gecmisSonucu, yakaSonucu, esnekler, calisanlar] = await Promise.all([
+    // Seçim listesi: alfabetik; amire yalnızca kendi departmanları
+    gorunurBolumler(supabase, kullanici.rol),
     supabase.from("v_departman_ozet").select("*").eq("yil", yil).eq("ay", ayNo).order("departman"),
+    // Seçili departmanın, seçili ay dahil geriye doğru veri olan son 3 ayı
+    istenenDepartman
+      ? supabase
+          .from("v_departman_ozet")
+          .select("yil, ay, calisilan_gun, devamsiz_gun")
+          .eq("departman_id", istenenDepartman)
+          .or(`yil.lt.${yil},and(yil.eq.${yil},ay.lte.${ayNo})`)
+          .order("yil", { ascending: false })
+          .order("ay", { ascending: false })
+          .limit(3)
+      : Promise.resolve(null),
     supabase.from("departman").select("id, yaka"),
     tumSatirlar<EsnekSatiri>((bas, son) =>
       supabase
@@ -83,22 +105,32 @@ export default async function DepartmanlarSayfasi({ searchParams }: PageProps<"/
     ),
   ]);
   if (ozetSonucu.error) throw new Error(`Departman özeti okunamadı: ${ozetSonucu.error.message}`);
+  if (gecmisSonucu?.error) throw new Error(`Departman geçmişi okunamadı: ${gecmisSonucu.error.message}`);
+
+  // Listede olmayan departman (ör. amirin sorumlu olmadığı) seçilmiş sayılmaz
+  const secili = bolumler.find((b) => b.id === istenenDepartman) ?? null;
+  const departmanId = secili?.id ?? null;
 
   const departmanlar = ((ozetSonucu.data ?? []) as DepartmanOzeti[]).map(sayilastir);
   const yaka = new Map(((yakaSonucu.data ?? []) as { id: number; yaka: string }[]).map((d) => [d.id, d.yaka]));
   const calisanById = new Map(calisanlar.map((c) => [c.id, c]));
   const esnek = esnekler.map(sayilastir).sort((a, b) => a.fark_dk - b.fark_dk);
 
-  // Fabrika (ya da amirin bölümü) geneli
-  const top = (alan: keyof DepartmanOzeti) => departmanlar.reduce((t, d) => t + Number(d[alan] ?? 0), 0);
-  const calisilan = top("calisilan_gun");
+  // Kartların kapsamı: tüm departmanlar ya da yalnızca seçili departman
+  const kapsam = departmanId ? departmanlar.filter((d) => d.departman_id === departmanId) : departmanlar;
+  const top = (alan: keyof DepartmanOzeti) => kapsam.reduce((t, d) => t + Number(d[alan] ?? 0), 0);
   const devamsiz = top("devamsiz_gun");
-  const devamOrani = calisilan + devamsiz > 0 ? (calisilan / (calisilan + devamsiz)) * 100 : null;
+  const genelOran = devamOrani(top("calisilan_gun"), devamsiz);
   const acikIs = top("acik_soru") + top("acik_itiraz");
 
-  const adres = (a: string) => `/departmanlar?ay=${a}${esnekSekmesi ? "&sekme=esnek" : ""}`;
-  // Departman adı / çalışan araması ekranda yapılır (yalnızca tabloyu süzer; üstteki özet tüm departmanlardır)
-  const gosterilenDepartmanlar = departmanlar.filter((d) => uyar(d.departman));
+  // Seçili departmanın son 3 ayı, eskiden yeniye (Ekim, Kasım, Aralık)
+  const gecmis = departmanId
+    ? ((gecmisSonucu?.data ?? []) as AySatiri[]).map(sayilastir).reverse()
+    : [];
+
+  // Adres: ay, departman ve sekme birlikte taşınır; ay değişince seçim kaybolmaz
+  const adres = (a: string, sekme: "devam" | "esnek" = esnekSekmesi ? "esnek" : "devam") =>
+    `/departmanlar?ay=${a}${departmanId ? `&departman=${departmanId}` : ""}${sekme === "esnek" ? "&sekme=esnek" : ""}`;
   const gosterilenEsnek = esnek.filter((e) => {
     const c = calisanById.get(e.calisan_id);
     return uyar(c?.ad, c?.soyad, c?.sicil_no, c?.departman?.ad);
@@ -107,71 +139,136 @@ export default async function DepartmanlarSayfasi({ searchParams }: PageProps<"/
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold">Departmanlar · {ayAdi(ay)}</h1>
+        <h1 className="text-2xl font-semibold">
+          {secili ? secili.ad : "Departmanlar"} · {ayAdi(ay)}
+        </h1>
         <p className="text-sm text-muted-foreground">
-          {kullanici.rol === "amir"
-            ? "Sorumlu olunan departmanların aylık devam özeti."
-            : "Departmanların aylık devam özeti."}
+          {secili
+            ? "Departmanın aylık devam raporu."
+            : kullanici.rol === "amir"
+              ? "Sorumlu olunan departmanların aylık devam özeti."
+              : "Departmanların aylık devam özeti."}
         </p>
       </div>
 
       <nav aria-label="Ay" className="flex flex-wrap gap-2">
         <Link href={adres(ayKaydir(ay, -1))} className={buttonVariants({ variant: "outline", size: "sm" })}>← {ayAdi(ayKaydir(ay, -1))}</Link>
-        <Link href="/departmanlar" className={buttonVariants({ variant: "ghost", size: "sm" })}>Bu ay</Link>
+        <Link href={adres(bugun().slice(0, 7))} className={buttonVariants({ variant: "ghost", size: "sm" })}>Bu ay</Link>
         <Link href={adres(ayKaydir(ay, 1))} className={buttonVariants({ variant: "outline", size: "sm" })}>{ayAdi(ayKaydir(ay, 1))} →</Link>
       </nav>
 
       <Sekmeler
         etiket="Departman bölümleri"
         sekmeler={[
-          { ad: "Devam özeti", adres: `/departmanlar?ay=${ay}`, sayi: departmanlar.length, aktif: !esnekSekmesi },
-          { ad: "Esnek çalışma", adres: `/departmanlar?ay=${ay}&sekme=esnek`, sayi: esnek.length, aktif: esnekSekmesi },
+          { ad: "Devam özeti", adres: adres(ay, "devam"), sayi: departmanId ? kapsam.length : departmanlar.length, aktif: !esnekSekmesi },
+          { ad: "Esnek çalışma", adres: adres(ay, "esnek"), sayi: esnek.length, aktif: esnekSekmesi },
         ]}
       />
 
-      <FiltreCubugu temizleAdres={adres(ay)} suzgecVar={Boolean(araMetni)}>
-        <input type="hidden" name="ay" value={ay} />
-        {esnekSekmesi && <input type="hidden" name="sekme" value="esnek" />}
-        <FiltreAlani etiket={esnekSekmesi ? "Çalışan ara" : "Departman ara"} htmlFor="ara" className="min-w-48 flex-1 sm:max-w-xs">
-          <Input
-            id="ara"
-            name="ara"
-            type="search"
-            defaultValue={araMetni}
-            placeholder={esnekSekmesi ? "Ad, sicil veya departman" : "ör. Bobinaj"}
-          />
-        </FiltreAlani>
-      </FiltreCubugu>
-
-      {!esnekSekmesi && (departmanlar.length === 0 ? (
-        <BosDurum aciklama="Kayıt bulunmuyor." />
+      {esnekSekmesi ? (
+        <FiltreCubugu temizleAdres={adres(ay)} suzgecVar={Boolean(araMetni)}>
+          <input type="hidden" name="ay" value={ay} />
+          {departmanId && <input type="hidden" name="departman" value={departmanId} />}
+          <input type="hidden" name="sekme" value="esnek" />
+          <FiltreAlani etiket="Çalışan ara" htmlFor="ara" className="min-w-48 flex-1 sm:max-w-xs">
+            <Input
+              id="ara"
+              name="ara"
+              type="search"
+              autoComplete="off"
+              defaultValue={araMetni}
+              placeholder="Ad, sicil veya departman"
+            />
+          </FiltreAlani>
+        </FiltreCubugu>
       ) : (
-        <>
-          <OzetIzgarasi>
-            <OzetKarti
-              baslik="Devam oranı"
-              deger={devamOrani === null ? "—" : `%${devamOrani.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}`}
-              aciklama={`${top("calisan_sayisi")} çalışan, ${departmanlar.length} departman · ${devamsiz} devamsız gün`}
-              ton={devamsiz ? "dikkat" : "iyi"}
-            />
-            <OzetKarti
-              baslik="Geç kalma"
-              deger={sureMetni(top("gec_kalma_dk"))}
-              aciklama={`${top("gec_kalinan_gun")} gün · erken çıkış ${sureMetni(top("erken_cikis_dk"))}`}
-            />
-            <OzetKarti baslik="Fazla mesai" deger={sureMetni(top("fazla_mesai_dk"))} aciklama="Onaylı" />
-            <OzetKarti
-              baslik="Açık işlem"
-              deger={acikIs}
-              aciklama={`${top("acik_soru")} soru · ${top("acik_itiraz")} itiraz · ${top("bekleyen_gun")} kesinleşmemiş gün`}
-              ton={acikIs ? "dikkat" : "iyi"}
-            />
-          </OzetIzgarasi>
+        <FiltreCubugu temizleAdres={`/departmanlar?ay=${ay}`} suzgecVar={Boolean(departmanId)}>
+          <input type="hidden" name="ay" value={ay} />
+          <FiltreAlani etiket="Departman" htmlFor="departman">
+            <Secim id="departman" name="departman" defaultValue={departmanId ?? ""} className="max-w-80">
+              <option value="">Tüm departmanlar</option>
+              {bolumler.map((b) => (
+                <option key={b.id} value={b.id}>{b.ad}</option>
+              ))}
+            </Secim>
+          </FiltreAlani>
+        </FiltreCubugu>
+      )}
 
-          {gosterilenDepartmanlar.length === 0 ? (
-            <BosDurum aciklama="Seçilen filtrelere uygun kayıt bulunmuyor." />
-          ) : (
-          // Dar ekranda sayı sütunları yana kayar; departman adı solda sabit kalır
+      {!esnekSekmesi && (kapsam.length === 0 ? (
+        <BosDurum aciklama={secili ? "Bu departmanın seçilen ayda kaydı bulunmuyor." : "Kayıt bulunmuyor."} />
+      ) : (
+        <OzetIzgarasi>
+          <OzetKarti
+            baslik="Devam oranı"
+            deger={oranMetni(genelOran)}
+            aciklama={
+              secili
+                ? `${top("calisan_sayisi")} çalışan · ${devamsiz} devamsız gün`
+                : `${top("calisan_sayisi")} çalışan, ${departmanlar.length} departman · ${devamsiz} devamsız gün`
+            }
+            ton={devamsiz ? "dikkat" : "iyi"}
+          />
+          <OzetKarti
+            baslik="Geç kalma"
+            deger={sureMetni(top("gec_kalma_dk"))}
+            aciklama={`${top("gec_kalinan_gun")} gün · erken çıkış ${sureMetni(top("erken_cikis_dk"))}`}
+          />
+          <OzetKarti baslik="Fazla mesai" deger={sureMetni(top("fazla_mesai_dk"))} aciklama="Onaylı" />
+          <OzetKarti
+            baslik="Açık işlem"
+            deger={acikIs}
+            aciklama={`${top("acik_soru")} soru · ${top("acik_itiraz")} itiraz · ${top("bekleyen_gun")} kesinleşmemiş gün`}
+            ton={acikIs ? "dikkat" : "iyi"}
+          />
+        </OzetIzgarasi>
+      ))}
+
+      {/* Tek departman: son 3 ayın devam oranı ve çalışanlar bağlantısı (kişi bazında oran yok) */}
+      {!esnekSekmesi && secili && (
+        <>
+          <GrafikKarti
+            baslik="Son 3 ayın devam oranı"
+            aciklama="Seçili ay dahil, kaydı olan son üç ay."
+          >
+            {gecmis.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Kayıt bulunmuyor.</p>
+            ) : (
+              <YatayCubuklar
+                etiketGenisligi="w-28"
+                cubuklar={gecmis.map((g) => {
+                  const oran = devamOrani(g.calisilan_gun, g.devamsiz_gun);
+                  const ayKodu = `${g.yil}-${String(g.ay).padStart(2, "0")}`;
+                  return { etiket: ayAdi(ayKodu), yuzde: oran, metin: oranMetni(oran), href: `/departmanlar?ay=${ayKodu}&departman=${secili.id}` };
+                })}
+              />
+            )}
+          </GrafikKarti>
+          <Link
+            href={`/calisanlar?departman=${secili.id}`}
+            className="self-start text-sm font-medium underline-offset-4 hover:underline"
+          >
+            Bu departmanın çalışanları →
+          </Link>
+        </>
+      )}
+
+      {/* Tüm departmanlar: alfabetik devam oranı grafiği ve tablo */}
+      {!esnekSekmesi && !secili && departmanlar.length > 0 && (
+        <>
+          <GrafikKarti
+            baslik="Departmanlara göre devam oranı"
+            aciklama="Departmanlar alfabetik sıradadır. Departmanın raporunu açmak için adına tıklayın."
+          >
+            <YatayCubuklar
+              cubuklar={departmanlar.map((d) => {
+                const oran = devamOrani(d.calisilan_gun, d.devamsiz_gun);
+                return { etiket: d.departman, yuzde: oran, metin: oranMetni(oran), href: `/departmanlar?ay=${ay}&departman=${d.departman_id}` };
+              })}
+            />
+          </GrafikKarti>
+
+          {/* Dar ekranda sayı sütunları yana kayar; departman adı solda sabit kalır */}
           <TabloKutusu>
             <Table>
               <TableHeader>
@@ -180,6 +277,7 @@ export default async function DepartmanlarSayfasi({ searchParams }: PageProps<"/
                   <TableHead className="text-right">Çalışan</TableHead>
                   <TableHead className="text-right">Çalışılan gün</TableHead>
                   <TableHead className="text-right">Devamsız</TableHead>
+                  <TableHead className="text-right">Devam oranı</TableHead>
                   <TableHead className="text-right">Geç kalma</TableHead>
                   <TableHead className="text-right">Erken çıkış</TableHead>
                   <TableHead className="text-right">Fazla mesai</TableHead>
@@ -187,15 +285,16 @@ export default async function DepartmanlarSayfasi({ searchParams }: PageProps<"/
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {gosterilenDepartmanlar.map((d) => (
+                {departmanlar.map((d) => (
                   <TableRow key={d.departman_id}>
                     <TableCell className="sticky left-0 z-10 min-w-52 bg-card whitespace-normal shadow-[inset_-1px_0_0_var(--border)]">
-                      <Link href={`/calisanlar?departman=${d.departman_id}`} className="underline-offset-4 hover:underline">{d.departman}</Link>
+                      <Link href={`/departmanlar?ay=${ay}&departman=${d.departman_id}`} className="underline-offset-4 hover:underline">{d.departman}</Link>
                       {yaka.get(d.departman_id) && <div className="text-xs text-muted-foreground">{yaka.get(d.departman_id)} yaka</div>}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{d.calisan_sayisi}</TableCell>
                     <TableCell className="text-right tabular-nums">{d.calisilan_gun}</TableCell>
                     <TableCell className={cn("text-right tabular-nums", d.devamsiz_gun > 0 && "font-medium text-destructive")}>{d.devamsiz_gun || "—"}</TableCell>
+                    <TableCell className="text-right tabular-nums">{oranMetni(devamOrani(d.calisilan_gun, d.devamsiz_gun))}</TableCell>
                     <TableCell className="text-right tabular-nums">
                       {d.gec_kalma_dk ? sureMetni(d.gec_kalma_dk) : "—"}
                       {d.gec_kalinan_gun > 0 && <div className="text-xs text-muted-foreground">{d.gec_kalinan_gun} gün</div>}
@@ -215,9 +314,8 @@ export default async function DepartmanlarSayfasi({ searchParams }: PageProps<"/
               </TableBody>
             </Table>
           </TabloKutusu>
-          )}
         </>
-      ))}
+      )}
 
       {esnekSekmesi && (
       <section aria-labelledby="esnek-baslik" className="flex flex-col gap-3">

@@ -69,3 +69,42 @@ export function ParcaliCubuk({ dilimler, birim }: { dilimler: Dilim[]; birim: st
     </div>
   );
 }
+
+// ---------------------------------------------------------------------
+// Yatay çubuklar: her satır bir yüzde (ör. departmanların devam oranı).
+// Ölçek her zaman 0–100'dür; sıra çağıranın verdiği sıradır (sıralama yapmaz).
+// Tek renk kullanılır: renk iyi/kötü anlamı taşımaz, puanlama hissi vermez.
+// ---------------------------------------------------------------------
+export type Cubuk = { etiket: string; yuzde: number | null; metin: string; href?: string };
+
+export function YatayCubuklar({ cubuklar, etiketGenisligi = "w-40" }: { cubuklar: Cubuk[]; etiketGenisligi?: string }) {
+  return (
+    <ul className="flex flex-col gap-2">
+      {cubuklar.map((c) => {
+        const icerik = (
+          <>
+            <span className={cn("shrink-0 truncate text-sm", etiketGenisligi)} title={c.etiket}>{c.etiket}</span>
+            <span className="h-3 flex-1 overflow-hidden rounded-full bg-muted" aria-hidden>
+              <span
+                className="block h-full rounded-full"
+                style={{ width: `${Math.max(0, Math.min(100, c.yuzde ?? 0))}%`, backgroundColor: "var(--chart-2)" }}
+              />
+            </span>
+            <span className="w-14 shrink-0 text-right text-sm font-medium tabular-nums">{c.metin}</span>
+          </>
+        );
+        return (
+          <li key={c.etiket}>
+            {c.href ? (
+              <Link href={c.href} scroll={false} className="-mx-2 flex items-center gap-3 rounded-md px-2 py-0.5 transition-colors hover:bg-muted">
+                {icerik}
+              </Link>
+            ) : (
+              <div className="flex items-center gap-3 py-0.5">{icerik}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
