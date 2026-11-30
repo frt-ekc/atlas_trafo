@@ -184,6 +184,7 @@ Next.js uygulaması eklendiğinde planlanan yapı:
 | `20270103010000_gece_isi_hizi.sql` | Gece işinde okutmanın sahibi okutma başına bir kez bulunur; çalışanın PDKS okuyucusu yalnızca kendi kartlarından; `ham_okutma(okutma_zamani)` indeksi. Sonuç aynı, yalnızca hız (T-24) |
 | `20270103020000_gece_isi_hata_mesaji.sql` | Gece işi hata verirse mesaj adımı söyler; atanacak kimse olmayan soruda çalışanın sicili, adı ve günüyle Türkçe hata (T-25) |
 | `20270104010000_kart_paylasim_kaldir.sql` | Gece işinin uyarı adımı ve uyarı türleri son hâlinde; art arda kart okutma tek başına uyarı üretmez, geçici kart çakışması uyarısı sürer |
+| `20270104020000_uyari_mesajlari.sql` | Uyarı mesajları ne olduğunu, neden önemli olduğunu ve kimin ne yapması gerektiğini isimlerle söyler; kurallar aynı |
 
 ---
 

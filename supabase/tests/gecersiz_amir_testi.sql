@@ -115,8 +115,8 @@ update pdks.kullanici set aktif = false where eposta in ('gac1@ornek.test',     
 
 select test.dogrula('açık soru devredildi: GA04''ün sorusu pasif GAA1''den üst amir GAU1''e geçti',
     (test.soru('GA04', '2026-10-13')).atanan_id = test.k('ga_u1@ornek.test') and (test.soru('GA04', '2026-10-13')).durum = 'acik');
-select test.dogrula('İK''ya uyarı: GA Pasif amiri pasif, yeni amir atanmalı, soru şimdilik kime gidiyor, 1 soru devredildi',
-    test.uyari('GA Pasif') like '%hesabı pasif%' and test.uyari('GA Pasif') like '%yeni amir%'
+select test.dogrula('İK''ya uyarı: GA Pasif amiri pasif, yeni amir atanana kadar sorular kime gidiyor, 1 soru devredildi',
+    test.uyari('GA Pasif') like '%hesabı pasif%' and test.uyari('GA Pasif') like '%Yeni amir atanana kadar bu departmanın soruları%'
     and test.uyari('GA Pasif') like '%1 açık soru devredildi%');
 select test.dogrula('İK''ya uyarı: GA Rol amirinin rolü değişti (güvenlik)',
     test.uyari('GA Rol') like '%rolü güvenlik%');
@@ -154,7 +154,7 @@ select test.dogrula('GA Vekil amiri geri döndü: uyarı sayısı değişmedi',
 -- 5) Vekil soru alamaz olunca uyarı "yeni vekil amir" der; amir geçerli, soru amire gider ------
 update pdks.kullanici set aktif = false where eposta = 'gav1@ornek.test';
 select test.dogrula('vekil pasif: uyarı yeni vekil amir ister, departmanın sorusu geri dönen amir GAC1''e',
-    test.uyari('GA Vekil') like '%vekil amiri AdGAV1 Örnek%yeni vekil amir atanmalıdır%'
+    test.uyari('GA Vekil') like '%vekil amiri AdGAV1 Örnek%Yeni vekil amir atanana kadar bu departmanın soruları%açılıyor.'
     and pdks.departman_soru_hedefi((select id from pdks.departman where ad = 'GA Vekil')) = test.k('gac1@ornek.test'));
 
 do $$ begin raise notice 'TÜM TESTLER GEÇTİ'; end $$;

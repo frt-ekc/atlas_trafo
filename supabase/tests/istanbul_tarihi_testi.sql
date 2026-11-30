@@ -196,7 +196,7 @@ select test.dogrula('ileri tarihli onaylı plan sistemce (kişisiz) iptal edildi
 select test.dogrula('ileri tarihli talep iptal edildi',
     (select durum = 'iptal' and karar_veren_id is null from test.fm('TZ09', test.ist_bugun() + 3)));
 select test.dogrula('İK uyarısı iptal edilen ve korunan planları sayıyor',
-    (select mesaj like '%2 plan iptal edildi%' and mesaj like '%1 plan%iptal edilmedi%'
+    (select mesaj like '%sonraki 2 fazla mesai planı kendiliğinden iptal edildi%' and mesaj like '%1 plan%iptal edilmedi%'
      from pdks.uyari where tur = 'fm_onay_geri_alindi' and calisan_id = test.c('TZ09')));
 
 -- 4) gece_isi_calistir: işlenebilecek en ileri gün İstanbul'un dünü --------
@@ -275,7 +275,7 @@ select test.dogrula('kilitli aydaki onaylı plan iptal edilmedi',
 select test.dogrula('kilitli aydaki talep iptal edilmedi',
     (select durum = 'talep' from test.fm('TZ10', test.gecen_ay() + 10)));
 select test.dogrula('İK uyarısı kilitli aydaki 2 planı "iptal edilmedi" sayıyor',
-    (select mesaj like '%. 0 plan iptal edildi.%' and mesaj like '% 2 plan%iptal edilmedi%'
+    (select mesaj not like '%kendiliğinden iptal edildi%' and mesaj like '% 2 plan%iptal edilmedi%'
      from pdks.uyari where tur = 'fm_onay_geri_alindi' and calisan_id = test.c('TZ10')));
 
 select 'İstanbul tarihi testi: hepsi GEÇTİ';

@@ -187,6 +187,8 @@ olarak veritabanının içinde çalışır.
 | `supabase/tests/gece_isi_hata_mesaji_testi.sql` | Atanacak kimse yokken gece işinin Türkçe ve çalışanı söyleyen hatası, günün geri alınması, sorun giderilince yeniden çalıştırma, doğrudan soru ekleme için 16 test |
 | `supabase/migrations/20270104010000_kart_paylasim_kaldir.sql` | Gece işinin uyarı adımının son hâli (`gece_isi_uyarilar`: geçici kart, İSG ve bölge kontrolleri), `uyari` tablosunun ve tür listesinin (`uyari_tur_check`) son hâli, uyarıda görevler ayrılığı (`goren_id`); art arda kart okutma tek başına uyarı üretmez |
 | `supabase/tests/kart_paylasimi_uyari_yok_testi.sql` | Aynı okuyucuda 2 sn arayla art arda okutan iki çalışan için 5 günlük gece işinin uyarı üretmemesi, geçici kart çakışma uyarısının sürmesi, uyarıda görevler ayrılığı için 14 test |
+| `supabase/migrations/20270104020000_uyari_mesajlari.sql` | Uyarı yazan 19 fonksiyonun yalnızca mesaj metni: ne oldu (kim, hangi gün, okuyucu / kart, süre), neden önemli, kimin ne yapması gerekiyor; sayı ve sınırlar ayar tablosundan; tarihten sonra ek yok. Metin yardımcıları `soru_turu_metni`, `rol_metni`, `isg_belge_metni`. Kurallar ve davranış aynı (metinler: `docs/metin_envanteri.md`) |
+| `supabase/tests/uyari_mesajlari_testi.sql` | Uyarı yazan 26 türün hepsi testin kendi verisiyle üretilir; her mesaj boş değil, kod adı ve yer tutucu yok, yapılacak işi söylüyor, tarihte ek yok; soru eskalasyonunun üç yolunda amir, üst amir ve İK adları |
 
 > **Migration** = veritabanını adım adım kuran, sırayla çalıştırılan SQL dosyası.
 > **Trigger** = bir tabloya ekleme/değiştirme/silme yapılırken kendiliğinden çalışan kontrol.

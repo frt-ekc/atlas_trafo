@@ -141,7 +141,7 @@ select test.dogrula('yenilenen belgeyle ertesi gün okutunca yeni "dolmuş" uyar
 -- 2) Bölge yetkisi ---------------------------------------------------------------------
 select test.dogrula('yetkisiz departmandan lab kapısında okutma: uyarı (bölge adı ve saatiyle)',
     (select count(*) = 1 from pdks.uyari where tur = 'yetkisiz_bolge_okutmasi' and calisan_id = test.c('IS01')
-     and mesaj like '%IS Test Laboratuvarı%05.10.2026 10:15%'));
+     and mesaj like '%05.10.2026 günü 10:15%IS Test Laboratuvarı bölgesine girdi%'));
 select test.dogrula('yetkili departmandan okutmada uyarı yok',
     test.uyari('yetkisiz_bolge_okutmasi', 'IS05') = 0);
 select test.dogrula('kapı kilitlenmez: okutmalar kayıtlı, hiçbiri işaretlenmedi',

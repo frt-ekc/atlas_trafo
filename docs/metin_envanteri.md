@@ -1028,6 +1028,7 @@ Rol: İK, Yönetici, İSG
 | metin | Görüldü | — |
 | metin | Arıza kayıtlarını aç | — |
 | metin | Çalışan kaydını aç | — |
+| metin | Soruyu aç, Gün kaydını aç, Fazla mesai havuzunu aç, Yıllık fazla mesaiyi aç, Yazılı onayları aç, Geçici kartları aç, İSG'yi aç, Bölge yetkilerini aç, Veri aktarımını aç, Puantajı aç (uyarı türüne göre; yalnızca sayfayı açabilen role) | — |
 | düğme | Görüldü yap | Görüldü olarak işaretle |
 | başlık | Karar gerekli | İK incelemesi bekleyenler |
 | açıklama | Okuyucu arızası ve geçici kart çakışması şüpheleri. İK inceler; şüphe tek başına ceza değildir. | Okuyucu arızası ve geçici kart çakışması kayıtları. |
@@ -1457,16 +1458,16 @@ Rol: Tümü
 | metin | İptal edilmiş kart okutuldu | — |
 | metin | Sık kart unutma | Sık geçici kart kullanımı |
 | metin | Okuyucu arıza şüphesi | — |
-| metin | Cevapsız soru üst amire gitti | Cevaplanmayan soru iletildi |
+| metin | Cevapsız soru üst amire gitti | Amir sorusu cevapsız kaldı |
 | metin | Gece işi çalışmadı | Gece işlemi çalışmadı |
-| metin | Dosya gelmedi | Eksik dosya |
+| metin | Dosya gelmedi | Günün dosyası yüklenmedi |
 | metin | Geriye dönük vardiya değişikliği | — |
 | metin | Yazılı onay olmadan fazla çalışma | Yazılı onaysız fazla mesai |
-| metin | Plansız fazla çalışma | Plansız fazla mesai |
+| metin | Plansız fazla çalışma | Planı aşan fazla mesai |
 | metin | Günlük 11 saat aşıldı | Günlük çalışma sınırı aşıldı |
 | metin | Yıllık fazla mesai sınırına yaklaştı | — |
 | metin | Fazla mesai onayı geri alındı | — |
-| metin | Geçici kart ve asıl kart birlikte okutuldu | Geçici ve asıl kartın birlikte kullanımı |
+| metin | Geçici kart ve asıl kart birlikte okutuldu | Geçici kart varken asıl kart okutuldu |
 | metin | Zimmetsiz geçici kart okutuldu | — |
 | metin | Geçici kart iade edilmedi | — |
 | metin | Gece çalışma sınırı aşıldı | — |
@@ -1475,8 +1476,8 @@ Rol: Tümü
 | metin | İSG belgesinin süresi dolmuş | — |
 | metin | İSG belgesinin süresi doluyor | — |
 | metin | Yetkisiz bölgeye giriş | — |
-| metin | Puantajı etkileyen ayar değişti | Puantaj ayarı değişikliği |
-| metin | Yükleyenin kendi okutmasını içeren dosya | Yükleyenin kendi okutması |
+| metin | Puantajı etkileyen ayar değişti | Puantaj ayarı değişti |
+| metin | Yükleyenin kendi okutmasını içeren dosya | Yüklenen dosyada yükleyenin kendi okutması var |
 | metin | Soru ve vardiya | — |
 | metin | Kart | — |
 | metin | Çalışma süresi | — |
@@ -1515,19 +1516,8 @@ Yeni kayıtlarda değişir; eski kayıtlar olduğu gibi kalır (`duzeltme` zaten
 
 | Fonksiyon | Şu anki metin | Önerilen metin |
 |---|---|---|
-| `ayar_guncelle` | %s ayarı %s değerinden %s değerine çekildi (%s; değiştiren: %s). Bundan sonra hesaplanan günleri etkiler; işlenmiş günler kendiliğinden yeniden hesaplanmaz. | "{ayar adı}" ayarı {eski} değerinden {yeni} değerine güncellendi ({kullanıcı}). Önceden işlenmiş günler yeniden hesaplanmaz. |
-| `bolge_kontrol` | %s: %s bölgesine yetkisi olmadan okuttu (%s). Kapı kilitlenmedi. | {tarih} tarihinde {bölge} bölgesine yetkisiz giriş kaydedildi ({okuyucu}). |
-| `dosya_yukle` | %s (%s) kendi kartının %s okutmasını içeren %s dosyasını yükledi (%s). | {ad} ({sicil}), kendi kartına ait {n} okutma içeren {dosya} dosyasını yükledi ({tarih}). |
-| `fazla_mesai_inceleme_karar` | %s yılı onaylı fazla mesai %s dk; yıllık sınır %s dk (270 saat). | {yıl} yılı onaylı fazla mesai {sa dk} (yasal sınır 270 sa). |
 | `fazla_mesai_onayi_geri_alindi` | Yazılı onay geri alındı (bildirim %s) | (değişmez) |
-| `fazla_mesai_onayi_geri_alindi` | Fazla mesai onayı geri alındı; %s tarihinden itibaren geçersiz. %s plan iptal edildi.%s | Fazla mesai onayı geri alındı ve {tarih} itibarıyla geçersizdir. {n} plan iptal edildi. |
-| `fazla_mesai_onayi_geri_alindi` | %s plan geçmiş bir güne ya da kilitli aya ait olduğu için iptal edilmedi; İK incelemeli. | {n} plan geçmiş güne veya kilitli aya ait olduğu için İK incelemesi bekliyor. |
-| `fazla_mesai_plani_kontrol` | Yıllık onaylı fazla mesai %s / %s dakikaya ulaştı. | Yıllık onaylı fazla mesai {sa dk} düzeyine ulaştı (yasal sınır 270 sa). |
 | `gece_isi_ariza_suphesi` | %s kişinin PDKS okutması yok ama kapı kaydı var; okuyucu bu aralıkta sessiz. | {n} çalışanın kapı kaydı bulunmasına rağmen PDKS okutması yok; okuyucudan bu aralıkta okutma alınmadı. |
-| `gece_isi_ariza_suphesi` | %s okuyucusu %s civarında okutma almamış olabilir; İK onayı bekliyor. | {okuyucu} okuyucusundan {zaman} itibarıyla okutma alınmadı. İK incelemesi bekleniyor. |
-| `gece_isi_eskale` | %s tarihli soruyu üst amir de süresinde cevaplamadı; İK kararı bekliyor. | {tarih} tarihli soru üst amir tarafından süresinde cevaplanmadı ve İK'ya iletildi. |
-| `gece_isi_eskale` | %s tarihli soru süresinde cevaplanmadı; üst amire / İK'ya gitti. | {tarih} tarihli soru süresinde cevaplanmadı ve bir üst kademeye iletildi. |
-| `gece_isi_isaretle` | İptal edilmiş kart %s, %s tarihinde okutuldu. | {kart} numaralı iptal edilmiş kart {tarih} tarihinde okutuldu. |
 | `gece_isi_kanitla_duzelt` | Esnek mesai: %s kaydı %s + yürüme payı; giriş %s olarak yazıldı | {Kapı/Servis} kaydı {saat}; yürüme süresi eklenerek giriş {saat} olarak kaydedildi. |
 | `gece_isi_kanitla_duzelt` | %s kaydı %s, vardiya başından önce; giriş vardiya başı olarak yazıldı | {Kapı/Servis} kaydı {saat}; giriş vardiya başlangıcı olarak kaydedildi. |
 | `gece_isi_kanitla_duzelt` | %s kaydı %s; çıkış kanıttaki saat olarak yazıldı | {Kapı/Servis} kaydı {saat}; çıkış bu saat olarak kaydedildi. |
@@ -1536,20 +1526,50 @@ Yeni kayıtlarda değişir; eski kayıtlar olduğu gibi kalır (`duzeltme` zaten
 | `gece_isi_sorular` | %s: PDKS girişi yok; %s kaydı %s (vardiya başından sonra). Giriş saatini onaylayın. | {tarih}: PDKS giriş kaydı yok; {kapı/servis} kaydı {saat} (vardiya başlangıcından sonra). Giriş saati onaylanmalıdır. |
 | `gece_isi_sorular` | %s: giriş okutması yok, kapı ya da servis kaydı da yok. | {tarih}: Giriş okutması ile kapı veya servis kaydı yok. |
 | `gece_isi_sorular` | %s: çıkış okutması yok, kapı ya da servis kaydı da yok. | {tarih}: Çıkış okutması ile kapı veya servis kaydı yok. |
-| `gece_isi_uyarilar` | %s: vardiya sonrası %s dk kaldı; yazılı fazla mesai onayı yok. Karar İK'da. | {tarih} tarihinde vardiya sonrası {sa dk} çalışıldı; yazılı fazla mesai onayı yok. |
-| `gece_isi_uyarilar` | %s: vardiya sonrası %s dk kaldı; onaylı plan %s dk. Fazlası puantaja yazılmadı, karar İK'da. | {tarih} tarihinde vardiya sonrası {sa dk} çalışıldı (onaylı plan {sa dk}). Aşan süre İK kararı bekliyor. |
-| `gece_isi_uyarilar` | %s: günlük çalışma %s dk; sınır %s dk (11 saat). | {tarih} tarihinde {sa dk} çalışıldı (yasal sınır 11 sa). |
-| `gece_isi_uyarilar` | %s günü için %s dosyası yüklenmedi. | {tarih} tarihli {sistem} dosyası yüklenmedi. |
-| `gecici_kart_kontrol` | Çalışanın geçici kartı (%s) zimmetliyken asıl kartı (%s) %s saatinde okutuldu. Kartı başkası kullanıyor olabilir; İK incelemeli. | {geçici kart} zimmetli iken asıl kart ({kart}) {zaman} tarihinde okutuldu. |
-| `gecici_kart_kontrol` | Geçici kart %s, kimseye zimmetli değilken %s saatinde okutuldu. | Zimmetli olmayan {kart} geçici kartı {zaman} tarihinde okutuldu. |
-| `gecici_kart_kontrol` | Geçici kart %s, %s tarihinden beri iade edilmedi. | {kart} geçici kartı {tarih} tarihinden itibaren iade edilmedi. |
-| `gecici_kart_kontrol` | Çalışan %s ayında %s kez geçici kart aldı (eşik %s). Bilgi amaçlıdır. | {ay} döneminde {n} kez geçici kart kullanıldı. |
-| `gun_sonrasi_kontroller` | %s: gece çalışması (20:00–06:00) %s dk; sınır %s dk (7,5 saat). | {tarih} tarihinde {sa dk} gece çalışması yapıldı (yasal sınır 7 sa 30 dk). |
-| `isg_kontrol` | %s: %s kaydı yok; çalışan %s günü okuttu. Kapı kilitlenmedi. | {belge} kaydı bulunmuyor; {tarih} tarihinde okutma yapıldı. |
-| `isg_kontrol` | %s: %s süresi %s tarihinde doldu; çalışan %s günü okuttu. Kapı kilitlenmedi. | {belge} geçerliliği {tarih} tarihinde sona erdi; {tarih} tarihinde okutma yapıldı. |
 | `isten_cikis_gir` | İşten çıkış ( | (değişmez) |
 | `soru_cevapla` | Amir cevabı: {cevap kodu} | Amir cevabı: {cevabın Türkçe adı} (bugün "geldi_saat_farkli" gibi kod yazılıyor) |
 | `vardiya_plani_onayla` | Geriye dönük vardiya planı onaylandı | (değişmez) |
+
+### Uyarı mesajları (20270104020000_uyari_mesajlari.sql)
+
+Her uyarı üç soruyu cevaplar: ne oldu (kim, hangi gün, hangi okuyucu / kart, hangi süre), neden önemli, kimin ne yapması gerekiyor. Sayılar ve sınırlar fonksiyonun kendi değişkenlerinden ya da ayar tablosundan gelir. Tarihten sonra ek kullanılmaz ("06.12.2026 gününe kadar"); isim ve saat ekleri `yonelme_eki` / `saat_eki` ile yazılır. Sayı 0 olunca o cümle parçası yazılmaz. Eski uyarıların metni değişmez.
+
+| Tür | Başlık (ekran) | Mesaj (kalıp) | Düğme |
+|---|---|---|---|
+| `soru_eskale` (amir → üst amir) | Amir sorusu cevapsız kaldı | {çalışan}, {gün}: {soru}. Soru {rol} {amir}'e sorulmuştu, {son gün} gününe kadar cevap gelmedi. Soru üst amir {üst amir}'e iletildi; üst amirin {son gün + soru süresi} gününe kadar cevaplaması gerekiyor. | Soruyu aç |
+| `soru_eskale` (İK'ya) | Amir sorusu cevapsız kaldı | {çalışan}, {gün}: {soru}. Soru {rol} {amir}'e sorulmuştu, {son gün} gününe kadar cevap gelmedi. [Üst amire iletilemediği için soru / Soru] İK'ya ({İK}) geçti: İK'nın gün kaydını açıp karar vermesi gerekiyor. | Soruyu aç |
+| `soru_eskale` (üst amir de cevaplamadı) | Amir sorusu cevapsız kaldı | {çalışan}, {gün}: {soru}. Soru {rol} {amir}'e sorulmuştu, {son gün} gününe kadar cevap gelmedi; üst amir {üst amir}'e iletildi, o da {son gün} gününe kadar cevaplamadı. Soru artık İK'da: İK'nın gün kaydını açıp karar vermesi gerekiyor. | Soruyu aç |
+| `ariza_suphesi` | Okuyucu arıza şüphesi | {kod} ({okuyucu adı}) okuyucusundan {gün} günü {saat–saat} arasında okutma gelmedi; bu okuyucuyu kullanan {n} çalışanın kapı ya da servis kaydı var ama PDKS okutması yok. Okuyucu arızalı olabilir: İK'nın arıza kaydını onaylaması ya da reddetmesi gerekiyor. | Arıza kayıtlarını aç |
+| `dosya_gelmedi` | Günün dosyası yüklenmedi | {gün} günü için {PDKS / kapı turnikesi / servis / yemekhane} dosyası yüklenmedi. [PDKS: Dosya gelmeden o günün eksik kayıtları için amire soru açılmaz, günler eksik kalır. Kapı / servis: Dosya gelmeden eksik okutmalar {kapı / servis} kaydıyla düzeltilemez; bu yüzden amire gereksiz soru açılabilir.] İK'nın dosyayı Veri aktarımı ekranından yüklemesi gerekiyor. | Veri aktarımını aç |
+| `fm_onay_yok` | Yazılı onaysız fazla mesai | {çalışan} {gün} günü vardiya bitiminden sonra {süre} çalıştı; o gün için geçerli yazılı fazla mesai onayı ve onaylı plan yok. Bu süre İK onaylamadıkça puantaja girmez: İK'nın yazılı onayı kontrol edip fazla mesai havuzunda karar vermesi gerekiyor. | Gün kaydını aç, Fazla mesai havuzunu aç |
+| `fm_plansiz_calisma` | Planı aşan fazla mesai | {çalışan} {gün} günü vardiya bitiminden sonra {süre} çalıştı; [onaylı fazla mesai planı {süre} / plan 0 ise: yazılı fazla mesai onayı var ama o gün için onaylı fazla mesai planı yok]. [Planı aşan süre / Bu süre] İK onaylamadıkça puantaja girmez: İK'nın fazla mesai havuzunda karar vermesi gerekiyor. | Gün kaydını aç, Fazla mesai havuzunu aç |
+| `fm_gunluk_sinir_asildi` (gece işi) | Günlük çalışma sınırı aşıldı | {çalışan} {gün} günü molalar hariç {süre} çalıştı; [yasal ]günlük çalışma sınırı {sınır}. İK'nın günü amirle birlikte incelemesi gerekiyor. | Gün kaydını aç |
+| `fm_gunluk_sinir_asildi` (havuz onayı) | Günlük çalışma sınırı aşıldı | {çalışan} için {gün} günü {süre} net çalışma (mola hariç) onaylandı; günlük sınır {sınır} (İş Kanunu m.63). Onay geçerli; İK'nın aynı durumun tekrarlanmaması için amirle görüşmesi gerekiyor. | Gün kaydını aç |
+| `fm_yillik_sinir_asildi` | Yıllık fazla mesai sınırı aşıldı | {çalışan}: {yıl} yılında onaylı fazla mesai {süre} oldu; yıllık sınır {sınır}. İK'nın bu yılki fazla mesai onaylarını gözden geçirmesi gerekiyor. | Yıllık fazla mesaiyi aç |
+| `fm_yillik_sinir_yaklasti` | Yıllık fazla mesai sınırına yaklaştı | {çalışan}: {yıl} yılında onaylı fazla mesai {süre} oldu; yıllık sınır {sınır}[, kalan {süre} (kalan varsa)]. Amirin ve İK'nın yeni planları kalan süreyi gözeterek onaylaması gerekiyor. | Yıllık fazla mesaiyi aç |
+| `fm_onay_geri_alindi` | Fazla mesai onayı geri alındı | {çalışan} için {yıl} yılı yazılı fazla mesai onayı geri alındı; {tarih} gününden itibaren geçersiz.[ Bu tarihten sonraki {n} fazla mesai planı kendiliğinden iptal edildi. (n > 0)] [{n} plan geçmiş güne ya da kilitli aya ait olduğu için iptal edilmedi: İK'nın bu planları incelemesi gerekiyor. / Yapılacak başka bir iş yok.] | Yazılı onayları aç |
+| `yazili_onay_eksik` | Yazılı fazla mesai onayı eksik | {çalışan} için {gün} günü yapılan fazla mesai, yazılı onay olmadan onaylandı. İK'nın çalışandan yazılı fazla mesai onayını alıp sisteme girmesi gerekiyor. | Yazılı onayları aç |
+| `plansiz_gun_calismasi` | Plansız gün çalışması | {çalışan} {gün} günü vardiya planı olmadan {giriş}–{çıkış} arasında çalıştı ({süre}). Gün kaydı açıldı; süre İK onaylamadıkça puantaja girmez. Amirin çalışmayı doğrulaması (geriye dönük plan ya da fazla mesai talebi), İK'nın fazla mesai havuzunda karar vermesi gerekiyor. | Gün kaydını aç |
+| `plansiz_gun_calismasi` (kayıt açılmadı) | Plansız gün çalışması | {çalışan} {gün} günü vardiya planı olmadan kart okuttu ({saat}); gün kaydı açılmadı ve süre fazla mesai havuzuna eklenmedi: {giriş okutması yok / çıkış okutması yok / ay kilitli / çalışma süresi kısa}. [Amirin çalışmanın olup olmadığını doğrulaması gerekiyor. / Yapılacak bir iş yok.] | Gün kaydını aç |
+| `gece_calisma_siniri_asildi` | Gece çalışma sınırı aşıldı | {çalışan} {gün} günü {süre} gece çalışması yaptı; [yasal ]gece çalışma sınırı {sınır}. İK'nın vardiya planını amirle gözden geçirmesi gerekiyor. | Gün kaydını aç |
+| `izin_gununde_okutma` (izinli gün) | İzin girilen günde okutma | {çalışan} {gün} günü {izinli / raporlu} görünüyor ama kart okuttu ({saat–saat}). Gün {izinli / raporlu} sayıldı; çalıştıysa İK'nın izni iptal edip günü düzeltmesi gerekiyor. | Gün kaydını aç |
+| `izin_gununde_okutma` (izin girilirken) | İzin girilen günde okutma | {çalışan}: {gün} günü için girilen izin uygulanmadı, çünkü o gün kart okutması var. İK'nın izin mi çalışma mı olduğuna karar verip kaydı düzeltmesi gerekiyor. | Gün kaydını aç |
+| `iptal_kart_okutma` | İptal edilmiş kart okutuldu | {çalışan} adına iptal edilmiş eski kart ({kart}) {gün} günü {saat}'te {okuyucu} okuyucusunda okutuldu; bu okutma sayılmadı. Kartın kimde olduğu güvenlikle birlikte araştırılmalı; İK'nın o günün kaydını kontrol etmesi gerekiyor. | Gün kaydını aç |
+| `gecici_kart_cakisma` | Geçici kart varken asıl kart okutuldu | {çalışan} adına {geçici kart} geçici kartı zimmetliyken asıl kartı ({kart}) {gün} günü {saat}'te {okuyucu} okuyucusunda okutuldu. Asıl kart başkasında olabilir ya da çalışan kartını bulmuş olabilir: İK'nın çalışanla görüşmesi, kart bulunduysa güvenliğin geçici kartı iade alması gerekiyor. | Çalışan kaydını aç, Geçici kartları aç |
+| `gecici_kart_zimmetsiz` | Zimmetsiz geçici kart okutuldu | {geçici kart} geçici kartı kimseye zimmetli değilken {gün} günü {saat}'te {okuyucu} okuyucusunda okutuldu; okutma kimseye yazılmadı. Güvenliğin kartın kimde olduğunu araştırması, İK'nın o günün eksik kaydını kontrol etmesi gerekiyor. | Geçici kartları aç |
+| `gecici_kart_zimmetsiz` (kayıp kart) | Zimmetsiz geçici kart okutuldu | Kayıp bildirilen {geçici kart} geçici kartı {gün} günü {saat}'te {okuyucu} okuyucusunda okutuldu; okutma kimseye yazılmadı. Kart bulunmuş ya da başkası kullanıyor olabilir: güvenliğin kartı araştırması gerekiyor. | Geçici kartları aç |
+| `gecici_kart_iade_edilmedi` | Geçici kart iade edilmedi | {çalışan} {gün} günü {saat}'te aldığı {geçici kart} geçici kartını {ayar: iade süresi} saatten uzun süredir iade etmedi. Kart iade edilmeden başkasına verilemez: güvenliğin kartı geri alması gerekiyor. | Geçici kartları aç |
+| `sik_kart_unutma` | Sık geçici kart kullanımı | {çalışan} {ay} ayında {n} kez geçici kart aldı (bildirim sınırı ayda {ayar}). Kart kaybolduysa İK'nın yeni kart tanımlaması gerekiyor; değilse yapılacak bir iş yok. | Geçici kartları aç |
+| `isg_belgesi_yok` | İSG belgesi eksik | {çalışan} için {belge} kaydı yok, ama {gün} günü kart okuttu. Mavi yaka çalışanın geçerli {belge} kaydı olmalı: İSG uzmanının belgeyi girmesi ya da planlaması gerekiyor. | İSG'yi aç |
+| `isg_belgesi_suresi_dolmus` | İSG belgesinin süresi dolmuş | {çalışan}: {belge} geçerliliği {tarih} günü bitti, ama {gün} günü kart okuttu. İSG uzmanının yenilemeyi planlayıp yeni belgeyi girmesi gerekiyor. | İSG'yi aç |
+| `isg_belgesi_suresi_doluyor` | İSG belgesinin süresi doluyor | {çalışan}: {belge} geçerliliği {tarih} günü bitecek ({n} gün kaldı / bugün bitiyor). İSG uzmanının yenilemeyi şimdiden planlaması gerekiyor. | İSG'yi aç |
+| `yetkisiz_bolge_okutmasi` | Yetkisiz bölgeye giriş | {çalışan} ({departman}) {gün} günü {saat}'te {okuyucu} okuyucusundan {bölge} bölgesine girdi; departmanının bu bölgeye giriş yetkisi yok. İSG uzmanının girişin nedenini araştırması, gerekiyorsa departmana yetki vermesi gerekiyor. | Bölge yetkilerini aç |
+| `puantaj_ayari_degisti` | Puantaj ayarı değişti | Sistem yöneticisi {ad} "{ayar}" ayarını değiştirdi: eski değer {değer}, yeni değer {değer}. Yeni değer bundan sonra hesaplanan günlere uygulanır, önceden işlenmiş günler yeniden hesaplanmaz. İK'nın değişikliğin bilerek yapıldığını doğrulaması gerekiyor. | — (Ayarlar yalnızca sistem yöneticisine açık) |
+| `kendi_okutmasi_yuklendi` | Yüklenen dosyada yükleyenin kendi okutması var | {ad} ({sicil}), {gün} günü için yüklediği {dosya} dosyasında kendi kartına ait {n} okutma var. Kimse kendi kaydını işleyemez: başka bir İK kullanıcısının bu okutmaları kontrol etmesi gerekiyor. | Veri aktarımını aç |
+| `cikis_kilitli_ay` | İşten çıkış kilitli aya düştü | {çalışan} için işten çıkış ({tarih}) kilitli aya ({AA/YYYY}) düşüyor; kilitli ayın kaydı değişmedi.[ Çıkıştan sonraki {n} vardiya planı ve {n} izin kaydı yerinde kaldı.][ {n} gün kaydının düzeltmesi sonraki aya fark satırı olarak yazıldı.] (0 olan parça yazılmaz) İK'nın kilitli puantajdaki izin ve çalışma günlerini gerekirse bordroda elle düzeltmesi gerekiyor. | Gün kaydını aç, Puantajı aç |
+| `amirsiz_departman` | Departmanın amiri yok | {departman} departmanının {amiri / vekil amiri} {ad} artık soru cevaplayamıyor ({neden}).[ Bu departmandan {n} açık soru devredildi. (n > 0)] Yeni {amir / vekil amir} atanana kadar bu departmanın soruları {kişi}'e / İK'ya ({ad}) açılıyor. | — (departmana amir atayan ekran yok; T-109) |
+
+`gece_isi_calismadi` ve `geriye_donuk_vardiya` türlerini yazan bir fonksiyon yok; başlıkları değişmedi.
 
 ## Veritabanı hata mesajları (raise exception)
 

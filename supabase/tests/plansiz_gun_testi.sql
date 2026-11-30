@@ -122,7 +122,7 @@ select pdks.gece_isi_calistir('2026-10-16');
 select pdks.gece_isi_calistir('2026-10-17');
 select test.dogrula('gece işi başarılı', (select durum = 'basarili' from pdks.gece_isi order by id desc limit 1));
 select test.dogrula('plansız Cumartesi 08:00–13:00: uyarı yazıldı',
-    test.uy('PG01') = '17.10.2026 tarihinde vardiya planı olmadan 08:00–13:00 arasında çalışıldı (5 sa). Süre İK kararı bekliyor.');
+    test.uy('PG01') like '% 17.10.2026 günü vardiya planı olmadan 08:00–13:00 arasında çalıştı (5 sa). Gün kaydı açıldı; süre İK onaylamadıkça puantaja girmez.%');
 select test.dogrula('süre havuzda tatil çalışması (300 dk); yazılı onaylı olsa da karar bekler',
     (select tur = 'tatil_calismasi' and dakika = 300 and durum = 'inceleme_bekliyor' from test.hv('PG01', '2026-10-17')));
 select test.dogrula('onaya kadar gün "vardiya yok", puantajda HT ve dakika yok',

@@ -134,7 +134,7 @@ select pdks.izin_gir(test.c('GI12'), 'rapor', '2026-10-13', '2026-10-13');
 reset role;
 select test.dogrula('okutması olan günler izinli yapılmadı, her gün için uyarı',
     (select count(*) = 3 from pdks.gun_kaydi where calisan_id = test.c('GI03') and durum = 'tamam')
-    and test.uy('GI03') like 'İzin girilen günde okutma var (12.10.2026)%13.10.2026%14.10.2026%'
+    and test.uy('GI03') like '%: 12.10.2026 günü için girilen izin uygulanmadı, çünkü o gün kart okutması var.%13.10.2026%14.10.2026%'
     and not exists (select 1 from pdks.duzeltme where calisan_id = test.c('GI03')));
 select test.dogrula('yalnızca girişi olan gün de izinli yapılmadı; soru açık kaldı',
     (test.gk('GI04', '2026-10-13')).durum = 'soru_bekliyor' and (test.soru('GI04', '2026-10-13')).durum = 'acik'
