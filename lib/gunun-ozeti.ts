@@ -67,11 +67,17 @@ export type BekleyenFmSatiri = { gun_kaydi_id: number; dakika: number };
 
 // Her gün kaydı TEK bir gruba girer. Sıra önemlidir (üstteki kazanır):
 //   izinli  → izinli ya da raporlu gün
-//   soruldu → gün için amire soru açılmış (kanıtla bir kısmı düzeltilmiş olsa bile)
-//   kanitla → gece işi kapı / yemekhane / servis kaydıyla düzeltmiş
-//   dogru   → planlı, "tamam" ve hiç düzeltme yok (kendiliğinden doğru)
-//   diger   → yukarıdakilerin hiçbiri: resmî tatil, plansız gelinen gün, sorusuz amir/İK düzeltmesi vb.
-export type Grup = "izinli" | "soruldu" | "kanitla" | "dogru" | "diger";
+//   teyitBekliyor    → gün için soru açılmış ve sorulardan en az biri hâlâ açık (amir cevabı ya da İK kararı bekliyor)
+//   teyitSonuclandi  → gün için soru açılmış, hepsi cevaplanmış ya da kapanmış (amir teyidiyle sonuçlandı)
+//   (Soru açılan gün, bir kısmı kanıtla düzeltilmiş olsa bile bu iki gruptan birine girer.)
+//   kanitla → otomatik düzeltildi: gece işi kapı / yemekhane / servis kaydıyla düzeltmiş
+//   dogru   → sorunsuz kayıt: planlı, "tamam" ve hiç düzeltme yok
+//   diger   → tatil ve plansız gün: resmî tatil, plansız gelinen gün (ve sorusuz amir/İK düzeltmesi)
+export type Grup = "izinli" | "teyitBekliyor" | "teyitSonuclandi" | "kanitla" | "dogru" | "diger";
+
+// Bu durumlardaki soru henüz sonuçlanmamıştır: amir cevabı ya da İK kararı bekleniyor
+export const TEYIT_BEKLEYEN_DURUMLAR = ["acik", "eskale", "ik_karari_bekliyor"];
+const teyitBekliyor = (sorular: SoruSatiri[]) => sorular.some((q) => TEYIT_BEKLEYEN_DURUMLAR.includes(q.durum ?? ""));
 
 // Panoda kartın altında açılabilen listeler (?liste=...)
 export const LISTELER = ["dogru", "kanitla", "soruldu", "gec", "fm", "eksik", "uyari"] as const;
@@ -79,7 +85,7 @@ export type ListeKodu = (typeof LISTELER)[number];
 export const listeKoduMu = (k: string): k is ListeKodu => (LISTELER as readonly string[]).includes(k);
 
 export type KanitliSatir = { gun: GunSatiri; kanitlar: DuzeltmeSatiri[] };
-export type SoruluSatir = { gun: GunSatiri; sorular: SoruSatiri[] };
+export type SoruluSatir = { gun: GunSatiri; sorular: SoruSatiri[]; bekliyor: boolean };
 export type FmSatir = { gun: GunSatiri; onayliDk: number; bekleyenDk: number };
 
 export type GunOzeti = {
@@ -89,7 +95,7 @@ export type GunOzeti = {
   listeler: {
     dogru: GunSatiri[];
     kanitla: KanitliSatir[];
-    soruldu: SoruluSatir[];
+    soruldu: SoruluSatir[]; // "Amir teyidi" kartının listesi: teyit bekleyen + sonuçlanan
     gec: GunSatiri[]; // geç kalan (gec_kalma_dk > 0)
     eksik: GunSatiri[]; // geç giriş ya da erken çıkış olan
     fm: FmSatir[]; // onaylı ya da İK onayı bekleyen fazla mesaisi olan
@@ -103,12 +109,13 @@ export type GunOzeti = {
 
 export function grupBul(
   g: GunSatiri,
-  soruluGunler: Set<number>,
+  sorulariGunu: Map<number, SoruSatiri[]>,
   kanitlaDuzeltilen: Set<number>,
   duzeltilen: Set<number>,
 ): Grup {
   if (g.durum === "izinli" || g.durum === "raporlu") return "izinli";
-  if (soruluGunler.has(g.id)) return "soruldu";
+  const sorular = sorulariGunu.get(g.id);
+  if (sorular?.length) return teyitBekliyor(sorular) ? "teyitBekliyor" : "teyitSonuclandi";
   if (kanitlaDuzeltilen.has(g.id)) return "kanitla";
   if (g.durum === "tamam" && g.vardiya_id !== null && !duzeltilen.has(g.id)) return "dogru";
   return "diger";
@@ -136,18 +143,19 @@ export function gunuOzetle(
   const kanitlariGunu = grupla(duzeltmeler.filter(kanitaDayanir));
   const duzeltilen = new Set(duzeltmeler.map((d) => d.gun_kaydi_id));
   const bekleyenGunu = grupla(bekleyenFm);
-  const soruluGunler = new Set(sorulariGunu.keys());
   const kanitliGunler = new Set(kanitlariGunu.keys());
 
-  const gruplar: Record<Grup, number> = { izinli: 0, soruldu: 0, kanitla: 0, dogru: 0, diger: 0 };
+  const gruplar: Record<Grup, number> = { izinli: 0, teyitBekliyor: 0, teyitSonuclandi: 0, kanitla: 0, dogru: 0, diger: 0 };
   const listeler: GunOzeti["listeler"] = { dogru: [], kanitla: [], soruldu: [], gec: [], eksik: [], fm: [] };
 
   for (const g of gunler) {
-    const grup = grupBul(g, soruluGunler, kanitliGunler, duzeltilen);
+    const grup = grupBul(g, sorulariGunu, kanitliGunler, duzeltilen);
     gruplar[grup] += 1;
     if (grup === "dogru") listeler.dogru.push(g);
     if (grup === "kanitla") listeler.kanitla.push({ gun: g, kanitlar: kanitlariGunu.get(g.id) ?? [] });
-    if (grup === "soruldu") listeler.soruldu.push({ gun: g, sorular: sorulariGunu.get(g.id) ?? [] });
+    if (grup === "teyitBekliyor" || grup === "teyitSonuclandi") {
+      listeler.soruldu.push({ gun: g, sorular: sorulariGunu.get(g.id) ?? [], bekliyor: grup === "teyitBekliyor" });
+    }
 
     // Bir kişinin bir günde tek gün kaydı vardır: satır sayısı = kişi sayısı
     const gec = g.gec_kalma_dk ?? 0;
