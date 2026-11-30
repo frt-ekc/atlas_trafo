@@ -1,6 +1,9 @@
 // İK ana sayfasındaki "Son işlenen günün özeti" panosunun hesapları.
-// Bu dosya veritabanına gitmez: satırları alır, sayar. Böylece Node'un kendi test aracıyla
+// Bu dosya veritabanına gitmez: satırları alır, sayar ve listeler. Böylece Node'un kendi test aracıyla
 // veritabanı olmadan sınanabilir (lib/gunun-ozeti.test.mjs). Bu yüzden "@/..." içe aktarması yoktur.
+//
+// Kural: her kartın değeri, kart tıklanınca açılan listeden hesaplanır. Kart "3" diyorsa listede 3 satır,
+// kart "2 sa 15 dk" diyorsa listedeki sürelerin toplamı 2 sa 15 dk'dır.
 
 // ---------------------------------------------------------------------
 // Gün seçimi
@@ -32,18 +35,35 @@ export function gunSec(islenenGunler: string[], istenen: string | undefined, bug
 }
 
 // ---------------------------------------------------------------------
-// Günün kayıtlarını sınıflandırma
+// Satır tipleri (veritabanından gelen hâliyle)
 // ---------------------------------------------------------------------
+
+export type Kisi = { id: number; ad: string; soyad: string; sicil_no: string; departman: { ad: string } | null } | null;
 
 export type GunSatiri = {
   id: number;
   durum: string;
   vardiya_id: number | null;
+  giris_zamani?: string | null;
+  cikis_zamani?: string | null;
   gec_kalma_dk: number | null;
   erken_cikis_dk: number | null;
   fazla_mesai_dk: number | null;
+  calisan?: Kisi;
 };
-export type DuzeltmeSatiri = { gun_kaydi_id: number; kaynak: string; kanit_kaydi_id: number | null };
+export type DuzeltmeSatiri = {
+  gun_kaydi_id: number;
+  kaynak: string;
+  kanit_kaydi_id: number | null;
+  alan?: string;
+  kanit?: { kaynak: string; okutma_zamani: string } | null;
+};
+export type SoruSatiri = { gun_kaydi_id: number; soru_turu?: string; durum?: string };
+export type BekleyenFmSatiri = { gun_kaydi_id: number; dakika: number };
+
+// ---------------------------------------------------------------------
+// Günün kayıtlarını sınıflandırma
+// ---------------------------------------------------------------------
 
 // Her gün kaydı TEK bir gruba girer. Sıra önemlidir (üstteki kazanır):
 //   izinli  → izinli ya da raporlu gün
@@ -53,13 +73,32 @@ export type DuzeltmeSatiri = { gun_kaydi_id: number; kaynak: string; kanit_kaydi
 //   diger   → yukarıdakilerin hiçbiri: resmî tatil, plansız gelinen gün, sorusuz amir/İK düzeltmesi vb.
 export type Grup = "izinli" | "soruldu" | "kanitla" | "dogru" | "diger";
 
+// Panoda kartın altında açılabilen listeler (?liste=...)
+export const LISTELER = ["dogru", "kanitla", "soruldu", "gec", "fm", "eksik", "uyari"] as const;
+export type ListeKodu = (typeof LISTELER)[number];
+export const listeKoduMu = (k: string): k is ListeKodu => (LISTELER as readonly string[]).includes(k);
+
+export type KanitliSatir = { gun: GunSatiri; kanitlar: DuzeltmeSatiri[] };
+export type SoruluSatir = { gun: GunSatiri; sorular: SoruSatiri[] };
+export type FmSatir = { gun: GunSatiri; onayliDk: number; bekleyenDk: number };
+
 export type GunOzeti = {
   gruplar: Record<Grup, number>;
   toplamKayit: number;
+  // Kartların açtığı listeler (gün kaydı sırasıyla; kısaltılmamış)
+  listeler: {
+    dogru: GunSatiri[];
+    kanitla: KanitliSatir[];
+    soruldu: SoruluSatir[];
+    gec: GunSatiri[]; // geç kalan (gec_kalma_dk > 0)
+    eksik: GunSatiri[]; // geç giriş ya da erken çıkış olan
+    fm: FmSatir[]; // onaylı ya da İK onayı bekleyen fazla mesaisi olan
+  };
   gecKalanKisi: number;
   gecKalmaDk: number;
   erkenCikisDk: number;
-  fazlaMesaiDk: number; // onaylı (gun_kaydi.fazla_mesai_dk); İK onayı bekleyen ayrıca eklenir
+  onayliFmDk: number; // gun_kaydi.fazla_mesai_dk (Departmanlar ekranındaki "Onaylı" ile aynı)
+  bekleyenFmDk: number; // onaysız fazla mesai havuzunda İK kararı bekleyen
 };
 
 export function grupBul(
@@ -75,30 +114,80 @@ export function grupBul(
   return "diger";
 }
 
-// gunler: o günün gün kayıtları; soruluGunIdleri: o gün için açılmış soruların gun_kaydi_id'leri;
-// duzeltmeler: o günün düzeltmeleri. Süre ve sayı tanımları Departmanlar ekranıyla (v_departman_ozet) aynıdır.
-export function gunuOzetle(gunler: GunSatiri[], soruluGunIdleri: number[], duzeltmeler: DuzeltmeSatiri[]): GunOzeti {
-  const sorulu = new Set(soruluGunIdleri);
+// Gece işinin kanıta dayanan düzeltmesi (izne dayanan otomatik düzeltme sayılmaz)
+const kanitaDayanir = (d: DuzeltmeSatiri) => d.kaynak === "gece_isi" && d.kanit_kaydi_id !== null;
+
+function grupla<T extends { gun_kaydi_id: number }>(satirlar: T[]): Map<number, T[]> {
+  const m = new Map<number, T[]>();
+  for (const s of satirlar) m.set(s.gun_kaydi_id, [...(m.get(s.gun_kaydi_id) ?? []), s]);
+  return m;
+}
+
+// gunler: o günün gün kayıtları; sorular: o gün için açılmış sorular; duzeltmeler: o günün düzeltmeleri;
+// bekleyenFm: o günün İK kararı bekleyen onaysız fazla mesaisi.
+// Süre ve sayı tanımları Departmanlar ekranıyla (v_departman_ozet) aynıdır.
+export function gunuOzetle(
+  gunler: GunSatiri[],
+  sorular: SoruSatiri[],
+  duzeltmeler: DuzeltmeSatiri[],
+  bekleyenFm: BekleyenFmSatiri[] = [],
+): GunOzeti {
+  const sorulariGunu = grupla(sorular);
+  const kanitlariGunu = grupla(duzeltmeler.filter(kanitaDayanir));
   const duzeltilen = new Set(duzeltmeler.map((d) => d.gun_kaydi_id));
-  // Gece işinin kanıta dayanan düzeltmesi (izne dayanan otomatik düzeltme sayılmaz)
-  const kanitla = new Set(
-    duzeltmeler.filter((d) => d.kaynak === "gece_isi" && d.kanit_kaydi_id !== null).map((d) => d.gun_kaydi_id),
-  );
+  const bekleyenGunu = grupla(bekleyenFm);
+  const soruluGunler = new Set(sorulariGunu.keys());
+  const kanitliGunler = new Set(kanitlariGunu.keys());
 
   const gruplar: Record<Grup, number> = { izinli: 0, soruldu: 0, kanitla: 0, dogru: 0, diger: 0 };
-  let gecKalanKisi = 0;
-  let gecKalmaDk = 0;
-  let erkenCikisDk = 0;
-  let fazlaMesaiDk = 0;
+  const listeler: GunOzeti["listeler"] = { dogru: [], kanitla: [], soruldu: [], gec: [], eksik: [], fm: [] };
 
   for (const g of gunler) {
-    gruplar[grupBul(g, sorulu, kanitla, duzeltilen)] += 1;
+    const grup = grupBul(g, soruluGunler, kanitliGunler, duzeltilen);
+    gruplar[grup] += 1;
+    if (grup === "dogru") listeler.dogru.push(g);
+    if (grup === "kanitla") listeler.kanitla.push({ gun: g, kanitlar: kanitlariGunu.get(g.id) ?? [] });
+    if (grup === "soruldu") listeler.soruldu.push({ gun: g, sorular: sorulariGunu.get(g.id) ?? [] });
+
     // Bir kişinin bir günde tek gün kaydı vardır: satır sayısı = kişi sayısı
-    if ((g.gec_kalma_dk ?? 0) > 0) gecKalanKisi += 1;
-    gecKalmaDk += g.gec_kalma_dk ?? 0;
-    erkenCikisDk += g.erken_cikis_dk ?? 0;
-    fazlaMesaiDk += g.fazla_mesai_dk ?? 0;
+    const gec = g.gec_kalma_dk ?? 0;
+    const erken = g.erken_cikis_dk ?? 0;
+    if (gec > 0) listeler.gec.push(g);
+    if (gec + erken > 0) listeler.eksik.push(g);
+
+    const onayliDk = g.fazla_mesai_dk ?? 0;
+    const bekleyenDk = (bekleyenGunu.get(g.id) ?? []).reduce((t, b) => t + b.dakika, 0);
+    if (onayliDk + bekleyenDk > 0) listeler.fm.push({ gun: g, onayliDk, bekleyenDk });
   }
 
-  return { gruplar, toplamKayit: gunler.length, gecKalanKisi, gecKalmaDk, erkenCikisDk, fazlaMesaiDk };
+  const topla = <T>(satirlar: T[], deger: (s: T) => number) => satirlar.reduce((t, s) => t + deger(s), 0);
+  return {
+    gruplar,
+    toplamKayit: gunler.length,
+    listeler,
+    gecKalanKisi: listeler.gec.length,
+    gecKalmaDk: topla(listeler.gec, (g) => g.gec_kalma_dk ?? 0),
+    erkenCikisDk: topla(listeler.eksik, (g) => g.erken_cikis_dk ?? 0),
+    onayliFmDk: topla(listeler.fm, (f) => f.onayliDk),
+    bekleyenFmDk: topla(listeler.fm, (f) => f.bekleyenDk),
+  };
+}
+
+// ---------------------------------------------------------------------
+// Amir panosu: bugünkü ekip
+// ---------------------------------------------------------------------
+
+export type EkipPlani = {
+  calisan_id: number;
+  ik_onay_durumu?: string;
+  vardiya: { kod: string; ad?: string; baslangic: string } | null;
+  calisan?: { id: number; ad: string; soyad: string; sicil_no: string } | null;
+};
+
+// "Planlı çalışan" kartı ve listesi: vardiyası olan, bugün izinli olmayan planlar.
+// "İzinli" kartı ve listesi: bugün izinli olan çalışanlar (her kişi bir kez). İzin türü bu listede yoktur.
+export function ekibiAyir<T extends EkipPlani>(planlar: T[], izinliIdler: Iterable<number>) {
+  const izinli = new Set(izinliIdler);
+  const planli = planlar.filter((p) => p.vardiya && !izinli.has(p.calisan_id));
+  return { planli, izinliIdler: [...izinli] };
 }

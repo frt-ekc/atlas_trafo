@@ -42,13 +42,25 @@ const DURUM: Record<Durum, { ad: string; ton: Ton }> = {
   gecerli: { ad: "Geçerli", ton: "iyi" },
 };
 
+// Belge listesi süzgeci. Tek durumlu seçenekler yalnızca mavi yakayı gösterir (ana sayfa kartlarıyla aynı sayım).
+const GOSTER = {
+  eksik: "Eksik veya süresi dolan (mavi yaka)",
+  yok: "Kayıt yok (mavi yaka)",
+  dolmus: "Süresi dolmuş (mavi yaka)",
+  doluyor: "Süresi doluyor (mavi yaka)",
+  tumu: "Tümü",
+} as const;
+type Goster = keyof typeof GOSTER;
+
 // İSG: eğitim / sağlık muayenesi geçerliliği ve bölge giriş yetkileri. Kapı kilitlenmez; sistem yalnızca uyarır.
 // İSG uzmanı yazar; İK ve yönetici okur.
 export default async function IsgSayfasi({ searchParams }: PageProps<"/isg">) {
   const kullanici = await rolGerekli(["isg", "ik", "yonetici"]);
   const isg = kullanici.rol === "isg";
   const parametre = await searchParams;
-  const goster = tekDeger(parametre.goster) === "tumu" ? "tumu" : "eksik";
+  // Göster: eksikler (varsayılan), tümü ya da tek bir durum (ana sayfa İSG kartları buraya gelir: ?goster=yok)
+  const istenenGoster = tekDeger(parametre.goster);
+  const goster: Goster = istenenGoster in GOSTER ? (istenenGoster as Goster) : "eksik";
   const bolgeSekmesi = tekDeger(parametre.sekme) === "bolge";
   const araMetni = tekDeger(parametre.ara).slice(0, 100);
   const uyar = aramaSuzgeci(araMetni);
@@ -82,7 +94,8 @@ export default async function IsgSayfasi({ searchParams }: PageProps<"/isg">) {
   const say = (durum: Durum) => mavi.filter((d) => d.durum === durum).length;
   const eksikler = durumlar.filter((d) => d.yaka === "mavi" && d.durum !== "gecerli");
   // Ad / sicil araması ekranda yapılır
-  const gosterilen = (goster === "tumu" ? durumlar : eksikler).filter((d) => uyar(adById.get(d.calisan_id), d.sicil_no));
+  const kapsam = goster === "tumu" ? durumlar : goster === "eksik" ? eksikler : mavi.filter((d) => d.durum === goster);
+  const gosterilen = kapsam.filter((d) => uyar(adById.get(d.calisan_id), d.sicil_no));
 
   return (
     <div className="flex flex-col gap-5">
@@ -148,11 +161,10 @@ export default async function IsgSayfasi({ searchParams }: PageProps<"/isg">) {
               </div>
             )}
           </div>
-          <FiltreCubugu temizleAdres="/isg" suzgecVar={goster === "tumu" || Boolean(araMetni)}>
+          <FiltreCubugu temizleAdres="/isg" suzgecVar={goster !== "eksik" || Boolean(araMetni)}>
             <FiltreAlani etiket="Göster" htmlFor="goster">
               <Secim id="goster" name="goster" defaultValue={goster}>
-                <option value="eksik">Eksik veya süresi dolan (mavi yaka)</option>
-                <option value="tumu">Tümü</option>
+                {Object.entries(GOSTER).map(([k, ad]) => <option key={k} value={k}>{ad}</option>)}
               </Secim>
             </FiltreAlani>
             <FiltreAlani etiket="Çalışan ara" htmlFor="ara" className="min-w-48 flex-1 sm:max-w-xs">

@@ -1,4 +1,5 @@
 import { Input } from "@/components/ui/input";
+import { Secim } from "@/components/panel/secim";
 import { Textarea } from "@/components/ui/textarea";
 import { CalisanListesi, type ListeCalisani } from "@/components/panel/calisan-listesi";
 import { CalisanSecici } from "@/components/panel/calisan-secici";
@@ -23,6 +24,11 @@ export const metadata = { title: "Geçici kartlar" };
 
 const SON_HAREKET_SAYISI = 50;
 
+// Kartlar bölümünün süzgeci. Ana sayfadaki "Kullanılabilir / Zimmetli / Geciken iade" kartları buraya gelir
+// (?durum=bosta); sayım tanımları ana sayfadakiyle aynıdır.
+const KART_SUZGECI = { bosta: "Kullanılabilir", zimmetli: "Zimmetli", geciken: "Geciken iade" } as const;
+type KartSuzgeci = keyof typeof KART_SUZGECI;
+
 type Kisi = { sicil_no: string; ad: string; soyad: string } | null;
 
 type ZimmetSatiri = {
@@ -46,7 +52,10 @@ const ZIMMET_ALANLARI =
 
 export default async function GeciciKartlarSayfasi({ searchParams }: PageProps<"/gecici-kartlar">) {
   const kullanici = await rolGerekli(["guvenlik", "ik", "yonetici"]);
-  const araMetni = tekDeger((await searchParams).ara).slice(0, 100);
+  const parametre = await searchParams;
+  const araMetni = tekDeger(parametre.ara).slice(0, 100);
+  const istenenDurum = tekDeger(parametre.durum);
+  const kartSuzgeci = istenenDurum in KART_SUZGECI ? (istenenDurum as KartSuzgeci) : null;
   const uyar = aramaSuzgeci(araMetni);
   // Kart verip iade alabilen yalnızca güvenliktir (veritabanı da aynısını denetler). İK ve yönetici yalnızca okur.
   const yazabilir = kullanici.rol === "guvenlik";
@@ -94,7 +103,18 @@ export default async function GeciciKartlarSayfasi({ searchParams }: PageProps<"
   const gecikti = (z: ZimmetSatiri) =>
     !z.iade_zamani && simdi.getTime() - new Date(z.verilis_zamani).getTime() > iadeSaati * 3600_000;
 
-  const bostaSayisi = kartlar.filter((k) => k.durum === "aktif" && !kimde.has(k.id)).length;
+  const bostaMi = (k: { id: number; durum: string }) => k.durum === "aktif" && !kimde.has(k.id);
+  const bostaSayisi = kartlar.filter(bostaMi).length;
+  const gosterilenKartlar = kartlar.filter((k) => {
+    const z = kimde.get(k.id);
+    if (kartSuzgeci === "bosta") return bostaMi(k);
+    if (kartSuzgeci === "zimmetli") return Boolean(z);
+    if (kartSuzgeci === "geciken") return Boolean(z && gecikti(z));
+    return true;
+  });
+  // İki süzgeç formu birbirinin seçimini kaybetmesin diye diğerinin değeri gizli alanla taşınır
+  const araAdresi = araMetni ? `?ara=${encodeURIComponent(araMetni)}` : "";
+  const durumAdresi = kartSuzgeci ? `?durum=${kartSuzgeci}` : "";
   const gecikenSayisi = acikZimmetler.filter(gecikti).length;
   // Hareketlerde ad / sicil / kart numarası araması ekranda yapılır
   const gosterilenHareketler = sonHareketler.filter((z) =>
@@ -114,12 +134,24 @@ export default async function GeciciKartlarSayfasi({ searchParams }: PageProps<"
 
       <section className="flex flex-col gap-3" aria-labelledby="kartlar-baslik">
         <h2 id="kartlar-baslik" className="text-lg font-semibold">Kartlar</h2>
-        {kartlar.length === 0 ? (
-          <BosDurum aciklama="Kayıt bulunmuyor." />
+        <FiltreCubugu temizleAdres={`/gecici-kartlar${araAdresi}`} suzgecVar={Boolean(kartSuzgeci)}>
+          {araMetni && <input type="hidden" name="ara" value={araMetni} />}
+          <FiltreAlani etiket="Kart durumu" htmlFor="durum">
+            <Secim id="durum" name="durum" defaultValue={kartSuzgeci ?? ""}>
+              <option value="">Tümü</option>
+              {Object.entries(KART_SUZGECI).map(([k, ad]) => <option key={k} value={k}>{ad}</option>)}
+            </Secim>
+          </FiltreAlani>
+        </FiltreCubugu>
+        {kartSuzgeci && (
+          <p className="text-sm text-muted-foreground" aria-live="polite">{gosterilenKartlar.length} kart</p>
+        )}
+        {gosterilenKartlar.length === 0 ? (
+          <BosDurum aciklama={kartlar.length === 0 ? "Kayıt bulunmuyor." : "Seçilen filtrelere uygun kayıt bulunmuyor."} />
         ) : (
           // Kart başına küçük bir kutu: boşta ise "Ver", zimmetliyse kişi ve süreyle "İade al"
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-            {kartlar.map((k) => {
+            {gosterilenKartlar.map((k) => {
               const z = kimde.get(k.id);
               const gec = z ? gecikti(z) : false;
               return (
@@ -196,7 +228,8 @@ export default async function GeciciKartlarSayfasi({ searchParams }: PageProps<"
           <h2 id="hareket-baslik" className="text-lg font-semibold">Son zimmet hareketleri</h2>
           <p className="text-sm text-muted-foreground">Son {SON_HAREKET_SAYISI} kayıt gösterilir. Zimmet kayıtları silinemez.</p>
         </div>
-        <FiltreCubugu temizleAdres="/gecici-kartlar" suzgecVar={Boolean(araMetni)}>
+        <FiltreCubugu temizleAdres={`/gecici-kartlar${durumAdresi}`} suzgecVar={Boolean(araMetni)}>
+          {kartSuzgeci && <input type="hidden" name="durum" value={kartSuzgeci} />}
           <FiltreAlani etiket="Çalışan veya kart ara" htmlFor="ara" className="min-w-48 flex-1 sm:max-w-xs">
             <Input id="ara" name="ara" type="search" defaultValue={araMetni} placeholder="Ad, sicil veya GK-01" />
           </FiltreAlani>

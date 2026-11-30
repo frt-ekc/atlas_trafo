@@ -22,7 +22,8 @@ export function GrafikKarti({ baslik, aciklama, children }: { baslik: string; ac
 // ---------------------------------------------------------------------
 // Parçalı tek çubuk: bir bütünün nasıl bölündüğü (ör. düzeltmeleri kim yaptı)
 // ---------------------------------------------------------------------
-export type Dilim = { etiket: string; deger: number; renk: string; desenli?: boolean; href?: string };
+// kaydirma: false ise bağlantı sayfayı başa kaydırmaz (aynı sayfada liste açan dilimler için)
+export type Dilim = { etiket: string; deger: number; renk: string; desenli?: boolean; href?: string; kaydirma?: boolean };
 
 export function ParcaliCubuk({ dilimler, birim }: { dilimler: Dilim[]; birim: string }) {
   const toplam = dilimler.reduce((t, d) => t + d.deger, 0);
@@ -53,7 +54,7 @@ export function ParcaliCubuk({ dilimler, birim }: { dilimler: Dilim[]; birim: st
           return (
             <li key={d.etiket}>
               {d.href ? (
-                <Link href={d.href} className="-mx-2 flex items-center gap-2.5 rounded-md px-2 py-1 transition-colors hover:bg-muted">
+                <Link href={d.href} scroll={d.kaydirma ?? true} className="-mx-2 flex items-center gap-2.5 rounded-md px-2 py-1 transition-colors hover:bg-muted">
                   {icerik}
                 </Link>
               ) : (

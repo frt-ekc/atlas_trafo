@@ -127,9 +127,10 @@ export default async function VardiyaPlaniSayfasi({ searchParams }: PageProps<"/
   if (vardiyaSonucu.error) throw new Error(`Vardiyalar okunamadı: ${vardiyaSonucu.error.message}`);
   if (tatilSonucu.error) throw new Error(`Resmi tatiller okunamadı: ${tatilSonucu.error.message}`);
 
-  // İK: tüm haftalardaki onay bekleyen geriye dönük planlar
+  // İK ve yönetici: tüm haftalardaki onay bekleyen geriye dönük planlar (ana sayfadaki karttaki sayı).
+  // Kararı yalnızca İK verir; yönetici listeyi düğmesiz görür.
   const bekleyenPlanlar =
-    kullanici.rol === "ik"
+    kullanici.rol === "ik" || kullanici.rol === "yonetici"
       ? await tumSatirlar<BekleyenPlan>((bas, son) =>
           supabase
             .from("vardiya_plani")
@@ -254,7 +255,9 @@ export default async function VardiyaPlaniSayfasi({ searchParams }: PageProps<"/
               <DurumRozeti ton="dikkat">{bekleyenPlanlar.length}</DurumRozeti>
             </h2>
             <p className="text-sm text-muted-foreground">
-              Geçmiş günlere ait planlar onaylanana kadar puantaja yansımaz. Planı ekleyen kullanıcı onay veremez.
+              {kullanici.rol === "ik"
+                ? "Geçmiş günlere ait planlar onaylanana kadar puantaja yansımaz. Planı ekleyen kullanıcı onay veremez."
+                : "Geçmiş günlere ait planlar İK onaylayana kadar puantaja yansımaz."}
             </p>
           </div>
           {bekleyenPlanlar.map((p) => (
@@ -276,6 +279,7 @@ export default async function VardiyaPlaniSayfasi({ searchParams }: PageProps<"/
               }
               zaman={<Zaman deger={p.giris_zamani} etiket="Kayıt" />}
               eylemler={
+                kullanici.rol === "ik" && (
                 <>
                   {/* Onay da günü yeniden hesaplatır ve geri alınamaz: Reddet gibi pencereyle */}
                   <IslemPenceresi
@@ -300,6 +304,7 @@ export default async function VardiyaPlaniSayfasi({ searchParams }: PageProps<"/
                     />
                   </IslemMenusu>
                 </>
+                )
               }
             >
               Ekleyen: {p.giren?.ad_soyad ?? "—"}

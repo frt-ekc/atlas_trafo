@@ -11,12 +11,18 @@ export function OzetKarti({
   aciklama,
   href,
   ton = "notr",
+  secili,
+  kaydirma = true,
 }: {
   baslik: string;
   deger: ReactNode;
   aciklama?: ReactNode;
   href?: string;
   ton?: Ton;
+  // Kart aynı sayfada bir liste açıp kapatıyorsa: liste açıkken true (kart vurgulanır)
+  secili?: boolean;
+  // false: bağlantı sayfayı başa kaydırmaz (aynı sayfada liste açan kartlar için)
+  kaydirma?: boolean;
 }) {
   // Sade, kısa kart: solda başlık ve tek satırlık açıklama, sağda sayı. Açıklama sığmazsa
   // kesilir; tamamı fareyle üzerine gelince ve ekran okuyucuda okunur.
@@ -48,10 +54,15 @@ export function OzetKarti({
     "grid items-center gap-x-3 gap-y-0.5 rounded-lg border bg-card px-3.5 py-2.5",
     uzun ? "grid-cols-1" : "grid-cols-[minmax(0,1fr)_auto]",
     ton === "dikkat" && "border-l-[3px] border-l-dikkat",
+    secili && "bg-accent/50 ring-2 ring-ring/40",
   );
 
   return href ? (
-    <Link href={href} className={cn(sinif, "transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-accent/40 hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 outline-none")}>
+    <Link
+      href={href}
+      scroll={kaydirma}
+      aria-expanded={secili === undefined ? undefined : secili}
+      className={cn(sinif, "transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-accent/40 hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 outline-none")}>
       {icerik}
     </Link>
   ) : (
