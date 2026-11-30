@@ -123,7 +123,8 @@ with beklenen(surum, ad, nesne) as (values
     ('20270103020000', 'gece_isi_hata_mesaji',           exists (select 1 from pg_trigger where tgname = 'amir_sorusu_z_atanan_var')),
     ('20270104010000', 'kart_paylasim_kaldir',           to_regprocedure('pdks.kart_paylasim_kontrol(date)') is null
                                                          and not exists (select 1 from pdks.ayar where anahtar = 'kart_paylasim_sn')
-                                                         and exists (select 1 from pg_trigger where tgname = 'amir_sorusu_z_atanan_var'))
+                                                         and exists (select 1 from pg_trigger where tgname = 'amir_sorusu_z_atanan_var')),
+    ('20270104020000', 'uyari_mesajlari',                to_regprocedure('pdks.soru_turu_metni(text)') is not null)
 ), kayit as (
     -- CLI hiç kullanılmadıysa kayıt tablosu yoktur; o zaman hepsi "hayır" görünür
     select (xpath('/row/v/text()', x))[1]::text as surum

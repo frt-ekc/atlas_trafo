@@ -119,7 +119,7 @@ select test.hata('T-64 plan yolu: 181 dk plan reddedilir (net 661) ve mesaj net 
 select test.dogrula('T-64 gece uyarısı: net 705 dk sınırı (660 + 15 dk eşik) aşar, mesaj net süreyi yazar',
     test.gunluk_uyari('FK02') = 1
     and exists (select 1 from pdks.uyari where tur = 'fm_gunluk_sinir_asildi' and calisan_id = test.c('FK02')
-                and mesaj like '%11 sa 45 dk net%' and mesaj like '%mola hariç%'));
+                and mesaj like '%molalar hariç 11 sa 45 dk çalıştı%'));
 select test.dogrula('T-64 gece uyarısı: brüt 730 / net 670 dk uyarı değil (eskiden brüt ölçüyle uyarıydı)',
     test.gunluk_uyari('FK03') = 0);
 

@@ -22,7 +22,7 @@ Veritabanını (backend) 13 adımda, yalnızca yerel Supabase'te ve sahte veriyl
 
 Her fonksiyonu ekranın çağırdığı RPC ile ve ilgili rolün kullanıcısıyla (rol taklidi) çağırdık; son sürüm kodunu veritabanından okuduk. Yalnızca 8–13. adımlarda 940'tan fazla çağrı yapıldı, her biri sonda geri alındı. Yeni bulunan her sorun için Kasım ayı uçtan uca oynandı: gece işi, amir soruları, İK kararları, itirazlar, fazla mesai havuzu, ay kilidi, sonraki aya fark satırı ve ERP aktarımı.
 
-105 bulgu çıktı (101'i test adımlarında; T-104 ekran PR'larının incelemesinde, T-105, T-106 ve T-108 düzeltmeler sırasında): 1 Kritik, 19 Yüksek, 32 Orta, 34 Düşük, 19 Görüş. 29 Kasım itibarıyla 80'i düzeltildi (Kritik ve Yüksek'lerin hepsi), 25'i kararla sınırlılık olarak kabul edildi, açık bulgu yok. Kritik bulgu (ekrandan dosya yüklenemiyordu, T-31) test sırasında düzeltildi (PR #35). Ekran tarafında T-37 ve T-38 düzeltildi (PR #40, #37); T-34'ün ekran tarafı düzeltildi, veritabanı tarafı açık (PR #40); T-89 ekranda ve veritabanında düzeltildi (PR #39, #49). Bulgular 16 kök neden grubunda toplandı; açık olanlar düzeltme listesinde, sınırlılıklar "Bilinen sınırlılıklar" bölümünde.
+106 bulgu çıktı (101'i test adımlarında; T-104 ekran PR'larının incelemesinde, T-105, T-106, T-108 ve T-109 düzeltmeler sırasında): 1 Kritik, 19 Yüksek, 32 Orta, 35 Düşük, 19 Görüş. 30 Kasım itibarıyla 80'i düzeltildi (Kritik ve Yüksek'lerin hepsi), 26'sı kararla sınırlılık olarak kabul edildi, açık bulgu yok. Kritik bulgu (ekrandan dosya yüklenemiyordu, T-31) test sırasında düzeltildi (PR #35). Ekran tarafında T-37 ve T-38 düzeltildi (PR #40, #37); T-34'ün ekran tarafı düzeltildi, veritabanı tarafı açık (PR #40); T-89 ekranda ve veritabanında düzeltildi (PR #39, #49). Bulgular 16 kök neden grubunda toplandı; açık olanlar düzeltme listesinde, sınırlılıklar "Bilinen sınırlılıklar" bölümünde.
 
 ### Güncel özet tablo
 
@@ -31,15 +31,15 @@ Her fonksiyonu ekranın çağırdığı RPC ile ve ilgili rolün kullanıcısıy
 | Kritik | 1 | 1 | 0 | 0 |
 | Yüksek | 19 | 19 | 0 | 0 |
 | Orta | 32 | 25 | 7 | 0 |
-| Düşük | 34 | 23 | 11 | 0 |
+| Düşük | 35 | 23 | 12 | 0 |
 | Görüş | 19 | 12 | 7 | 0 |
-| **Toplam** | **105** | **80** | **25** | **0** |
+| **Toplam** | **106** | **80** | **26** | **0** |
 
 Her bulgunun altındaki "Durum" satırından betikle sayıldı (29 Kasım). Açık bulgu kalmadı: son ikisi T-85 ve T-96 da düzeltildi (PR #108 veritabanı, PR #111 ekran).
 
 **Tutarlılık denetimi (22 Kasım):**
 - Her bulgunun önemi başlığında, adım sonundaki "Bulgular önem sırasıyla" listesinde ve metindeki atıflarda aynı (otomatik karşılaştırma: 0 fark).
-- Numaralar T-01'den T-108'e kadar; tekrar eden yok; T-81, T-99 ve T-107 kullanılmıyor. T-104, 22 Kasım'daki ekran PR'larının (#37, #39–#41) incelemesinde bulundu (raporun sonundaki "PR incelemesi" bölümü).
+- Numaralar T-01'den T-109'a kadar; tekrar eden yok; T-81, T-99 ve T-107 kullanılmıyor. T-104, 22 Kasım'daki ekran PR'larının (#37, #39–#41) incelemesinde bulundu (raporun sonundaki "PR incelemesi" bölümü).
 - Adımlar raporda 1 → 13 sırasıyla duruyor; Endpoint testi 6 ile 7 arasında.
 - Numaralar adım sırasında değil: Adım 10, 11'den sonra yapıldığı için Adım 9'da T-76–78, Adım 11'de T-79–80, Adım 10'da T-82–88 var. Bu bilinçli; numara değiştirilmedi.
 
@@ -106,7 +106,7 @@ Her grup için **tek düzeltme önerisi**. Grup içinde Yüksek olanlar 25 Kası
   - Admin `calisan`'da yalnızca sicil, ad, soyad ve departman görür (T-80; karar verildi). CLAUDE.md'deki cümle buna göre düzeltilir (Fırat).
 - **Sınırlılık:** T-09 (canlıda sign-up kapalı), T-10 (ayar yetkisi admin'de; T-74'teki aralıklar, iz ve İK uyarısı yeterli kabul edilir), T-73 (üst amir döngüsü), T-100 (kilitten sonra ayar değişince fark; T-74 ve belgeyle).
 
-#### K7 · İşe giriş ve işten çıkış — T-65, T-66, T-67, T-68, T-69, T-70, T-75 · en yüksek: Yüksek
+#### K7 · İşe giriş ve işten çıkış — T-65, T-66, T-67, T-68, T-69, T-70, T-75, T-109 · en yüksek: Yüksek
 - **Kök:** `isten_cikis_gir` çıkışın sonuçlarını kendi içinde tek tek elle yapıyor; çalışan tarihlerini ise diğer fonksiyonlar hiç denetlemiyor.
 - **Tek düzeltme:** `calisan_calisiyor_mu(calisan, gun)` adında ortak bir yardımcı.
   - `vardiya_plani_gir`, `izin_gir`, `kart_tanimla`, `gecici_kart_ver` ve `itiraz_gir` bunu çağırır (T-68, T-69).
@@ -228,7 +228,7 @@ Her grup için **tek düzeltme önerisi**. Grup içinde Yüksek olanlar 25 Kası
 
 Karar çıkana kadar hepsi "Bilinen sınırlılıklar"da durur.
 
-### Bulgu dizini (105)
+### Bulgu dizini (106)
 
 Önem, adım ve kısa başlık bulgunun kendi başlığından alındı. "Grup" yukarıdaki kök neden grubu; "Öneri" düzeltme listesindeki karar.
 
@@ -339,6 +339,7 @@ Karar çıkana kadar hepsi "Bilinen sınırlılıklar"da durur.
 | T-105 | Orta | Normalizasyon | `kullanici` tablosunda iki çift kayıt: `izinli_mi` hiç değişmiyor, `ad_soyad` çalışandan bağımsız | — | — | ✅ Düzeltildi (20261208010000_kullanici_cift_kayit.sql) |
 | T-106 | Yüksek | T-12 düzeltmesi | İK'nın soru kararındaki gerekçe (sağlık bilgisi olabilir) amire açık | K9 | Fırat | ✅ Düzeltildi (feature/T106-ik-karar-gerekcesi) |
 | T-108 | Yüksek | T-104 devamı | Oturum yardımcıları oturumu kendi içlerinde satır başına soruyor; amirin "çalışanlarım" listesi yarım saniye | K16 | Yusuf | ✅ Düzeltildi (PR #63) |
+| T-109 | Düşük | Uyarı mesajları | Departmana amir ve vekil amir atayan bir ekran ya da fonksiyon yok | K7 | — | ✅ Sınırlılık (karar verildi) |
 
 ### Bilinen sınırlılıklar
 
@@ -365,6 +366,7 @@ Kodla düzeltilmeyecek konular (karar, bulgunun altında) ve karar ya da düzelt
 - **Gece işinden izinli geçmiş günü olan izin (T-46).** Böyle bir izin iptal edilemez. Gün ilk kez izinli olarak işlendiği için dönülecek önceki hali yoktur; o günler önce kayıt düzeltmeyle düzeltilir, sonra izin iptal edilir. İşlenmiş güne sonradan girilen iznin iptali günü kendiliğinden eski haline döndürür.
 - **Yanlış girilen işten çıkış.** Sistemde geri alma yoktur. Prosedürle karşılanır. Yanlış girilen işten çıkış, İK'nın yazılı talebi üzerine veritabanı yöneticisi tarafından kayıt altına alınarak geri alınır; ekrandan geri alma kapsam dışıdır. İşlem adımları gerçek kurulumda işletim prosedürüne yazılacaktır. (T-66)
 - **Üst amir zinciri.** Üst amir döngüsü ve amir ya da yönetici olmayan üst amir artık reddedilir (T-73, `20270102020000_ust_amir_zinciri.sql`). Bir kullanıcının üst amiri ekrandan kaldırılamaz, yalnızca başka bir amirle değiştirilir. Prosedürle karşılanır. Üst amir ilişkisini yalnızca sistem yöneticisi tanımlar ve değişiklik `kullanici_gecmisi`'nde izlenir (T-33). (T-73)
+- **Departmana amir atama (T-109).** Departmanın amiri ve vekil amiri sistemde ekrandan atanamaz; kurulumda veritabanına yazılır. Kapsam dışı. Amir soru alamaz hâle gelince açık sorular devredilir ve yeni sorular departmanın soru hedefine (üst amir, yoksa İK) açılır; İK'ya uyarı gider. Yeni amir, İK'nın yazılı talebiyle veritabanı yöneticisi tarafından atanır.
 - **Geçici kart saati.** Geçici kart zimmeti kaydın girildiği andan başlar; geriye dönük girilemez. Proje kararı. Geçici kart zimmeti, kart teslim edilirken güvenlik tarafından girilir; geriye dönük zimmet bilinçli olarak kapalıdır. Unutulan zimmette eksik okutma amir cevabı ya da İK düzeltmesiyle tamamlanır. (T-83)
 - **İSG uyarısı.** Eğitimi ya da muayenesi dolmuş çalışanın okutması bir kez uyarı üretir; nerede okuttuğu ayrıca işaretlenmez. Proje kararı. İSG uyarısı bilgilendirme amaçlıdır; riskli bölgeye yetkisiz giriş ayrı bir uyarıyla bildirilir ve kapı hiçbir durumda kilitlenmez. Bölgeye özel belge şartı gerçek kurulumda İSG uzmanıyla değerlendirilir. (T-88)
 - **Kilitli döneme sistem yoluyla satır.** Veritabanı sahibi kilitli aya ek satır yazabilir. Kapsam dışı. Uygulama rollerinin puantaj tablosuna yazma yetkisi yoktur; kilitli aya satır yalnızca veritabanı sahibinin erişimiyle eklenebilir. Gerçek kurulumda bu erişim tek sorumluyla sınırlandırılır. (T-97)
@@ -3867,3 +3869,16 @@ Durumu değişen bulgular:
   - `rls_hizi_testi`: yardımcıların yapısı da denetlenir (1b); hız sınırları ölçülen değere yakın: "çalışanlarım" listesi < 30 ms, sayfa okumaları < 150 ms (eskiden 500 ms).
   - `fazla_mesai_plani` ve `fazla_mesai_inceleme`'nin `amirin_calisani_mi` politikaları da hızlandı (T-104'ün "kalan 46 politika" listesindeydiler).
 - **Numara notu:** T-107 kullanılmadı; bu bulgu T-108.
+
+
+## Uyarı mesajları çalışmasında bulunan (30 Kasım 2026)
+
+### T-109 · Departmana amir ve vekil amir atayan bir ekran ya da fonksiyon yok
+- **Adım:** Uyarı mesajları (`20270104020000_uyari_mesajlari.sql`), `amirsiz_departman` uyarısının düğmesi aranırken · **Önem:** Düşük
+- **Yer:** `pdks.departman.amir_id`, `pdks.departman.vekil_amir_id`. Bu sütunları değiştiren RPC yok; Kullanıcılar ekranı yalnızca üst amiri (`kullanici.ust_amir_id`) atar, Departmanlar ekranı yalnızca gösterir.
+- **Ne oldu:** Bir amirin hesabı kapanınca ya da rolü değişince `kullanici_amir_gecersiz` tetikleyicisi açık soruları devreder ve İK'ya `amirsiz_departman` uyarısı yazar. Uyarı eskiden "Departmana yeni amir atanmalıdır" diyordu, ama İK'nın bunu yapacağı bir ekran yok; uyarı kartına bağlanacak bir sayfa da yok.
+- **Ne olmalıydı:** Ya İK (ya da sistem yöneticisi) departmanın amirini ve vekilini ekrandan atayabilmeli, ya da uyarı yalnızca olanı söylemeli.
+- **Kanıt:** `grep` ile `app/` ve `supabase/migrations/` tarandı: `departman.amir_id` yalnızca kurulum ve test verisinde (`update pdks.departman set amir_id = …`) yazılıyor; ekranda ve RPC'lerde yazan yer yok.
+- **Sade dille:** Bir bölümün amiri işten ayrılırsa sistem sorularını başka birine yönlendiriyor, ama yeni amiri sisteme girmenin bir yolu yok; bunu ancak veritabanını yöneten kişi yapabiliyor.
+- **Karar:** Kapsam dışı. Uyarı yalnızca olanı söyler: "Yeni amir atanana kadar bu departmanın soruları {kişiye / İK'ya} açılıyor." Yeni amir, İK'nın yazılı talebiyle veritabanı yöneticisi tarafından atanır.
+- **Durum:** ✅ Sınırlılık olarak kabul edildi (karar yukarıda; bkz. Bilinen sınırlılıklar).

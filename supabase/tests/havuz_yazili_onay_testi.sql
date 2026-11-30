@@ -108,7 +108,7 @@ select test.dogrula('kayıtlar "yazılı onaysız" işaretlendi',
 select test.dogrula('imza tarihinden önceki gün de yazılı onaysız sayılır',
     (test.hv('HY04', '2026-10-14')).yazili_onaysiz and test.uyari('HY04') like '%14.10.2026%');
 select test.dogrula('uyarı metni çalışanı ve günü söyler',
-    test.uyari('HY01') = 'AdHY01 Örnek için 14.10.2026 tarihli fazla mesai yazılı onay olmadan yapılmıştır; yazılı onay alınmalıdır.');
+    test.uyari('HY01') = 'AdHY01 Örnek için 14.10.2026 günü yapılan fazla mesai, yazılı onay olmadan onaylandı. İK''nın çalışandan yazılı fazla mesai onayını alıp sisteme girmesi gerekiyor.');
 
 -- 2) Yazılı onay var: eskisi gibi, işaret ve uyarı yok --------------------------
 set local role authenticated;

@@ -14,6 +14,7 @@ import { Zaman } from "@/components/liste/zaman";
 import { aramaTemizle, tekDeger } from "@/lib/arama";
 import { UYARI_KONULARI, UYARI_TURU, uyariTuruAdi, uyariTuruBilinir } from "@/lib/etiketler";
 import { rolGerekli } from "@/lib/oturum";
+import { uyariBaglantilari } from "@/lib/uyari-baglantilari";
 import { tumSatirlar } from "@/lib/supabase/sayfali";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { uyariGoruldu, uyarilarGoruldu } from "./actions";
@@ -161,16 +162,12 @@ export default async function UyarilarSayfasi({ searchParams }: PageProps<"/uyar
         }
         eylemler={
           <>
-            {karar && u.tur === "ariza_suphesi" && calisanSayfasi && (
-              <Link href="/veri-aktarimi?sekme=ariza" className={buttonVariants({ variant: "ghost", size: "sm" })}>
-                Arıza kayıtlarını aç
+            {/* İlgili kayda giden düğmeler: yalnızca var olan sayfalar ve onları açabilen roller */}
+            {uyariBaglantilari(u, kullanici.rol).map((b) => (
+              <Link key={b.adres} href={b.adres} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                {b.etiket}
               </Link>
-            )}
-            {karar && u.calisan && calisanSayfasi && (
-              <Link href={`/calisanlar/${u.calisan.id}`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
-                Çalışan kaydını aç
-              </Link>
-            )}
+            ))}
             {ik && !u.goruldu && <HizliIslem dugme="Görüldü olarak işaretle" islem={uyariGoruldu} gizli={{ uyari_id: u.id }} />}
           </>
         }

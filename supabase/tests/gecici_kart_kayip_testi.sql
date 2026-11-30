@@ -106,7 +106,7 @@ values ((select id from pdks.aktarim where dosya_ozeti = 'gz-ozet'), (select id 
         'GK-K5', now() - interval '1 minute', 'giris');
 select pdks.gece_isi_isaretle(current_date, null);
 select test.dogrula('kayıp bildirilen geçici kart okutulunca uyarı yazıldı',
-    exists (select 1 from pdks.uyari where tur = 'gecici_kart_zimmetsiz' and mesaj like 'Kayıp bildirilen geçici kart GK-K5 okutuldu%'));
+    exists (select 1 from pdks.uyari where tur = 'gecici_kart_zimmetsiz' and mesaj like 'Kayıp bildirilen GK-K5 geçici kartı%okutuldu%'));
 
 -- 4) Bulunan kart yeniden aktif olur; iptal kesindir ------------------------------------------
 set local role authenticated;

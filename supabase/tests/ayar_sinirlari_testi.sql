@@ -152,7 +152,7 @@ select test.dogrula('uzun mola büyütülünce orta mola 75 olabilir',
 
 -- 6) İK'ya uyarı -----------------------------------------------------------------
 create function test.uyari(p text) returns bigint language sql security definer as $$
-    select count(*) from pdks.uyari where tur = 'puantaj_ayari_degisti' and mesaj like '"' || (select ad from pdks.ayar where anahtar = p) || '" ayarı %' $$;
+    select count(*) from pdks.uyari where tur = 'puantaj_ayari_degisti' and mesaj like '%"' || (select ad from pdks.ayar where anahtar = p) || '" ayarını değiştirdi%' $$;
 grant execute on function test.uyari(text) to authenticated;
 update pdks.ayar set deger = 10 where anahtar = 'gec_kalma_tolerans_dk';
 set local role authenticated;
@@ -162,7 +162,7 @@ select test.dogrula('puantajı etkileyen ayar: geçmiş ve uyarı yazıldı (esk
     pdks.ayar_al('gec_kalma_tolerans_dk') = 15
     and (select eski_deger = 10 and yeni_deger = 15 from pdks.ayar_gecmisi where anahtar = 'gec_kalma_tolerans_dk' order by id desc limit 1)
     and exists (select 1 from pdks.uyari where tur = 'puantaj_ayari_degisti'
-                and mesaj like '"Geç kalma toleransı" ayarı 10 dk değerinden 15 dk değerine güncellendi (AdASD1 Örnek).%'));
+                and mesaj like 'Sistem yöneticisi AdASD1 Örnek "Geç kalma toleransı" ayarını değiştirdi: eski değer 10 dk, yeni değer 15 dk.%'));
 set local role authenticated;
 select pdks.ayar_guncelle('gec_kalma_tolerans_dk', '15') \g /dev/null
 reset role;
@@ -180,7 +180,7 @@ reset role;
 select test.dogrula('reddedilen değişiklikte uyarı yok', test.uyari('gec_kalma_tolerans_dk') = 3);
 select test.oturum('00000000-0000-0000-0000-0000000074b2');
 set local role authenticated;
-select test.dogrula('İK uyarıyı görür', (select count(*) = 3 from pdks.uyari where tur = 'puantaj_ayari_degisti' and mesaj like '"Geç kalma toleransı"%'));
+select test.dogrula('İK uyarıyı görür', (select count(*) = 3 from pdks.uyari where tur = 'puantaj_ayari_degisti' and mesaj like '%"Geç kalma toleransı" ayarını değiştirdi%'));
 select test.hata('İK ayar değiştiremez', 'yetkiniz yok', $$select pdks.ayar_guncelle('gec_kalma_tolerans_dk', '20')$$);
 reset role;
 select test.oturum('00000000-0000-0000-0000-0000000074b3');
