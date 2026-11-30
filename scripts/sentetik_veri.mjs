@@ -367,8 +367,16 @@ aktifKisiler.forEach((k) => {
 const okutmalar = []; // { kaynak, okuyucu, kart, zaman(Date), yon }
 const ekle = (kaynak, okuyucu, kart, zaman, yon) => okutmalar.push({ kaynak, okuyucu, kart, zaman, yon });
 const sayac = {};
+const aySayac = {}; // { "2026-10": { plan: kişi-gün, gec_kalma: …, … } } — ozet.md "Aylara göre" tablosu
 let sayilir = true; // kurulumda okutması yazılmayan günler özete sayılmaz
-const say = (ad) => { if (sayilir) sayac[ad] = (sayac[ad] ?? 0) + 1; };
+let ay = ""; // işlenen günün ayı (YYYY-MM)
+const say = (ad, fark = 1) => {
+  if (!sayilir) return;
+  if (ad !== "plan") sayac[ad] = (sayac[ad] ?? 0) + fark;
+  (aySayac[ay] ??= {})[ad] = (aySayac[ay][ad] ?? 0) + fark;
+};
+// Her planlı günün ne üretildiği (6d'deki Kasım ay farkı bunlara bakar)
+const gunKayitlari = [];
 
 // Servis seferleri: aynı gün, aynı hat, aynı vardiya için tek sefer → kişiler birkaç saniye arayla okutur
 const sefer = new Map();
@@ -389,10 +397,14 @@ const zimmetler = [];
 planlar.forEach(({ k, d, v }) => {
   const tarih = gunMetni(d);
   sayilir = !KURULUM || d < okutmaSonu;
+  ay = tarih.slice(0, 7);
+  say("plan");
   if (k.izin && d >= k.izin.bas && d <= k.izin.bit) return say("izinli_gun");
   // Haber vermeden gelmedi: hiç okutma yok. Kadroya (kullanıcı hesabı olanlara) bilerek konmaz.
-  if (olasilik(0.003) && !k.kadro) return say("devamsiz_gun");
-
+  if (olasilik(0.003) && !k.kadro) {
+    gunKayitlari.push({ k, d, v, devamsiz: true });
+    return say("devamsiz_gun");
+  }
   const [bs, bt] = VARDIYA[v];
   const bas = saatte(d, bs);
   let bit = saatte(v === "AKSAM_8" || v === "V3" ? gunEkle(d, 1) : d, bt);
@@ -404,7 +416,7 @@ planlar.forEach(({ k, d, v }) => {
 
   // PDKS giriş ve çıkış saatleri
   let giris, cikis;
-  let gec = false;
+  let gec = false, erken = false, fm = false;
   if (v === "ESNEK") {
     giris = dkEkle(saatte(d, "08:00"), aralik(0, 90) + r());
     cikis = dkEkle(giris, 540 + aralik(-35, 35));
@@ -413,8 +425,8 @@ planlar.forEach(({ k, d, v }) => {
     giris = dkEkle(bas, -Math.max(1, normal(k.erkenci, 4)) + r());
     if (olasilik(0.03)) { giris = dkEkle(bas, aralik(6, 45) + r()); gec = true; say("gec_kalma"); }
     cikis = dkEkle(bit, aralik(1, 10) + r());
-    if (olasilik(0.01)) { cikis = dkEkle(bit, -aralik(15, 90) - r()); say("erken_cikis"); }
-    else if (olasilik(0.007)) { cikis = dkEkle(bit, aralik(30, 120) + r()); say("gec_cikis_fazla_mesai"); }
+    if (olasilik(0.01)) { cikis = dkEkle(bit, -aralik(15, 90) - r()); erken = true; say("erken_cikis"); }
+    else if (olasilik(0.007)) { cikis = dkEkle(bit, aralik(30, 120) + r()); fm = true; say("gec_cikis_fazla_mesai"); }
   }
 
   // Kart: ~%0,25 olasılıkla kartını unuttu → güvenlikten geçici kart
@@ -479,8 +491,10 @@ planlar.forEach(({ k, d, v }) => {
     const kapi = bolge === "IKISI" ? sec(["YG-KAPI", "BOYA-KAPI"]) : bolge;
     ekle("kapi", kapi, kart, dkEkle(giris, aralik(30, 300) + r()), "giris");
   }
+  let yetkisiz = false;
   if (k.dep.ad === "Depo ve Sevkiyat" && v === "GUNDUZ_8" && olasilik(0.01)) {
     ekle("kapi", "BOYA-KAPI", kart, dkEkle(giris, aralik(60, 360) + r()), "giris");
+    yetkisiz = true;
     say("yetkisiz_bolge_gecisi");
   }
 
@@ -492,7 +506,30 @@ planlar.forEach(({ k, d, v }) => {
     gecici.bosZaman = iade;
     zimmetler.push({ kart: gecici.no, sicil: k.sicil, verilis: zamanMetni(verilis), iade: zamanMetni(iade) });
   }
+  gunKayitlari.push({ k, d, v, bas, bit, arife: Boolean(arife), gec, erken, fm, gecici: Boolean(gecici), girisYok, cikisYok,
+    izYok, mukerrer, yetkisiz, okutmalar: okutmalar.slice(gunIlkOkutma) });
 });
+
+// Kasım ay farkı (6d'de uygulanır): Kasım'da olasılık = Ekim'deki × katsayı (× kişisel eğilim)
+const AY_FARKI_BAS = gun("2026-11-01");
+const AY_FARKI_BIT = gun("2026-12-01"); // bu günden önce
+// Kasım tek yönlü kötü değildir: bazı göstergeler biraz kötüleşir, bazıları iyileşir.
+const KASIM_KATSAYI = {
+  devamsiz: 1.2,      // grip mevsimi başlıyor (hafif artış)
+  gec_kalma: 1.15,    // sabahlar karanlık, yağmurlu trafik (hafif artış; departmana göre değişir)
+  erken_cikis: 0.75,  // Ekim'deki bayram öncesi izin / erken çıkışlar yok (iyileşme)
+  fazla_mesai: 1.4,   // yıl sonu sevkiyatları: vardiya sonrası kalma artar
+  giris_eksik: 0.6,   // Ekim sonu "kartını okut" duyurusu: unutulan okutma azaldı (iyileşme)
+  cikis_eksik: 0.7,
+};
+// Geç kalmada departman farkı: Montaj ve Boyahane'de yeni amirle düzelme, Kazan'da vardiya değişikliğiyle artış
+const KASIM_DEPARTMAN_GEC = {
+  "Aktif Kısım ve Montaj": 0.6,
+  "Boyahane ve Yüzey İşlem": 0.5,
+  "Kazan İmalat ve Kaynak": 1.6,
+  "Depo ve Sevkiyat": 1.3,
+};
+const KISISEL = new Set(["devamsiz", "gec_kalma", "erken_cikis"]); // kişisel eğilimin etkilediği durumlar
 
 // İSG belgeleri (dosyası 7. bölümde yazılır). Ana üreteçte okutmalardan hemen sonra gelir; demo seçimi de
 // bu tarihleri kullanır. Mavi yakada herkesin eğitimi ve muayenesi; birkaçının süresi doluyor / dolmuş
@@ -940,6 +977,142 @@ if (KURULUM) {
     }
     demoTemizlik = temizlik;
   }
+
+  // -------------------------------------------------------------------
+  // 6d. Kasım ay farkı (yalnızca --kurulum ve --demo)
+  //    Karşılaştırma ekranında aydan aya oran farkı görülsün diye Kasım günlerinin bir kısmı, her şey
+  //    (senaryolar ve demo seçimi dahil) üretildikten SONRA kendi üreteciyle (tohum + 4) değiştirilir:
+  //    okutma saati kaydırılır, eksik okutma tamamlanır ya da gün devamsıza çevrilir. Böylece Ekim,
+  //    Aralık, sunum senaryoları ve 7 Aralık demosu eskisiyle birebir aynı kalır.
+  //    Dokunulmayanlar: senaryo kişileri ve günleri, arıza günleri, geçici kartlı ve esnek günler, demoda
+  //    "temiz çalışan" seçilebilecek herkes (dönem boyunca soru / uyarı üretecek günü olmayan gündüzcüler).
+  // -------------------------------------------------------------------
+  {
+    const ar = uretec(TOHUM + 4);
+    const aAralik = (alt, ust) => alt + Math.floor(ar() * (ust - alt + 1));
+    const aNormal = (ort, sapma) => ort + sapma * ((ar() + ar() + ar() - 1.5) / 0.5);
+    const er = uretec(TOHUM + 3);
+    aktifKisiler.forEach((k) => {
+      const x = er();
+      k.egilim = x < 0.15 ? 2 + er() : x < 0.3 ? 0.2 + 0.3 * er() : 1; // kötüleşen ×2–3, iyileşen ×0,2–0,5
+    });
+    const DEMO_GUNU = "2026-12-07";
+    const temizAdayi = (k) => ["G", "G8"].includes(k.duzen) && !k.izin && zimmetsizKisi(k)
+      && gunKayitlari.filter((g) => g.k === k && gunMetni(g.d) !== DEMO_GUNU && !g.arife)
+        .every((g) => !g.devamsiz && !g.girisYok && !g.cikisYok && !g.izYok && !g.fm && !g.yetkisiz);
+    const dokunulmaz = new Set(aktifKisiler.filter((k) => kullanilan.has(k) || temizAdayi(k)));
+    // Eğilimlerin ortalaması 1'e çekilir: kişisel fark genel oranı kaydırmaz, yalnızca kişiler arasında dağıtır
+    const egilimOrt = aktifKisiler.reduce((t, k) => t + k.egilim, 0) / aktifKisiler.length;
+    aktifKisiler.forEach((k) => { k.egilim /= egilimOrt; });
+    // Hedef, Ekim'de GERÇEKLEŞEN oranın katsayıyla çarpımıdır; çevirme olasılığı Kasım'ın gerçekleşen oranından
+    // hesaplanır. Böylece Kasım'ın rastgele başlangıcı sonucu tek yöne itmez.
+    const ALAN = { devamsiz: "devamsiz", gec_kalma: "gec", erken_cikis: "erken", fazla_mesai: "fm",
+      giris_eksik: "girisYok", cikis_eksik: "cikisYok" };
+    const ayKayit = (bas, bit) => gunKayitlari.filter((g) => g.d >= bas && g.d < bit && !g.arife && !g.k.kadro);
+    const olc = (liste, ad) => {
+      const l = ad === "devamsiz" ? liste : liste.filter((g) => !g.devamsiz);
+      return l.filter((g) => g[ALAN[ad]]).length / l.length;
+    };
+    const ekimKayit = ayKayit(gun("2026-10-01"), AY_FARKI_BAS);
+    const kasimKayit = ayKayit(AY_FARKI_BAS, AY_FARKI_BIT);
+    const taban = {}, hedefOran = {};
+    Object.keys(KASIM_KATSAYI).forEach((ad) => {
+      taban[ad] = olc(kasimKayit, ad);
+      hedefOran[ad] = olc(ekimKayit, ad) * KASIM_KATSAYI[ad];
+    });
+    // Olay yoksa (t - b) / (1 - b), varsa (b - t) / b olasılıkla çevrilir: sonuçta oran b'den t'ye gelir
+    const cevir = (b, t, olayVar) => (olayVar ? t < b && ar() < (b - t) / b : t > b && ar() < (t - b) / (1 - b));
+    const BOLGE_KAPILARI = new Set(["YG-KAPI", "BOYA-KAPI"]);
+
+    gunKayitlari.filter((g) => g.d >= AY_FARKI_BAS && g.d < AY_FARKI_BIT).forEach((g) => {
+      const { k } = g;
+      const tarih = gunMetni(g.d);
+      if (dokunulmaz.has(k) || kullanilanGun.has(`${k.sicil}|${tarih}`) || yasakGun.has(tarih) || g.devamsiz
+        || g.gecici || g.v === "ESNEK" || g.okutmalar.some((o) => silinecek.has(o) || o.kart !== k.kart)) return;
+      sayilir = g.d < okutmaSonu;
+      ay = tarih.slice(0, 7);
+      const t = (ad) => hedefOran[ad] * (KISISEL.has(ad) ? k.egilim : 1)
+        * (ad === "gec_kalma" ? KASIM_DEPARTMAN_GEC[k.dep.ad] ?? 1 : 1);
+      const bul = (kaynak, yon, okuyucu) => g.okutmalar.filter((o) => o.kaynak === kaynak && o.yon === yon
+        && (!okuyucu || o.okuyucu === okuyucu) && !silinecek.has(o));
+      const yeniOkutma = (kaynak, okuyucu, zaman, yon) => {
+        ekle(kaynak, okuyucu, k.kart, zaman, yon);
+        g.okutmalar.push(okutmalar[okutmalar.length - 1]);
+      };
+      const [kapiG] = bul("kapi", "giris", k.kapi);
+      const [kapiC] = bul("kapi", "cikis", k.kapi);
+
+      // Haber vermeden gelmeme (yalnızca artar; kadroya konmaz)
+      if (!k.kadro && cevir(taban.devamsiz, t("devamsiz"), false)) {
+        g.okutmalar.forEach((o) => silinecek.add(o));
+        [["gec", "gec_kalma"], ["erken", "erken_cikis"], ["fm", "gec_cikis_fazla_mesai"], ["girisYok", "pdks_giris_eksik"],
+          ["cikisYok", "pdks_cikis_eksik"], ["izYok", "cikis_hic_yok"], ["mukerrer", "mukerrer_okutma"]]
+          .forEach(([alan, ad]) => { if (g[alan]) say(ad, -1); });
+        g.devamsiz = true;
+        return say("devamsiz_gun");
+      }
+
+      // PDKS'de unutulan giriş / çıkış okutması: Kasım'da daha az (eksik olanın bir kısmı tamamlanır)
+      if (g.girisYok && kapiG && cevir(taban.giris_eksik, t("giris_eksik"), true)) {
+        yeniOkutma("pdks", k.dep.pdks, dkEkle(kapiG.zaman, aAralik(2, 6) + ar()), "giris");
+        g.girisYok = false;
+        say("pdks_giris_eksik", -1);
+      }
+      if (g.cikisYok && kapiC && cevir(taban.cikis_eksik, t("cikis_eksik"), true)) {
+        yeniOkutma("pdks", k.dep.pdks, dkEkle(kapiC.zaman, -aAralik(2, 5) - ar()), "cikis");
+        g.cikisYok = false;
+        say("pdks_cikis_eksik", -1);
+      }
+
+      // Geç kalma: PDKS girişi (mükerrer dahil), kapı girişi ve bölge kapısı birlikte kayar
+      const girisler = bul("pdks", "giris");
+      if (girisler.length && kapiG) {
+        const bt = (yeni) => {
+          const fark = yeni - girisler[0].zaman;
+          girisler.forEach((o) => { o.zaman = new Date(o.zaman.getTime() + fark); });
+          kapiG.zaman = dkEkle(yeni, -aAralik(2, 6) - ar());
+          return fark;
+        };
+        if (!g.gec && cevir(taban.gec_kalma, t("gec_kalma"), false)) {
+          const fark = bt(dkEkle(g.bas, aAralik(6, 45) + ar()));
+          bul("servis", "giris").forEach((o) => silinecek.add(o)); // geç kalan servisi kaçırmıştır
+          g.okutmalar.filter((o) => BOLGE_KAPILARI.has(o.okuyucu) && !silinecek.has(o))
+            .forEach((o) => { o.zaman = new Date(o.zaman.getTime() + fark); });
+          g.gec = true;
+          say("gec_kalma");
+        } else if (g.gec && cevir(taban.gec_kalma, t("gec_kalma"), true)) {
+          bt(dkEkle(g.bas, -Math.max(1, aNormal(k.erkenci, 4)) + ar()));
+          g.gec = false;
+          say("gec_kalma", -1);
+        }
+      }
+
+      // Çıkış: erken çıkış (kişiye göre artar ya da azalır) ve vardiya sonrası kalma (artar)
+      const [cikisO] = bul("pdks", "cikis");
+      if (cikisO && kapiC && !g.izYok) {
+        const servisC = bul("servis", "cikis");
+        const ct = (yeni, servisiKacirir) => {
+          cikisO.zaman = yeni;
+          kapiC.zaman = dkEkle(yeni, aAralik(2, 5) + ar());
+          if (servisiKacirir) servisC.forEach((o) => silinecek.add(o));
+          else if (servisC.length && kapiC.zaman >= servisC[0].zaman) kapiC.zaman = snEkle(yeni, 30);
+        };
+        if (!g.erken && !g.fm && cevir(taban.erken_cikis, t("erken_cikis"), false)) {
+          ct(dkEkle(g.bit, -aAralik(15, 90) - ar()), true);
+          g.erken = true;
+          say("erken_cikis");
+        } else if (g.erken && cevir(taban.erken_cikis, t("erken_cikis"), true)) {
+          ct(dkEkle(g.bit, aAralik(1, 10) + ar()), false);
+          g.erken = false;
+          say("erken_cikis", -1);
+        } else if (!g.erken && !g.fm && cevir(taban.fazla_mesai, t("fazla_mesai"), false)) {
+          ct(dkEkle(g.bit, aAralik(30, 120) + ar()), true);
+          g.fm = true;
+          say("gec_cikis_fazla_mesai");
+        }
+      }
+    });
+  }
 }
 
 // Aynı okuyucu + kart + zaman (saniye) iki kez olamaz (veritabanında unique)
@@ -1354,7 +1527,25 @@ ${Object.entries(sayac).sort().map(([k, v]) => `| ${k} | ${v} |`).join("\n")}
 |---|---|---|
 ${DEPARTMANLAR.map((d) => `| ${d.ad} | ${d.yaka} | ${aktifKisiler.filter((k) => k.dep === d).length} |`).join("\n")}
 `;
-const kadroOzeti = KURULUM ? `
+const AY_SATIRLARI = [["devamsiz_gun", "Devamsız gün"], ["gec_kalma", "Geç kalma"], ["erken_cikis", "Erken çıkış"],
+  ["gec_cikis_fazla_mesai", "Vardiya sonrası kalma"], ["pdks_giris_eksik", "PDKS girişi eksik"],
+  ["pdks_cikis_eksik", "PDKS çıkışı eksik"], ["cikis_hic_yok", "Çıkış hiç yok"], ["mukerrer_okutma", "Mükerrer okutma"],
+  ["gecici_kart_gunu", "Geçici kart günü"]];
+const aylar = Object.keys(aySayac).sort();
+const yuzde = (a, b) => (b ? `${((100 * (a ?? 0)) / b).toFixed(2).replace(".", ",")}` : "—");
+const ayOzeti = KURULUM ? `
+## Aylara göre (karşılaştırma ekranı için)
+
+Kasım günlerinde olasılıklar Ekim'inkiyle katsayılar çarpılarak kullanılır; çalışanların ~%15'i kötüleşir (×2–3), ~%15'i iyileşir (×0,2–0,5) (devamsızlık, geç kalma, erken çıkış). Senaryo kişileri ve demoda temiz seçilebilecek çalışanlar değişmez (docs/sentetik_veri.md). Yüzde = adet / planlı kişi-gün. Katsayılar: ${Object.entries(KASIM_KATSAYI).map(([a, v]) => `${a} ×${String(v).replace(".", ",")}`).join(", ")}.
+
+Kasım eğilimi: ${aktifKisiler.filter((k) => k.egilim > 1).length} kişi kötüleşen, ${aktifKisiler.filter((k) => k.egilim < 1).length} kişi iyileşen.
+
+| Durum | ${aylar.map((a) => `${a} adet | ${a} %`).join(" | ")} |
+|---|${aylar.map(() => "---:|---:").join("|")}|
+| Planlı kişi-gün | ${aylar.map((a) => `${aySayac[a].plan} | `).join(" | ")} |
+${AY_SATIRLARI.map(([ad, etiket]) => `| ${etiket} | ${aylar.map((a) => `${aySayac[a][ad] ?? 0} | ${yuzde(aySayac[a][ad], aySayac[a].plan)}`).join(" | ")} |`).join("\n")}
+` : "";
+const kadroOzeti = KURULUM ? `${ayOzeti}
 ## Kadro (kullanıcı hesapları)
 
 | Ad soyad | Görev | Rol | Departman | Sicil | İşe giriş |

@@ -58,6 +58,27 @@ Seed'in 4 haneli demo kişileri olmadan (Elif Şen ve Ahmet Er burada İnsan Kay
 - **Kontrol bloğu:** `yukle.sql` sonunda; tutmazsa bütün yükleme geri alınır.
 - **Geçici kart havuzu:** GK-10 … GK-39 hepsi `gecici_kart` tablosuna girer (zimmetsiz okutma senaryosu için).
 
+### Kasım ay farkı (yalnızca `--kurulum` ve `--demo`)
+
+Personeli aya göre karşılaştıran ekranda bir fark görülsün diye Kasım'ın hata oranları Ekim'den farklıdır. Fark tek yönlü değildir: bazı göstergeler hafif kötüleşir, bazıları iyileşir. Kasım'ın hedef oranı, **Ekim'de gerçekleşen** oranın katsayıyla çarpımıdır (Kasım'ın kendi rastgele başlangıcı sonucu tek yöne itmesin diye):
+
+| Durum | Katsayı | Yön | Gerekçe (kurgu) |
+|---|---:|---|---|
+| Haber vermeden gelmeme | ×1,2 | hafif kötüleşme | Grip mevsimi başlıyor |
+| Geç kalma | ×1,15 | hafif kötüleşme, departmana göre değişir | Sabahlar karanlık, yağmurlu trafik |
+| Erken çıkış | ×0,75 | iyileşme | Ekim'deki bayram öncesi erken çıkışlar yok |
+| Vardiya sonrası kalma | ×1,4 | artış | Yıl sonu sevkiyatları |
+| PDKS girişi eksik | ×0,6 | iyileşme | Ekim sonu "kartını okut" duyurusu |
+| PDKS çıkışı eksik | ×0,7 | iyileşme | Aynı duyuru |
+
+- **Departman farkı (geç kalma):** Aktif Kısım ve Montaj ×0,6 ve Boyahane ×0,5 (yeni amirle düzelme), Kazan İmalat ×1,6 (vardiya değişikliği), Depo ×1,3. Diğerleri ×1.
+- **Kişisel eğilim:** çalışanların ~%15'i Kasım'da kötüleşir, ~%15'i iyileşir, kalanı Ekim'deki gibidir. Haber vermeden gelmeme, geç kalma ve erken çıkışı etkiler; ortalaması 1'e çekildiği için genel oranı kaydırmaz. Kişi bazlı karşılaştırmada "kötüleşenler / iyileşenler" listesi böyle oluşur. Eğilim kendi üreteciyle (tohum + 3) çekilir.
+- **Sonuç (varsayılan tohum, `ozet.md`):** geç kalma %2,81 → %3,40, haber vermeden gelmeme %0,19 → %0,25, vardiya sonrası kalma %0,48 → %0,76; erken çıkış %0,94 → %0,67, PDKS girişi eksik %1,02 → %0,90, PDKS çıkışı eksik %1,36 → %1,10.
+- **Nasıl uygulanır:** veri önce eskisi gibi üretilir; sunum senaryoları ve demo seçimi de bu veriye göre yapılır. En sonda Kasım günlerinin bir kısmı kendi üreteciyle (tohum + 4) değiştirilir: okutma saati kaydırılır, unutulmuş PDKS okutması tamamlanır ya da gün devamsıza çevrilir. Haber vermeden gelmeme ve vardiya sonrası kalma yalnızca artar.
+- **Dokunulmayanlar:** senaryo kişileri ve günleri, arıza günleri, geçici kartlı ve esnek günler, demoda "temiz çalışan" seçilebilecek herkes. Bu yüzden **Ekim, Aralık, sunum senaryoları ve 7 Aralık demo dosyaları birebir aynı kalır** (dosya dosya karşılaştırıldı); yalnızca Kasım'ın okutma dosyaları değişir.
+- **Sayılar:** `ozet.md` içindeki **Aylara göre** tablosu her ayın adedini ve planlı kişi-güne oranını verir. Aylar iş günü sayısı bakımından farklıdır (29 Ekim tatil, 28 Ekim arife); karşılaştırmada adet yerine oran kullanılmalıdır.
+- Seed'li mod (`--kurulum` ve `--demo` verilmezse) etkilenmez.
+
 ### Sunum senaryoları (yalnızca `--kurulum`)
 
 Gerçek oranlarla neredeyse hiç oluşmayan durumlar, sunumda gösterilebilsin diye belirli kişilere ve günlere elle konur. Her biri dönemde 2–3 kez geçer; kişiler kadro dışındandır, mümkün olduğunca farklı departmanlardandır. Hangi kişide, hangi günde olduğu ve beklenen sonuç `veri/kurulum/ozet.md` içindeki **Sunum senaryoları** tablosundadır.
@@ -92,6 +113,8 @@ Not: Gündüz vardiyasının okutma penceresi bitişten 4 saat sonra (21:00) kap
 | Soru | 40 | 44 |
 | Havuz | 41 | 46 |
 | Uyarı | 143 | 153 |
+
+Yukarıdaki toplamlar Kasım ay farkından öncedir. **Kasım ay farkıyla doğrulama (30 Kasım 2026, `node scripts/demo_prova.mjs`, yerel `atlas_prova`):** 6 Aralık kurulumu kontrol bloğundan geçti, gece işi 66 / 66 gün `basarili`, 11 senaryonun beklenen uyarı ve soruları oluştu. Gece işinden sonra geç kalan gün Ekim %2,48 → Kasım %2,94, erken çıkan gün %0,91 → %0,64, otomatik düzeltme 136 → 116. Geç kalmada Kazan %2,9 → %5,7 ve Depo %2,6 → %4,8 kötüleşti; Boyahane %6,0 → %1,8 ve Kalite %2,6 → %1,3 iyileşti. Geç kalma + erken çıkış gününde 56 kişi kötüleşti, 53 kişi iyileşti, 69 kişi aynı kaldı.
 
 ## Demo dosyaları (`--demo`)
 
@@ -147,7 +170,7 @@ node scripts/sentetik_veri.mjs --demo
 | İSG belgesi dolmuş / 30 gün içinde doluyor | %1 / %2 | İSG uyarıları |
 | Depo çalışanının Boyahane kapısından geçmesi | birkaç kez | `yetkisiz_bolge_okutmasi` |
 
-Kesin sayılar her üretimde `veri/sentetik/ozet.md` dosyasındadır.
+Bu oranlar Ekim içindir; kurulumda Kasım'ın oranları farklıdır (yukarıda **Kasım ay farkı**). Kesin sayılar her üretimde `ozet.md` dosyasındadır.
 
 ## Bilerek yapılmayanlar
 
