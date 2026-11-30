@@ -1,8 +1,10 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { GrafikKarti, ParcaliCubuk } from "@/components/panel/grafik";
+import { GununOzeti } from "@/components/panel/gunun-ozeti";
 import { GeceIsiGrafigi, type GeceIsiGunu } from "@/components/panel/gece-isi-grafigi";
 import { OzetIzgarasi, OzetKarti } from "@/components/panel/ozet-karti";
 import { VardiyaEtiketi } from "@/components/panel/vardiya-etiketi";
+import { tekDeger } from "@/lib/arama";
 import { geciciKartIadeSaati } from "@/lib/ayar";
 import { tarih, tarihSaat, uzunTarih } from "@/lib/bicim";
 import { bugun } from "@/lib/hafta";
@@ -23,13 +25,15 @@ async function say(sorgu: PromiseLike<SayimYaniti>, ne: string): Promise<number>
 
 const SAYIM = { count: "exact", head: true } as const;
 
-export default async function AnaSayfa() {
+export default async function AnaSayfa({ searchParams }: PageProps<"/">) {
   // Layout zaten kontrol etti; cache() sayesinde veritabanına tekrar gidilmez.
   const kullanici = await oturumKullanicisi();
   if (!kullanici) return null;
 
   const supabase = await sunucuIstemcisi();
   const bugunTarih = bugun();
+  // İK panosunda seçilen gün (?gun=2026-11-27); geçersizse panodaki varsayılan gün gösterilir
+  const istenenGun = tekDeger((await searchParams).gun) || undefined;
 
   return (
     <div className="flex max-w-6xl flex-col gap-8">
@@ -41,7 +45,7 @@ export default async function AnaSayfa() {
       </div>
 
       {(kullanici.rol === "ik" || kullanici.rol === "yonetici") && (
-        <IkOzeti supabase={supabase} bugunTarih={bugunTarih} saltOkur={kullanici.rol === "yonetici"} />
+        <IkOzeti supabase={supabase} bugunTarih={bugunTarih} istenenGun={istenenGun} saltOkur={kullanici.rol === "yonetici"} />
       )}
       {kullanici.rol === "amir" && <AmirOzeti supabase={supabase} bugunTarih={bugunTarih} />}
       {kullanici.rol === "guvenlik" && <GuvenlikOzeti supabase={supabase} />}
@@ -54,7 +58,17 @@ export default async function AnaSayfa() {
 // ---------------------------------------------------------------------
 // İK ve yönetici: fabrika geneli. Yönetici aynı sayıları görür ama karar vermez.
 // ---------------------------------------------------------------------
-async function IkOzeti({ supabase, bugunTarih, saltOkur }: { supabase: Istemci; bugunTarih: string; saltOkur: boolean }) {
+async function IkOzeti({
+  supabase,
+  bugunTarih,
+  istenenGun,
+  saltOkur,
+}: {
+  supabase: Istemci;
+  bugunTarih: string;
+  istenenGun: string | undefined;
+  saltOkur: boolean;
+}) {
   const [
     ikKarariBekleyenSoru,
     acikSoru,
@@ -102,6 +116,8 @@ async function IkOzeti({ supabase, bugunTarih, saltOkur }: { supabase: Istemci; 
           </AlertDescription>
         </Alert>
       )}
+
+      <GununOzeti supabase={supabase} istenenGun={istenenGun} bugunTarih={bugunTarih} />
 
       <section aria-labelledby="bekleyen-baslik" className="flex flex-col gap-3">
         <h2 id="bekleyen-baslik" className="text-lg font-semibold">Bekleyen işlemler</h2>

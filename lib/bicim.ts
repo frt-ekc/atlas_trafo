@@ -27,6 +27,13 @@ const uzunTarihBicimi = new Intl.DateTimeFormat("tr-TR", {
   year: "numeric",
 });
 
+const gunAdiBicimi = new Intl.DateTimeFormat("tr-TR", { timeZone: SAAT_DILIMI, weekday: "long" });
+
+// "2026-11-27" → "Cuma"
+export function gunAdi(deger: string): string {
+  return gunAdiBicimi.format(new Date(`${deger}T12:00:00Z`));
+}
+
 // "18 Kasım 2026 Çarşamba"
 export function uzunTarih(deger: string): string {
   return uzunTarihBicimi.format(new Date(`${deger}T12:00:00Z`));
