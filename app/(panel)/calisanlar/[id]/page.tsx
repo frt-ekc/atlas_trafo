@@ -249,6 +249,10 @@ export default async function CalisanSayfasi({ params, searchParams }: PageProps
                               acikBaslasin={g.gunKaydiId === acikDuzeltme}
                             >
                               <DuzeltmeAlanlari
+                                gun={g.tarih}
+                                planliBaslangic={yerelZamanGirdisi(g.planliBaslangic)}
+                                planliBitis={yerelZamanGirdisi(g.planliBitis)}
+                                kayitliGiris={yerelZamanGirdisi(g.girisZamani)}
                                 girisVarsayilan={yerelZamanGirdisi(g.girisZamani ?? g.planliBaslangic)}
                                 cikisVarsayilan={yerelZamanGirdisi(g.cikisZamani ?? g.planliBitis)}
                                 itirazlar={itirazByGun.get(g.gunKaydiId) ?? []}
