@@ -398,11 +398,11 @@ export default async function FazlaMesaiSayfasi({ searchParams }: PageProps<"/fa
                       <TableCell><KisiAdi kisi={p.calisan} /></TableCell>
                       <TableCell>{p.vardiya ? vardiyaAdi(p.vardiya.kod) : "—"}</TableCell>
                       <TableCell className="text-right tabular-nums">{saat(p.planli_dk)}</TableCell>
-                      <TableCell className="min-w-56 whitespace-normal">
+                      <TableCell className="min-w-40 xl:min-w-56 whitespace-normal">
                         {p.gerekce}
                         {p.karar_aciklama && <div className="mt-1 text-xs text-muted-foreground">Karar açıklaması: {p.karar_aciklama}</div>}
                       </TableCell>
-                      <TableCell className="text-muted-foreground">
+                      <TableCell>
                         <div>{p.talep_eden?.ad_soyad ?? "—"}</div>
                         <div className="text-xs"><Zaman deger={p.talep_zamani} /></div>
                       </TableCell>

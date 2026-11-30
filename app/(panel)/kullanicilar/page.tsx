@@ -17,6 +17,7 @@ import { tumSatirlar } from "@/lib/supabase/sayfali";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { BekleyenRoller, type RolOnerisi } from "./bekleyen-roller";
 import { kullaniciEkle, kullaniciGuncelle } from "./actions";
+import { gorunumYok } from "@/lib/supabase/gorunum-yok";
 
 export const metadata = { title: "Kullanıcılar" };
 
@@ -76,9 +77,16 @@ export default async function KullanicilarSayfasi({ searchParams }: PageProps<"/
         .order("ad_soyad")
         .range(bas, son),
     ),
+    // v_calisan_admin henüz kurulmadıysa (T-80) aktif çalışanlar eski yoldan, calisan tablosundan okunur
     tumSatirlar<AdminCalisani>((bas, son) =>
       supabase.from("v_calisan_admin").select("id, sicil_no, ad, soyad").order("sicil_no").range(bas, son),
-    ),
+    ).catch(async (hata: Error) => {
+      const deneme = await supabase.from("v_calisan_admin").select("id").limit(1);
+      if (!gorunumYok(deneme.error)) throw hata;
+      return tumSatirlar<AdminCalisani>((bas, son) =>
+        supabase.from("calisan").select("id, sicil_no, ad, soyad").eq("aktif", true).order("sicil_no").range(bas, son),
+      );
+    }),
   ]);
   // Sicil yalnızca aktif çalışan için görünür; ayrılmış çalışanın (pasif) hesabında sicil boş kalır
   const calisanById = new Map(adminCalisanlari.map((c) => [c.id, c]));

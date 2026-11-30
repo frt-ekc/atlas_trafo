@@ -66,7 +66,7 @@ export function SaatSecici({
   }, [acik]);
 
   const sutun = (ogeler: string[], secili: string, sec: (v: string) => void, etiket: string) => (
-    <div role="listbox" aria-label={etiket} className="flex max-h-56 w-14 flex-col gap-0.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div role="listbox" aria-label={etiket} className="flex max-h-44 w-14 flex-col gap-0.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {ogeler.map((o) => (
         <button
           key={o}
@@ -77,8 +77,8 @@ export function SaatSecici({
           onClick={() => sec(o)}
           className={cn(
             "rounded-md py-1 text-center text-[0.8125rem] tabular-nums outline-none transition-colors",
-            "hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring",
-            o === secili && "bg-primary bg-[image:var(--dugme-gecis)] font-medium text-primary-foreground hover:text-primary-foreground",
+            "hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-ring",
+            o === secili && "bg-[image:var(--secim-zemin)] font-semibold text-(--secim-yazi)",
           )}
         >
           {o}
@@ -90,7 +90,7 @@ export function SaatSecici({
   return (
     <div
       className={cn(
-        "flex h-9 min-w-0 items-center rounded-lg border border-input bg-card pr-1 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/40 dark:bg-input/30",
+        "alan flex h-9 min-w-0 items-center rounded-xl border pr-1",
         className,
       )}
     >
@@ -120,7 +120,7 @@ export function SaatSecici({
             <Popover.Popup
               ref={panel}
               aria-label="Saat seç"
-              className="flex gap-1 rounded-xl border bg-popover p-2 text-popover-foreground shadow-lg shadow-black/10 outline-none"
+              className="yuzen flex gap-1 p-2 outline-none"
             >
               {sutun(SAATLER, ss, (h) => degistir(`${h}:${dd || "00"}`), "Saat")}
               <div className="w-px self-stretch bg-border" aria-hidden />

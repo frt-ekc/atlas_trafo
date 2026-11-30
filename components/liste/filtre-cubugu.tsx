@@ -16,7 +16,7 @@ export function FiltreCubugu({
   suzgecVar: boolean; // "Süzgeçleri temizle" bağlantısı yalnızca bir süzgeç seçiliyken görünür
 }) {
   return (
-    <SuzgecFormu className="flex flex-wrap items-end gap-3 rounded-lg border bg-card/70 px-3 py-2.5">
+    <SuzgecFormu className="flex flex-wrap items-end gap-x-4 gap-y-3 rounded-2xl border bg-card px-4 py-3.5">
       {children}
       <div className="flex items-center gap-3">
         <Button type="submit" size="sm" className="h-9">Uygula</Button>
@@ -48,7 +48,7 @@ export function FiltreAlani({
 }) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={htmlFor} className="text-sm font-medium">{etiket}</label>
+      <label htmlFor={htmlFor} className="alan-etiket">{etiket}</label>
       {children}
     </div>
   );

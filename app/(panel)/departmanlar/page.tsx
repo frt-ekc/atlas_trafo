@@ -287,7 +287,7 @@ export default async function DepartmanlarSayfasi({ searchParams }: PageProps<"/
               <TableBody>
                 {departmanlar.map((d) => (
                   <TableRow key={d.departman_id}>
-                    <TableCell className="sticky left-0 z-10 min-w-52 bg-card whitespace-normal shadow-[inset_-1px_0_0_var(--border)]">
+                    <TableCell className="sticky left-0 z-10 min-w-40 bg-inherit xl:min-w-52 whitespace-normal shadow-[inset_-1px_0_0_var(--border)]">
                       <Link href={`/departmanlar?ay=${ay}&departman=${d.departman_id}`} className="underline-offset-4 hover:underline">{d.departman}</Link>
                       {yaka.get(d.departman_id) && <div className="text-xs text-muted-foreground">{yaka.get(d.departman_id)} yaka</div>}
                     </TableCell>

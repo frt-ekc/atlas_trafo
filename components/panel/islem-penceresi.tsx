@@ -107,7 +107,7 @@ function IcForm({ baslik, aciklama, onay, onayTuru, islem, gizli, children, kapa
 export function Alan({ etiket, htmlFor, ipucu, children }: { etiket: string; htmlFor: string; ipucu?: ReactNode; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={htmlFor} className="text-sm font-medium">{etiket}</label>
+      <label htmlFor={htmlFor} className="alan-etiket">{etiket}</label>
       {children}
       {ipucu && <p className="text-xs text-muted-foreground">{ipucu}</p>}
     </div>

@@ -224,7 +224,7 @@ export default async function VeriAktarimiSayfasi({ searchParams }: PageProps<"/
                     <TableCell className="tarih-hucre">{tarih(g.islenen_gun)}</TableCell>
                     <TableCell className="tarih-hucre">{tarihSaat(g.baslangic)}</TableCell>
                     <TableCell><DurumRozeti ton={GECE_ISI_DURUMU[g.durum].ton}>{GECE_ISI_DURUMU[g.durum].ad}</DurumRozeti></TableCell>
-                    <TableCell className="min-w-64 whitespace-normal text-sm">
+                    <TableCell className="min-w-48 xl:min-w-64 whitespace-normal text-sm">
                       {g.durum === "hatali" ? <span className="text-destructive">İşlem tamamlanamadı</span> : ozetMetni(g.ozet)}
                     </TableCell>
                   </TableRow>
@@ -416,7 +416,7 @@ export default async function VeriAktarimiSayfasi({ searchParams }: PageProps<"/
                       <TableCell className="tarih-hucre">{tarihSaat(a.baslangic)}</TableCell>
                       <TableCell className="tabular-nums">{a.bitis ? tarihSaat(a.bitis) : "Devam ediyor"}</TableCell>
                       <TableCell className="font-mono">{a.okuyucu?.kod ?? "—"}</TableCell>
-                      <TableCell className="min-w-56 whitespace-normal text-sm">{a.aciklama ?? "—"}</TableCell>
+                      <TableCell className="min-w-40 xl:min-w-56 whitespace-normal text-sm">{a.aciklama ?? "—"}</TableCell>
                       <TableCell>
                         <DurumRozeti ton={ARIZA_DURUMU[a.durum].ton}>{ARIZA_DURUMU[a.durum].ad}</DurumRozeti>
                         <div className="mt-1 text-xs text-muted-foreground">{a.kaynak === "manuel" ? "İK kaydı" : "Sistem kaydı"}</div>

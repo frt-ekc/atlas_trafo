@@ -12,6 +12,7 @@ export type MenuSimgesi =
   | "vardiya"
   | "mesai"
   | "departman"
+  | "karsilastirma"
   | "calisan"
   | "kart"
   | "isg"
@@ -26,6 +27,8 @@ export type MenuOgesi = { baslik: string; yol: string; simge: MenuSimgesi; grup:
 
 const ANA_SAYFA: MenuOgesi = { baslik: "Ana sayfa", yol: "/", simge: "ana", grup: "Genel" };
 const DEPARTMANLAR: MenuOgesi = { baslik: "Departmanlar", yol: "/departmanlar", simge: "departman", grup: "Kayıtlar" };
+// Yalnızca yönetici: iki ayın göstergeleri, departman ve kişi farkları
+const KARSILASTIRMA: MenuOgesi = { baslik: "Ay karşılaştırması", yol: "/karsilastirma", simge: "karsilastirma", grup: "Kayıtlar" };
 const UYARILAR: MenuOgesi = { baslik: "Uyarılar", yol: "/uyarilar", simge: "uyari", grup: "Günlük işler" };
 // Amir Uyarılar sayfasında yalnızca ekibinin plansız çalışmalarını görür; menüde de bu adla çıkar
 const PLANSIZ_CALISMALAR: MenuOgesi = { ...UYARILAR, baslik: "Plansız çalışmalar" };
@@ -50,7 +53,7 @@ export const MENU: Record<Rol, MenuOgesi[]> = {
   amir: [ANA_SAYFA, PLANSIZ_CALISMALAR, SORULARIM, ITIRAZLAR, VARDIYA_PLANI, FAZLA_MESAI, DEPARTMANLAR, CALISANLAR],
   ik: [ANA_SAYFA, UYARILAR, SORULAR, ITIRAZLAR, PUANTAJ, IZINLER, VARDIYA_PLANI, FAZLA_MESAI, DEPARTMANLAR, CALISANLAR, GECICI_KARTLAR, ISG, VERI_AKTARIMI, KULLANICILAR],
   guvenlik: [ANA_SAYFA, GECICI_KARTLAR, CALISANLAR],
-  yonetici: [ANA_SAYFA, DEPARTMANLAR, UYARILAR, SORULAR, ITIRAZLAR, VARDIYA_PLANI, FAZLA_MESAI, CALISANLAR, GECICI_KARTLAR, ISG, VERI_AKTARIMI],
+  yonetici: [ANA_SAYFA, DEPARTMANLAR, KARSILASTIRMA, UYARILAR, SORULAR, ITIRAZLAR, VARDIYA_PLANI, FAZLA_MESAI, CALISANLAR, GECICI_KARTLAR, ISG, VERI_AKTARIMI],
   isg: [ANA_SAYFA, ISG, UYARILAR, CALISANLAR],
   // Sistem yöneticisi çalışan kayıtlarını (gün, izin, puantaj) görmez; yalnızca kullanıcı ve ayar yönetir
   admin: [ANA_SAYFA, KULLANICILAR, AYARLAR, CALISANLAR],

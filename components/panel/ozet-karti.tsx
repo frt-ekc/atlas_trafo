@@ -36,7 +36,7 @@ export function OzetKarti({
         className={cn(
           "font-semibold whitespace-nowrap tabular-nums",
           uzun ? "text-lg" : "col-start-2 row-span-2 row-start-1 self-center text-xl",
-          ton === "dikkat" && "text-dikkat",
+          ton === "dikkat" && "text-(--vurgu-canli)",
           ton === "iyi" && "text-iyi",
         )}
       >
@@ -51,9 +51,8 @@ export function OzetKarti({
   );
 
   const sinif = cn(
-    "grid items-center gap-x-3 gap-y-0.5 rounded-lg border bg-card px-3.5 py-2.5",
+    "grid items-center gap-x-3 gap-y-0.5 rounded-xl border bg-card px-3.5 py-2.5",
     uzun ? "grid-cols-1" : "grid-cols-[minmax(0,1fr)_auto]",
-    ton === "dikkat" && "border-l-[3px] border-l-dikkat",
     secili && "bg-accent/50 ring-2 ring-ring/40",
   );
 

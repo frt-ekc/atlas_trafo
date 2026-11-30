@@ -180,8 +180,8 @@ export default async function SorularSayfasi({ searchParams }: PageProps<"/sorul
                         <span className="text-muted-foreground">Görüntülenemiyor</span>
                       )}
                     </TableCell>
-                    <TableCell className="min-w-72 whitespace-normal">
-                      <div className="font-medium">{SORU_TURU[s.soru_turu] ?? s.soru_turu}</div>
+                    <TableCell className="min-w-44 whitespace-normal xl:min-w-72">
+                      <div className="font-semibold">{SORU_TURU[s.soru_turu] ?? s.soru_turu}</div>
                       <div className="text-sm text-muted-foreground">{s.aciklama.replace(/^\d{2}\.\d{2}\.\d{4}:\s*/, "")}</div>
                       {s.cevap && (
                         <div className="mt-1 text-sm">
@@ -205,7 +205,7 @@ export default async function SorularSayfasi({ searchParams }: PageProps<"/sorul
                       {gecikti && <div className="text-xs text-destructive">Süresi doldu</div>}
                     </TableCell>
                     {!amir && (
-                      <TableCell className="min-w-28 whitespace-normal text-muted-foreground">
+                      <TableCell className="min-w-24 whitespace-normal xl:min-w-28">
                         {s.atanan?.ad_soyad ?? "—"}
                         {s.eskale && <div className="text-xs">İletilen: {s.eskale.ad_soyad}</div>}
                       </TableCell>

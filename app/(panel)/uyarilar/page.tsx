@@ -8,6 +8,7 @@ import { BosDurum } from "@/components/liste/bos-durum";
 import { DurumRozeti } from "@/components/liste/durum-rozeti";
 import { FiltreAlani, FiltreCubugu } from "@/components/liste/filtre-cubugu";
 import { ListeKarti } from "@/components/liste/liste-karti";
+import { UyariMesaji } from "@/components/liste/uyari-mesaji";
 import { Sekmeler } from "@/components/liste/sekmeler";
 import { SecimKutusu, TopluSecim } from "@/components/liste/toplu-secim";
 import { Zaman } from "@/components/liste/zaman";
@@ -172,7 +173,7 @@ export default async function UyarilarSayfasi({ searchParams }: PageProps<"/uyar
           </>
         }
       >
-        {u.mesaj}
+        <UyariMesaji mesaj={u.mesaj} />
       </ListeKarti>
     );
   };

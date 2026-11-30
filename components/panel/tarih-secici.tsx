@@ -100,7 +100,10 @@ export function TarihSecici({ id, name, defaultValue = "", required, min, max, s
   const ayBasi = `${oy}-${String(oa).padStart(2, "0")}-01`;
   const haftaGunu = (new Date(Date.UTC(oy, oa - 1, 1)).getUTCDay() + 6) % 7;
   const ilkGun = gunEkle(ayBasi, -haftaGunu);
-  const gunler = Array.from({ length: 42 }, (_, i) => gunEkle(ilkGun, i));
+  // Yalnızca ayın düştüğü haftalar (4–6 satır); sabit 6 satır takvimi gereksiz uzatıyordu
+  const aydakiGun = new Date(Date.UTC(oy, oa, 0)).getUTCDate();
+  const haftaSayisi = Math.ceil((haftaGunu + aydakiGun) / 7);
+  const gunler = Array.from({ length: haftaSayisi * 7 }, (_, i) => gunEkle(ilkGun, i));
   const bugunTarih = bugun();
 
   return (
@@ -108,7 +111,13 @@ export function TarihSecici({ id, name, defaultValue = "", required, min, max, s
       <Popover.Root
         open={acik}
         onOpenChange={(a) => {
-          if (a) setOdak(tarih || (max && bugunTarih > max ? max.slice(0, 10) : bugunTarih));
+          if (a) {
+            setOdak(tarih || (max && bugunTarih > max ? max.slice(0, 10) : bugunTarih));
+            // Takvim alanın üstünde açılır. Üstte yer yoksa sayfa o kadar yukarı kaydırılır ki
+            // takvim alanın üstüne binmesin (takvim en çok yaklaşık 215 px; üst çubuk payıyla 240).
+            const ust = tetik.current?.getBoundingClientRect().top ?? 9999;
+            if (ust < 240 && !tetik.current?.closest('[role="dialog"]')) window.scrollBy({ top: ust - 240, behavior: "instant" });
+          }
           setAcik(a);
         }}
       >
@@ -116,54 +125,65 @@ export function TarihSecici({ id, name, defaultValue = "", required, min, max, s
           ref={tetik}
           id={id}
           className={cn(
-            "flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-input bg-card px-2.5 text-left text-sm outline-none transition-colors",
-            "hover:border-ring/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 data-[popup-open]:border-ring dark:bg-input/30",
+            "alan flex h-9 min-w-0 flex-1 items-center gap-2 rounded-xl border px-3 text-left text-sm outline-none",
           )}
         >
-          <CalendarDaysIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <CalendarDaysIcon className="alan-simge size-4 shrink-0" aria-hidden />
           <span className={cn("truncate tabular-nums", !tarih && "text-muted-foreground")}>{tarih ? gosterim(tarih) : "gg.aa.yyyy"}</span>
         </Popover.Trigger>
         <Popover.Portal>
-          <Popover.Positioner sideOffset={6} align="start" className="z-[60] outline-none">
-            <Popover.Popup
-              aria-label="Tarih seç"
-              className={cn(
-                "w-[17.5rem] rounded-xl border bg-popover p-3 text-popover-foreground shadow-lg shadow-black/10 outline-none",
-                "origin-[var(--transform-origin)] transition-[transform,opacity] data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0",
-              )}
-            >
-              <div className="mb-2 flex items-center justify-between">
-                <button
-                  type="button"
-                  onClick={() => setOdak(ayEkle(odak, -1))}
-                  className="grid size-7 place-items-center rounded-lg text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                  aria-label="Önceki ay"
-                >
-                  <ChevronLeftIcon className="size-4" aria-hidden />
-                </button>
-                <div className="font-heading text-sm font-semibold" aria-live="polite">
-                  {AYLAR[oa - 1]} {oy}
+          {/* Takvim her zaman alanın üstünde ve sol kenarına hizalı açılır; alta ya da yana atlamaz.
+              Ekrana sığmazsa yalnızca kayar (kenardan taşmaz). */}
+          <Popover.Positioner
+            side="top"
+            align="start"
+            sideOffset={6}
+            collisionAvoidance={{ side: "shift", align: "shift", fallbackAxisSide: "none" }}
+            className="z-[60] outline-none"
+          >
+            <Popover.Popup aria-label="Tarih seç" className="yuzen w-[13.5rem] px-2 pt-2 pb-1 outline-none">
+              {/* Başlık: ay ve yıl solda kalın; gezinme okları sağda, vurgu renginde ve çerçevesiz */}
+              <div className="mb-0.5 flex items-center justify-between pl-1.5">
+                <div className="text-[0.8125rem] font-semibold tracking-tight" aria-live="polite">
+                  {AYLAR[oa - 1]} <span className="tabular-nums">{oy}</span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setOdak(ayEkle(odak, 1))}
-                  className="grid size-7 place-items-center rounded-lg text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                  aria-label="Sonraki ay"
-                >
-                  <ChevronRightIcon className="size-4" aria-hidden />
-                </button>
+                <div className="flex items-center">
+                  {[
+                    { ad: "Önceki ay", fark: -1, Simge: ChevronLeftIcon },
+                    { ad: "Sonraki ay", fark: 1, Simge: ChevronRightIcon },
+                  ].map(({ ad, fark, Simge }) => (
+                    <button
+                      key={ad}
+                      type="button"
+                      onClick={() => setOdak(ayEkle(odak, fark))}
+                      className="grid size-6 place-items-center rounded-full text-(--vurgu-canli) outline-none transition-colors hover:bg-(--vurgu-canli)/10 focus-visible:ring-2 focus-visible:ring-ring"
+                      aria-label={ad}
+                    >
+                      <Simge className="size-3.5" strokeWidth={2.5} aria-hidden />
+                    </button>
+                  ))}
+                </div>
               </div>
 
-              <div className="grid grid-cols-7 text-center text-[11px] font-medium text-muted-foreground" aria-hidden>
+              <div className="grid grid-cols-7 text-center text-[0.5625rem] font-semibold tracking-wide text-muted-foreground uppercase" aria-hidden>
                 {GUNLER.map((g) => (
-                  <div key={g} className="py-1">{g}</div>
+                  <div key={g} className="py-0.5">{g}</div>
                 ))}
               </div>
-              <div ref={izgara} role="grid" aria-label={`${AYLAR[oa - 1]} ${oy}`} onKeyDown={tus} className="grid grid-cols-7 gap-0.5">
+              {/* Ay değişince ızgara kısa bir solmayla yenilenir (key ile) */}
+              <div
+                key={ayBasi}
+                ref={izgara}
+                role="grid"
+                aria-label={`${AYLAR[oa - 1]} ${oy}`}
+                onKeyDown={tus}
+                className="takvim-gir grid grid-cols-7 gap-y-px"
+              >
                 {gunler.map((g) => {
                   const buAy = g.slice(0, 7) === ayBasi.slice(0, 7);
                   const secili = g === tarih;
                   const izin = izinli(g);
+                  const bugunMu = g === bugunTarih;
                   return (
                     <button
                       key={g}
@@ -173,29 +193,30 @@ export function TarihSecici({ id, name, defaultValue = "", required, min, max, s
                       disabled={!izin}
                       onClick={() => sec(g)}
                       aria-pressed={secili}
+                      aria-current={bugunMu ? "date" : undefined}
                       aria-label={gosterim(g)}
+                      style={secili ? { background: "var(--secim-zemin)", color: "var(--secim-yazi)" } : undefined}
                       className={cn(
-                        "relative grid h-8 place-items-center rounded-lg text-[0.8125rem] tabular-nums outline-none transition-colors",
-                        "hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring",
-                        !buAy && "text-muted-foreground/60",
-                        g === bugunTarih && !secili && "font-semibold text-vurgu",
-                        secili && "bg-primary font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground",
-                        !izin && "pointer-events-none opacity-30",
+                        "mx-auto grid size-6 place-items-center rounded-full text-xs tabular-nums outline-none transition-colors duration-100",
+                        "hover:bg-foreground/[0.06] focus-visible:ring-2 focus-visible:ring-ring",
+                        !buAy && "text-muted-foreground/45",
+                        bugunMu && !secili && "font-semibold text-(--vurgu-canli)",
+                        secili && "font-semibold shadow-[0_2px_6px_-2px_rgb(67_82_196/0.6)]",
+                        !izin && "pointer-events-none opacity-25",
                       )}
                     >
                       {Number(g.slice(8, 10))}
-                      {g === bugunTarih && !secili && <span className="absolute bottom-1 size-1 rounded-full bg-current" aria-hidden />}
                     </button>
                   );
                 })}
               </div>
 
-              <div className="mt-2 flex items-center justify-between border-t pt-2">
+              <div className="mt-0.5 flex items-center justify-between border-t border-foreground/[0.08] pt-0.5">
                 <button
                   type="button"
                   onClick={() => sec(bugunTarih)}
                   disabled={!izinli(bugunTarih)}
-                  className="rounded-md px-2 py-1 text-xs font-medium text-vurgu outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+                  className="rounded-md px-1.5 py-0.5 text-xs font-medium text-(--vurgu-canli) outline-none hover:bg-(--vurgu-canli)/10 focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
                 >
                   Bugün
                 </button>
@@ -208,7 +229,7 @@ export function TarihSecici({ id, name, defaultValue = "", required, min, max, s
                       const form = tetik.current?.closest("form");
                       if (form?.hasAttribute("data-suzgec")) setTimeout(() => form.requestSubmit(), 0);
                     }}
-                    className="rounded-md px-2 py-1 text-xs text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                    className="rounded-md px-1.5 py-0.5 text-xs text-muted-foreground outline-none hover:bg-foreground/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     Temizle
                   </button>
