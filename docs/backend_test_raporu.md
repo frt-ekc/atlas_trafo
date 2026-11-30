@@ -22,7 +22,7 @@ Veritabanını (backend) 13 adımda, yalnızca yerel Supabase'te ve sahte veriyl
 
 Her fonksiyonu ekranın çağırdığı RPC ile ve ilgili rolün kullanıcısıyla (rol taklidi) çağırdık; son sürüm kodunu veritabanından okuduk. Yalnızca 8–13. adımlarda 940'tan fazla çağrı yapıldı, her biri sonda geri alındı. Yeni bulunan her sorun için Kasım ayı uçtan uca oynandı: gece işi, amir soruları, İK kararları, itirazlar, fazla mesai havuzu, ay kilidi, sonraki aya fark satırı ve ERP aktarımı.
 
-107 bulgu çıktı (103'ü test adımlarında; T-104 ekran PR'larının incelemesinde, T-105, T-106 ve T-108 düzeltmeler sırasında): 1 Kritik, 19 Yüksek, 34 Orta, 34 Düşük, 19 Görüş. 29 Kasım itibarıyla 81'i düzeltildi (Kritik ve Yüksek'lerin hepsi), 26'sı kararla sınırlılık olarak kabul edildi, açık bulgu yok. Kritik bulgu (ekrandan dosya yüklenemiyordu, T-31) test sırasında düzeltildi (PR #35). Ekran tarafında T-37 ve T-38 düzeltildi (PR #40, #37); T-34'ün ekran tarafı düzeltildi, veritabanı tarafı açık (PR #40); T-89 ekranda ve veritabanında düzeltildi (PR #39, #49). Bulgular 16 kök neden grubunda toplandı; açık olanlar düzeltme listesinde, sınırlılıklar "Bilinen sınırlılıklar" bölümünde.
+105 bulgu çıktı (101'i test adımlarında; T-104 ekran PR'larının incelemesinde, T-105, T-106 ve T-108 düzeltmeler sırasında): 1 Kritik, 19 Yüksek, 32 Orta, 34 Düşük, 19 Görüş. 29 Kasım itibarıyla 80'i düzeltildi (Kritik ve Yüksek'lerin hepsi), 25'i kararla sınırlılık olarak kabul edildi, açık bulgu yok. Kritik bulgu (ekrandan dosya yüklenemiyordu, T-31) test sırasında düzeltildi (PR #35). Ekran tarafında T-37 ve T-38 düzeltildi (PR #40, #37); T-34'ün ekran tarafı düzeltildi, veritabanı tarafı açık (PR #40); T-89 ekranda ve veritabanında düzeltildi (PR #39, #49). Bulgular 16 kök neden grubunda toplandı; açık olanlar düzeltme listesinde, sınırlılıklar "Bilinen sınırlılıklar" bölümünde.
 
 ### Güncel özet tablo
 
@@ -30,18 +30,18 @@ Her fonksiyonu ekranın çağırdığı RPC ile ve ilgili rolün kullanıcısıy
 |---|---:|---:|---:|---:|
 | Kritik | 1 | 1 | 0 | 0 |
 | Yüksek | 19 | 19 | 0 | 0 |
-| Orta | 34 | 26 | 8 | 0 |
+| Orta | 32 | 25 | 7 | 0 |
 | Düşük | 34 | 23 | 11 | 0 |
 | Görüş | 19 | 12 | 7 | 0 |
-| **Toplam** | **107** | **81** | **26** | **0** |
+| **Toplam** | **105** | **80** | **25** | **0** |
 
 Her bulgunun altındaki "Durum" satırından betikle sayıldı (29 Kasım). Açık bulgu kalmadı: son ikisi T-85 ve T-96 da düzeltildi (PR #108 veritabanı, PR #111 ekran).
 
 **Tutarlılık denetimi (22 Kasım):**
 - Her bulgunun önemi başlığında, adım sonundaki "Bulgular önem sırasıyla" listesinde ve metindeki atıflarda aynı (otomatik karşılaştırma: 0 fark).
-- Numaralar T-01'den T-108'e kadar; tekrar eden yok, yalnızca T-107 boş (planlanan kart paylaşımı kanıt kuralına ayrıldı). T-104, 22 Kasım'daki ekran PR'larının (#37, #39–#41) incelemesinde bulundu (raporun sonundaki "PR incelemesi" bölümü).
+- Numaralar T-01'den T-108'e kadar; tekrar eden yok; T-81, T-99 ve T-107 kullanılmıyor. T-104, 22 Kasım'daki ekran PR'larının (#37, #39–#41) incelemesinde bulundu (raporun sonundaki "PR incelemesi" bölümü).
 - Adımlar raporda 1 → 13 sırasıyla duruyor; Endpoint testi 6 ile 7 arasında.
-- Numaralar adım sırasında değil: Adım 10, 11'den sonra yapıldığı için Adım 9'da T-76–78, Adım 11'de T-79–80, Adım 10'da T-81–88 var. Bu bilinçli; numara değiştirilmedi.
+- Numaralar adım sırasında değil: Adım 10, 11'den sonra yapıldığı için Adım 9'da T-76–78, Adım 11'de T-79–80, Adım 10'da T-82–88 var. Bu bilinçli; numara değiştirilmedi.
 
 **Yüksek bulgular (19):** T-12, T-13, T-28, T-39, T-45, T-46, T-47, T-56, T-57, T-65, T-71, T-72, T-74, T-79, T-89, T-90, T-104, T-106, T-108.
 
@@ -116,7 +116,7 @@ Her grup için **tek düzeltme önerisi**. Grup içinde Yüksek olanlar 25 Kası
 - **Aynı grupta:** `calisan_ekle`'de tarih aralığı ve büyük/küçük harfe duyarsız sicil (T-75).
 - **Sınırlılık:** T-66 (yanlış çıkış geri alınamaz). Prosedür belgelenir: yanlış çıkışı yalnızca veritabanı yöneticisi, kayıtlı bir düzeltmeyle geri alır.
 
-#### K8 · Veri aktarımı ve gece işi — T-13, T-17, T-18, T-21, T-31, T-20, T-24, T-25, T-99 · en yüksek: Yüksek (T-31 Kritik, düzeltildi)
+#### K8 · Veri aktarımı ve gece işi — T-13, T-17, T-18, T-21, T-31, T-20, T-24, T-25 · en yüksek: Yüksek (T-31 Kritik, düzeltildi)
 - **Kök:** `dosya_yukle` dosyanın kimden ve hangi güne ait olduğunu yeterince denetlemiyor.
 - **Tek düzeltme (karar verildi):**
   - Yükleyen `aktarim`'e yazılır ve yönetici listesinde görünür (T-13).
@@ -128,7 +128,6 @@ Her grup için **tek düzeltme önerisi**. Grup içinde Yüksek olanlar 25 Kası
   - T-20: özet istemciden geliyor; satırlar zaten tekil.
   - T-24: 2000 kişilik yük testinde ekrandan gece işi 8 sn sınırına takılır (firmanın gerçek büyüklüğü 180–200; 180 kişide en uzun gün 4,4 sn). Gerçek kurulumda pg_cron SQL'de çalışır; ekran düğmesi tek gün içindir.
   - T-25: bir çalışanın hatası bütün günü durduruyor.
-  - T-99 (varsayım, karar verildi): PDKS kayıtları saniyeli gelir; gerçek kurulumda teyit edilir.
 
 #### K9 · Gizlilik ve görevler ayrılığı (RLS) — T-12, T-106, T-15, T-14 · en yüksek: Yüksek
 - **Tek düzeltme (karar verildi):** Amire özel, gerekçeyi ve izin türünü gizleyen bir düzeltme görünümü (T-12). "Raporlu" durumunun amire görünmesi bilinçli kabul edilir ve belgelenir. İK'nın soru kararındaki gerekçe de amire gizlidir; amir yalnızca sonucu görür (T-106). `itiraz_incelemeye_al`'da görevler ayrılığı (T-15).
@@ -141,9 +140,8 @@ Her grup için **tek düzeltme önerisi**. Grup içinde Yüksek olanlar 25 Kası
   - Mükerrer çıkışta son okutma tutulur (T-29).
 - **Sınırlılık:** T-30 (giriş çıkıştan sonra gelirse amire soru gidiyor; amir doğru cevaplar).
 
-#### K11 · Kart, geçici kart ve İSG — T-81, T-84, T-86, T-87, T-85, T-36, T-83, T-88 · en yüksek: Orta
+#### K11 · Kart, geçici kart ve İSG — T-84, T-86, T-87, T-85, T-36, T-83, T-88 · en yüksek: Düşük
 - **Tek düzeltme (zaman kalırsa):**
-  - Kart paylaşımı için İK kararı kaydı (`kart_paylasim_inceleme`: var / yok, gerekçe, günler) (T-81).
   - Zimmet tetikleyicisi ileri tarihi ve tutarsız iadeyi reddeder (T-84).
   - Kart mesajları Türkçe; iptal nedeni zorunlu (T-86).
   - İSG'de en geç biten belge geçerli; tarih aralığı (T-87).
@@ -218,7 +216,7 @@ Her grup için **tek düzeltme önerisi**. Grup içinde Yüksek olanlar 25 Kası
 | 24 | K9 | T-15 | Düşük | Yusuf | 1 saat |
 | 25 | K10 | T-27, T-29 | Düşük | Yusuf | 3 saat |
 | 26 | K8 | T-21 | Düşük | Yusuf | 1 saat |
-| 27 | K11 | T-84, T-86, T-87, T-85, T-81 | Orta | Yusuf (+ Gökalp: T-81 ekranı) | 1 gün |
+| 27 | K11 | T-84, T-86, T-87, T-85 | Düşük | Yusuf | 1 gün |
 | 28 | K12 | T-34 (veritabanı tarafı; ekranı PR #40), T-51, T-35 | Düşük | Yusuf | 3 saat |
 | 29 | K13 | T-16 (T-37 ✅ PR #40) | Düşük | Yusuf | 2 saat |
 | 30 | K14 | T-03, T-08, T-02 | Görüş | Yusuf | 3 saat |
@@ -230,7 +228,7 @@ Her grup için **tek düzeltme önerisi**. Grup içinde Yüksek olanlar 25 Kası
 
 Karar çıkana kadar hepsi "Bilinen sınırlılıklar"da durur.
 
-### Bulgu dizini (107)
+### Bulgu dizini (105)
 
 Önem, adım ve kısa başlık bulgunun kendi başlığından alındı. "Grup" yukarıdaki kök neden grubu; "Öneri" düzeltme listesindeki karar.
 
@@ -316,7 +314,6 @@ Karar çıkana kadar hepsi "Bilinen sınırlılıklar"da durur.
 | T-78 | Görüş | 9 | Pazar vardiyası amirin tek kararıyla FM100 oluyor | K4 | Mehmet | ✅ Düzeltildi (feature/T64-T77-T78-fazla-mesai-kararlari) |
 | T-79 | Yüksek | 11 (Adım 10 betiğinde yeniden doğrulandı) | Planı olmayan günde (ör. Cumartesi) yapılan çalışma hiçbir yere yazılmıyor | K4 | Yusuf | ✅ Düzeltildi (feature/T79-plansiz-gun) |
 | T-80 | Düşük | 11 (Adım 10 betiğinde yeniden doğrulandı) | Admin `calisan` tablosunun bütün satırlarını ve sütunlarını görüyor | K6 | Yusuf + Fırat (CLAUDE.md) | ✅ Düzeltildi (feature/T80-admin-calisan) |
-| T-81 | Orta | 10 | Kart paylaşımı şüphesinde karar verilemiyor | K11 | Yusuf + Gökalp | ✅ Düzeltildi (#101, #103) |
 | T-82 | Orta | 10 | İK kendine asıl kart tanımlayabiliyor | K6 | Yusuf | ✅ Düzeltildi (feature/T82-kart-tanimlayan) |
 | T-83 | Düşük | 10 | Geçici kart zimmeti yalnızca "şu an" girilebiliyor | K11 | — | ✅ Sınırlılık (karar verildi) |
 | T-84 | Düşük | 10 (Adım 8 şüphesi) | Sistem yolunda ileri tarihli zimmet ve ileri tarihli iade kabul ediliyor | K11 | Yusuf | ✅ Düzeltildi (feature/T07-T84-T34-kalanlar) |
@@ -334,7 +331,6 @@ Karar çıkana kadar hepsi "Bilinen sınırlılıklar"da durur.
 | T-96 | Görüş | 12 | Kilit engelleri tek tek bildiriliyor | K3 | Gökalp + Yusuf | ✅ Düzeltildi — PR #108 (veritabanı), PR #111 (ekran) |
 | T-97 | Düşük | 12 | Sistem yolunda kilitli döneme sonradan puantaj satırı eklenebiliyor | K3 | — | ✅ Sınırlılık (karar verildi) |
 | T-98 | Düşük | 12 (ek) | Yönetici panelinde "açık soru" sayısı bakan kişiye göre değişiyor | K2 | — | ✅ Sınırlılık (karar verildi) |
-| T-99 | Orta | 12 (ek; Adım 12 şüphesinden) | Saniyesiz okutma zamanı kabul ediliyor | K8 | Mehmet | ✅ Sınırlılık (karar verildi) |
 | T-100 | Orta | 12 (ek; Adım 12 şüphesinden) | Fark hesabı kilitli ayın "önce" değerini bugünkü ayarla hesaplıyor | K6 | Mehmet | ✅ Sınırlılık (karar verildi) |
 | T-101 | Görüş | 12 (ek; Adım 12 şüphesinden) | Kilit, kodsuz kalan günlerin listesini vermiyor | K3 | Yusuf + Gökalp | ✅ Düzeltildi (PR #54, T-90 ile) |
 | T-102 | Orta | 13 | Reddedilen tatil çalışması puantajda "FM100 1 gün / 0 dk" kodlanıyor | K4 | Yusuf | ✅ Düzeltildi (feature/T102-reddedilen-tatil) |
@@ -374,7 +370,6 @@ Kodla düzeltilmeyecek konular (karar, bulgunun altında) ve karar ya da düzelt
 - **Kilitli döneme sistem yoluyla satır.** Veritabanı sahibi kilitli aya ek satır yazabilir. Kapsam dışı. Uygulama rollerinin puantaj tablosuna yazma yetkisi yoktur; kilitli aya satır yalnızca veritabanı sahibinin erişimiyle eklenebilir. Gerçek kurulumda bu erişim tek sorumluyla sınırlandırılır. (T-97)
 - **Gecikme toleransı dakika tamamlanınca uygulanır (T-27).** 08:00 vardiyasında 10 dakika tolerans 08:10:59'a kadar geçerlidir; 08:11:00'de geç kalma 11 dakika yazılır. Bilinçli tercih. Saniyeler atılarak karşılaştırılır; erken çıkışta da aynı (5 dk tolerans 5 dk 59 sn'ye kadar). Puantaj dakika birimiyle çalışır.
 - **Panelde açık soru sayısı.** Amir panelinde yalnızca kendisine atanmış açık sorular sayılır. Bilinçli tercih. Panelde amir yetkisi dahilindeki açık soruları, İK ve yönetici departmanın bütün açık sorularını görür; soruların takibi İK'nın sorumluluğundadır. (T-98)
-- **PDKS saat biçimi.** Saniyesiz okutma kabul edilir; kart paylaşımı denetimi saniyeye dayandığı için yanlış şüphe üretebilir. Firma bilgisine bağlı varsayım. PDKS çıktısının saniyeli olduğu kabul edilmiştir; gerçek kurulumda biçim teyit edilir, saniyesiz ise kart paylaşımı denetimi kullanılmaz. (T-99)
 - **"Raporlu" durumu amire API'den açık (T-12; karar verildi).** Amir ekibinin raporlu olduğunu bilir, nedenini bilmez (gün planlaması için). Gün kaydının durumu ve canlı puantajdaki raporlu gün sayısı amire API'den açıktır; ekranda "İzinli" görünür. Durum ve izin düzeltmelerinin gerekçesi artık gizlidir (`v_duzeltme_amir`). Saat düzeltmesinin gerekçesi amire açıktır; İK oraya sağlık bilgisi yazmamalıdır.
 - **Yalnızca örnek veri (genel).** Bütün test sahte veriyle, yerel veritabanında yapıldı; gerçek Atlas Trafo verisiyle ve ekranlardan (HTTP) yük testi yapılmadı.
 
@@ -661,7 +656,7 @@ Taban: `main` @ `15ee334` (PR #34 dahil) · 30 migration · 21 test dosyası.
 ### T-08 · `pdks`'te yeni oluşturulan fonksiyon herkese açık doğuyor
 - **Adım:** 2 · **Önem:** Görüş
 - **Yer:** `pdks` şemasının varsayılan yetkileri (`pg_default_acl`)
-- **Ne oldu:** `pdks` için tanımlı bir varsayılan yetki yok; Supabase'in varsayılanları yalnızca `public` şemasında. PostgreSQL'in kendi kuralıyla yeni bir fonksiyon PUBLIC'e, dolayısıyla `anon` ve `authenticated`'a açık doğuyor. Bugün güvenli olmasının nedeni her migration'ın sonunda `revoke … from public, anon` yazılması. Bunu `gecici_kart_ve_paylasim_testi` içindeki "pdks fonksiyonlarının hiçbiri herkese (PUBLIC) açık değil" kontrolü denetliyor.
+- **Ne oldu:** `pdks` için tanımlı bir varsayılan yetki yok; Supabase'in varsayılanları yalnızca `public` şemasında. PostgreSQL'in kendi kuralıyla yeni bir fonksiyon PUBLIC'e, dolayısıyla `anon` ve `authenticated`'a açık doğuyor. Bugün güvenli olmasının nedeni her migration'ın sonunda `revoke … from public, anon` yazılması. Bunu `gecici_kart_testi` içindeki "pdks fonksiyonlarının hiçbiri herkese (PUBLIC) açık değil" kontrolü denetliyor.
 - **Ne olmalıydı:** Kural migration yazanın dikkatine kalmamalı. Şema düzeyinde "yeni fonksiyon kapalı doğsun" ayarı olmalı.
 - **Kanıt:** `scratch/a2_varsayilan.sql` (sonda ROLLBACK):
   ```
@@ -1303,7 +1298,6 @@ Hepsi tek işlem ve sonda `ROLLBACK`. Not: test sırasında Docker kapalıydı; 
 | S8 | eski kart iptal_kart işaretli | iptal_kart, uyarı iptal_kart_okutma=1 | ✅ |
 | S9 | iade_edilmedi + cakisma | iade_edilmedi=1 cakisma=1 | ✅ |
 | S10 | arıza şüphesi; girişler kapı kaydıyla | arıza=1, uyarı=1, 19 Kas Bobinaj V1 girişleri: kanit,kanit,kanit | ✅ |
-| S11 | kart_paylasim_suphesi 2002–2003 | Kart paylaşımı şüphesi: 2002 (Kemal Aslan) ve 2003 (Murat Polat) kartları 11.2026 ayında 5 farklı günde 5 saniye içinde arka arkaya okutuldu. Ceza değ… | ✅ |
 | S12 | tek iş günü 16 Kas | giriş 16.11 21:48, çıkış 17.11 06:10, durum=tamam | ✅ |
 | S13 | gün işlenmez; 1597 gün kaydı | gün=yok, plan=bekliyor, toplam=1597 | ✅ |
 | S14 | geç 35 dk, erken 40 dk | geç=35 erken=40 | ✅ |
@@ -1468,7 +1462,7 @@ Hepsi tek işlem ve sonda `ROLLBACK`. Not: test sırasında Docker kapalıydı; 
 
 ### Denemediklerim
 - **pg_cron'un kendisi:** zamanlamanın gerçekten 03:30 UTC'de çalışması. Yerelde cron işinin varlığına ve komutuna bakmadım; komutun `gece_isi_calistir`'ı `postgres` ile çağırdığını varsaydım. Canlıda cron kaldırılacağı için (`docs/canli_kurulum.md`) demo açısından önemsiz.
-- **Kart paylaşımı, geçici kart ve İSG kontrollerinin büyük ölçekte süresi:** yalnızca toplam gece işi süresi ölçüldü.
+- **Geçici kart ve İSG kontrollerinin büyük ölçekte süresi:** yalnızca toplam gece işi süresi ölçüldü.
 - **Gece işinin eş zamanlı iki çağrısı:** `pg_advisory_xact_lock` var, denenmedi.
 - **Resmi tatil arifesi (yarım gün):** seed'de Kasım'da yok; Adım 6'da. → Adım 6'da denendi (T-28).
 
@@ -1983,7 +1977,7 @@ Okunan fonksiyonlar: `soru_cevapla`, `soru_ik_karari`, `kayit_duzelt`, `duzeltme
 - **Adım:** 7 · **Önem:** Görüş
 - **Yer:** `pdks.soru_cevapla` → `saat_yaz` → `duzeltme_uygula` (`p_aleyhine` yalnızca devamsızlıkta true)
 - **Ne oldu:** GY2'de amir girişi 08:20 yazdı (geç kalma 20 dk). CY2'de çıkışı 16:00 yazdı (erken çıkış 60 dk). İki düzeltme de `calisan_aleyhine = false`.
-- **Ne olmalıydı:** CLAUDE.md'de amire yasak olan aleyhe kararlar devamsızlık, itiraz reddi ve kart paylaşımı; saat bu listede yok. Ama geç kalma ya da eksik çalışma doğuran bir saat, çalışan aleyhine bir değişikliktir. İK'nın bu düzeltmeleri süzebilmesi için işaretlenmeli (ya da bilinçli tercih olarak belgeye yazılmalı).
+- **Ne olmalıydı:** CLAUDE.md'de amire yasak olan aleyhe kararlar devamsızlık ve itiraz reddi; saat bu listede yok. Ama geç kalma ya da eksik çalışma doğuran bir saat, çalışan aleyhine bir değişikliktir. İK'nın bu düzeltmeleri süzebilmesi için işaretlenmeli (ya da bilinçli tercih olarak belgeye yazılmalı).
 - **Kanıt:** `GY2|… 08:20–17:00 · 460 dk|… (giris_zamani=…08:20/amir)`. Satırda `/aleyhe` yok; DV1'de İK'nın devamsızlığı `/aleyhe` olarak görünüyor.
 - **Sade dille:** Amir "geldi ama 08:20'de geldi" dediğinde çalışan geç kalmış sayılıyor. Sistem bunu "çalışan aleyhine" diye işaretlemediği için İK aleyhe düzeltmeleri listelerken bunu görmez.
 - **Öneri:** Adım 14'te karar. Planlı saatten kötü sonuç doğuran amir saatleri için `p_aleyhine => true` (ve İK'ya bildirim). Ya da "amirin saat beyanı aleyhe sayılmaz" diye belgeye yazmak.
@@ -2127,7 +2121,6 @@ Okunan fonksiyonlar: `soru_cevapla`, `soru_ik_karari`, `kayit_duzelt`, `duzeltme
   | `v_isg_durum` (görünüm) | `gecerlilik_bitis < CURRENT_DATE` (+ `isg_uyari_gun`) | İSG belgesi doldu / doluyor | **Evet** |
   | `kart.verilis_tarihi` (varsayılan) | `DEFAULT CURRENT_DATE` | Kartın veriliş tarihi | **Evet** |
   | `isten_cikis_gir` | `(now() at time zone 'Europe/Istanbul')::date` | Bugünün tarihi | Hayır, doğru yazılmış örnek |
-  | `kart_paylasim_kontrol` | `(okutma_zamani at time zone 'Europe/Istanbul')::date` | Okutmanın günü | Hayır, doğru |
   | `pdks_verisi_tam_mi` | `(p_bas at time zone 'Europe/Istanbul')::date` | Pencerenin kapsadığı günler | Hayır, doğru |
   | `ay_kilitle`, `duzeltme_hazirla`, `gece_araligi`, `gece_isi_tetikle`, `gun_kodlari_hesapla`, `hedef_donem`, `puantaj_yaz` | `date_trunc('month', <tarih>)::date`, `generate_series(...)::date` vb. | Bir tarihten ay başı / ay sonu / gün listesi türetme | Hayır (tarihten tarihe) |
 
@@ -2680,7 +2673,7 @@ Yeniden görülen eski bulgular: T-16 (talep eden = onaylayan, 0 dk ve mükerrer
 
 ---
 
-## Adım 10 — Kart, geçici kart, kart paylaşımı, İSG (22 Kasım 2026)
+## Adım 10 — Kart, geçici kart, İSG (22 Kasım 2026)
 
 > Adım 10 atlanmıştı; Adım 11'den sonra yapıldı. Bulgu numaraları bu yüzden Adım 11'inkilerden (T-65…T-75) ve sonradan eklenenlerden (T-76…T-80) sonra geliyor.
 
@@ -2690,7 +2683,7 @@ Yeniden görülen eski bulgular: T-16 (talep eden = onaylayan, 0 dk ve mükerrer
 
 | Betik | Ne sınıyor |
 |---|---|
-| `scratch/a10_kart_isg.sql`, `_sonuc.txt` | 162 çağrı: asıl kart, geçici kart (şimdiki saatle RPC ve Ekim'e yazılan zaman senaryoları), görevler ayrılığı, 6 rol × 8 fonksiyon yetki matrisi, kart paylaşımı eşiği, İSG belgesi ve bölge yetkisi, ileri tarihli zimmet, plansız Cumartesi ve admin görünümü (T-79, T-80 kanıtı) |
+| `scratch/a10_kart_isg.sql`, `_sonuc.txt` | 162 çağrı: asıl kart, geçici kart (şimdiki saatle RPC ve Ekim'e yazılan zaman senaryoları), görevler ayrılığı, 6 rol × 8 fonksiyon yetki matrisi, İSG belgesi ve bölge yetkisi, ileri tarihli zimmet, plansız Cumartesi ve admin görünümü (T-79, T-80 kanıtı) |
 | `scratch/a10_kod/hepsi.sql` | Okunan 21 fonksiyonun ve `v_isg_durum`'un son sürümü |
 
 **Kurulum:** Tek işlem, sonda `ROLLBACK`. Departmanlar "S10 Mavi" ve "S10 Beyaz" (amiri montaj.amiri). Geçici kart RPC'si zimmeti her zaman o anın saatiyle yazdığı için (`clock_timestamp()`), saatli senaryolar (Z1–Z7) `postgres` ile `gecici_kart_zimmet`'e yazıldı; tetikleyiciler ve kontroller aynen çalıştı. Bunun için 4 test geçici kartı (GK-T1…T4) eklendi: seed kartlarının Kasım'da zimmeti olduğu için Ekim'e açık zimmet yazılamıyor (bkz. T-83). Eski kartla okutma için 23.11 kullanıldı (kart iptali "şimdi" olduğu için). Kanıtlardaki `#n` = `a10_kart_isg_sonuc.txt`'deki çağrı numarası.
@@ -2725,12 +2718,6 @@ Yeniden görülen eski bulgular: T-16 (talep eden = onaylayan, 0 dk ve mükerrer
 | 24 | İleri tarihli zimmet (sistem yolu) | `postgres`: GK-T1 → F, 31.12.2026 | Ret | **Kabul** (#155). Sonra GK-T1 bugün kimseye verilemiyor, F'ye bugün başka kart verilemiyor; mesaj "31.12.2026 08:00'de verilmiş" diyor (#156–157). GK-T1'in bugünkü okutması kimseye yazılmıyor (#162) | ❌ T-84 |
 | 25 | İade tarihi tutarsız (sistem yolu) | İade verilişten önce; iade 2027'de | Ret | Önce: ham `range lower bound …` (#158). 2027: **kabul** (#159) | ❌ T-84 |
 | 26 | Veren güvenlik / İK değil (sistem yolu) | veren montaj.amiri | Ret | "Geçici kartı yalnızca güvenlik ya da İK verebilir." (#160) | ✅ |
-| 27 | Kart paylaşımı, eşikte | PA/PB: 5 gün, 5 sn arayla (giriş ve çıkış) | Uyarı | Uyarı: "5 farklı günde 5 saniye içinde" (#133) | ✅ |
-| 28 | Kart paylaşımı, eşik + 1 sn | QA/QB: 5 gün, 6 sn | Uyarı yok | Yok (#133) | ✅ |
-| 29 | Kart paylaşımı, gün eşiğinin altı | RA/RB: 4 gün 2 sn, 5. gün 2 dk | Uyarı yok | Yok (#133) | ✅ |
-| 30 | Paylaşım uyarısını kim görür | 6 rol | İK (ve yönetici) | İK 2, yönetici 2; amir, güvenlik, İSG, admin 0 (#135–140) | ✅ |
-| 31 | Paylaşım kararı kimde | `uyari_goruldu` 6 rol | Yalnızca İK | 5/5 "yetkiniz yok"; İK OK (#141–146) | ✅ |
-| 32 | Kararın güne etkisi | İK "görüldü" dedikten sonra PB'nin günleri | Bir karar kaydı ve sonucu | Karar alanı yok (yalnızca `goruldu`); PB'nin 5 günü `tamam` kaldı; karar fonksiyonu yok (#147–148) | ❌ T-81 |
 | 33 | İSG: belge yok | I1 | Uyarı, kapı kilitlenmez | 2 uyarı `isg_belgesi_yok`, "Kapı kilitlenmedi"; gün `tamam` (#113, #118) | ✅ |
 | 34 | İSG: süresi dolmuş | I2 eğitim 01.10; I5 eğitim 12.10 | Uyarı | `isg_belgesi_suresi_dolmus` (#114, #117) | ✅ |
 | 35 | İSG: bitiş günü sınırı | I3 muayene bitiş 13.10 | 13.10 geçerli, 14.10 dolmuş | 13.10 `doluyor`, 14.10 `dolmus` (#115) | ✅ |
@@ -2761,31 +2748,12 @@ Yeniden görülen eski bulgular: T-16 (talep eden = onaylayan, 0 dk ve mükerrer
 - **`gecici_kart_zimmet_kontrol`:** Veren / iade alan rolü, kartın durumu, silme yasağı, değiştirilemezlik ve aralık çakışması (aynı kart ya da aynı çalışan) denetleniyor; mesajlar Türkçe ve isimli. Veriliş / iade zamanının "şimdi"den ileri olup olmadığı ve iadenin verilişten sonra olup olmadığı denetlenmiyor (T-84). Olmayan kartta `durum` boş geldiği için kontrol atlanıyor, ham FK hatasına düşüyor.
 - **`okutma_sahibi`:** Önce asıl kart (durumuna bakmadan), sonra zimmet aralığı. Asıl kartın iptal sonrası okutmasını `gece_isi_isaretle` ayırıyor.
 - **`gecici_kart_kontrol`:** 4 uyarı (asıl kart da okutuldu, zimmetsiz okutma, iade edilmedi, sık unutma); hepsi çalıştı.
-- **`kart_paylasim_kontrol`:** Okuyucu başına zaman sırasıyla ardışık iki farklı kişi, `≤ kart_paylasim_sn`, ayda `≥ kart_paylasim_gun` farklı gün. Uyarı çiftin yalnızca birine (`least`) bağlanıyor. Sonucu yalnızca uyarı; karar fonksiyonu yok (T-81).
 - **`isg_kontrol`:** Yalnızca mavi yaka; geçerli okutması olan herkes (bölgeye bakmadan). Belge "en son girilen" (`order by id desc`), en geç biten değil (T-87). Uyarı tekilliği belge başına; aynı belgeyle her gün okutma bir kez uyarılıyor.
 - **`isg_belge_gir` / `isg_belge_kontrol`:** Yalnızca İSG, çalışan aktif olmalı, tür ve boş tarih denetleniyor; tarih aralığı yok. Belge değiştirilemez ve silinemez.
 - **`bolge_kontrol` / `bolge_yetkisi_*`:** Departman düzeyinde yetki; ham okutma ve kapı kanıtı birlikte. İz tetikleyicisi verme ve kaldırmayı yapan kişiyle yazıyor.
 - **`v_isg_durum`:** `CURRENT_DATE` (T-45 notu); bütün departmanları gösteriyor, uyarı ise yalnızca mavi yakaya.
 
 ### Bulgular
-
-### T-81 · Kart paylaşımı şüphesinde karar verilemiyor; uyarı yalnızca "görüldü" olarak işaretleniyor, çalışanın günü değişmiyor
-- **Adım:** 10 · **Önem:** Orta
-- **Yer:** `pdks.kart_paylasim_kontrol` (uyarı üretir), `pdks.uyari_goruldu` (tek işlem). `uyari` tablosunda karar / sonuç alanı yok.
-- **Ne oldu:**
-  - PA ve PB'nin kartları 5 gün boyunca aynı okuyucuda 5 sn arayla okutuldu. Uyarı doğru üretildi (eşik ve sınırlar doğru, 6 sn ve 4 gün uyarı üretmedi).
-  - Uyarı yalnızca PA'ya bağlı. Hangi günler, hangi saatler ve hangi okuyucu olduğu mesajda yok.
-  - İK'nın yapabildiği tek şey `uyari_goruldu`. Sonrasında uyarıda yalnızca `goruldu = true, goren = ik.uzmani` var; "paylaşım doğrulandı / yanlış alarm" gibi bir karar ya da gerekçe yok. PB'nin 5 günü `tamam` kaldı.
-  - Karar yalnızca İK'da (diğer 5 rol reddedildi): bu kısım doğru.
-- **Ne olmalıydı:** Planın beklentisi "karar yalnızca İK'da". Karar verilebilmesi için (a) uyarının hangi okutmalardan çıktığını göstermesi, (b) İK'nın "paylaşım var / yok" kararını gerekçesiyle kaydedebilmesi, (c) "var" kararında ilgili günlerin İK'nın önüne düzeltme için gelmesi gerekir (çalışan aleyhine karar İK'da, KVKK m.11).
-- **Kanıt:** #133 `[S10PA] Kart paylaşımı şüphesi: S10PA … ve S10PB … kartları 10.2026 ayında 5 farklı günde 5 saniye içinde arka arkaya okutuldu. Ceza değildir; İK incelemeli.` · #141–146 5 rol "yetkiniz yok", İK OK · #147 `true goren=ik.uzmani@example.com | uyari sütunları: id,tur,calisan_id,okuyucu_id,mesaj,olusturma_zamani,goruldu,goren_id,gorulme_zamani,tekillik_anahtari | PB: 12.10 tamam …; 16.10 tamam` · #148 `paylas` adlı tek fonksiyon `kart_paylasim_kontrol`.
-- **Sade dille:** Sistem "bu iki kişi birbirinin kartını basıyor olabilir" diye İK'yı uyarıyor, ama İK'nın elinde yalnızca "okudum" düğmesi var. Hangi günler olduğunu bulmak için İK'nın okutmaları tek tek araması gerekir; vardığı kararı da sistemde bir yere yazamaz. Gerçekten paylaşım varsa, gelmeyen kişinin günleri "çalıştı" olarak puantaja gitmeye devam eder.
-- **Öneri:** `kart_paylasim_inceleme` tablosu (çift, ay, günler, karar `var`/`yok`, gerekçe, karar veren) ya da uyarıya karar alanları; mesajda günler ve saatler; "var" kararında ilgili günler için `kayit_duzelt` listesi (otomatik devamsızlık yok, karar İK'da). Kalıcı test: yalnızca İK karar verir; karar gerekçesiz kaydedilmez.
-- **Durum:** ✅ Düzeltildi (veritabanı PR #101, ekran PR #103). Migration `20261231130000_paylasim_karari.sql`, test `paylasim_karari_testi.sql` (18 test).
-  - Karar (Yusuf, B seçeneği): karar uyarının üstünde (ayrı tablo yok). Uyarı mesajı günleri, saati ve okuyucuyu yazar (en çok 10 gün); `uyari.ayrinti`'de diğer çalışan ve gün listesi. Karar verilene kadar yeni günler aynı uyarıya eklenir.
-  - `pdks.kart_paylasim_karar(uyari, paylasim_var, gerekce)`: yalnızca İK, gerekçe ≥ 10 karakter, şüpheli çiftteki iki çalışan da karar veremez, karar bir kez verilir ve değiştirilemez; uyarı görüldü sayılır.
-  - "Paylaşım var" kararı gün kaydına dokunmaz (KVKK m.11): sonuç düzeltilecek günleri listeler, devamsızlık kendiliğinden yazılmaz; İK günleri çalışan kaydından elle düzeltir.
-  - Ekran (Gökalp, #103): Uyarılar'da "Karar ver" penceresi; verilen karar ve gerekçe uyarıda görünür.
 
 ### T-82 · İK kendine asıl kart tanımlayabiliyor; kartı kimin tanımladığı hiçbir yerde yazmıyor
 - **Adım:** 10 · **Önem:** Orta
@@ -2890,14 +2858,13 @@ Kod okunarak değerlendirildi, gece penceresinde çalıştırılmadı. Ayrıntı
 İşten çıkmış çalışana geçici kart (#40) ve asıl kart (#41) yine verilebildi; İSG belgesi ise reddedildi (#42: `isg_belge_gir` çalışanın aktif olmasını şart koşuyor). Yani üç kart / belge fonksiyonundan yalnızca biri çıkışı biliyor. T-68'in önerisi (ortak "çalışan aktif ve çalışma tarihleri içinde" kontrolü) `gecici_kart_ver` ve `kart_tanimla` için de geçerli; asıl kartta bu, çıkmış kişinin fabrikaya girebilmesi demek.
 
 ### Bulgular önem sırasıyla
-1. **T-81** · Orta · Kart paylaşımı şüphesinde karar verilemiyor; gün değişmiyor.
-2. **T-82** · Orta · İK kendine kart tanımlayabiliyor; tanımlayan yazılmıyor.
-3. **T-83** · Düşük · Zimmet yalnızca "şu an"; geç girilen zimmetin ilk okutması kayboluyor, unutulan zimmet yazılamıyor.
-4. **T-84** · Düşük · Sistem yolunda ileri tarihli zimmet / iade kabul; kart kilitleniyor.
-5. **T-85** · Düşük · Geçici kart kayıp yapılamıyor.
-6. **T-87** · Düşük · İSG'de son girilen belge geçerli; tarih aralığı yok.
-7. **T-86** · Düşük · Ham / yanıltıcı mesajlar; iptal nedeni boş geçilebiliyor.
-8. **T-88** · Görüş · İSG uyarısı bölgeye bakmıyor; riskli bölgeye giriş ayrıca işaretlenmiyor (onaydan sonra şüpheden alındı).
+1. **T-82** · Orta · İK kendine kart tanımlayabiliyor; tanımlayan yazılmıyor.
+2. **T-83** · Düşük · Zimmet yalnızca "şu an"; geç girilen zimmetin ilk okutması kayboluyor, unutulan zimmet yazılamıyor.
+3. **T-84** · Düşük · Sistem yolunda ileri tarihli zimmet / iade kabul; kart kilitleniyor.
+4. **T-85** · Düşük · Geçici kart kayıp yapılamıyor.
+5. **T-87** · Düşük · İSG'de son girilen belge geçerli; tarih aralığı yok.
+6. **T-86** · Düşük · Ham / yanıltıcı mesajlar; iptal nedeni boş geçilebiliyor.
+7. **T-88** · Görüş · İSG uyarısı bölgeye bakmıyor; riskli bölgeye giriş ayrıca işaretlenmiyor (onaydan sonra şüpheden alındı).
 
 Yeniden görülen eski bulgular: T-68 (çıkmış çalışana kart ve geçici kart), T-75 (kart numarası çakışmasında ham mesaj; iptal kart numarası yeniden kullanılamıyor), T-16 (ham kısıt mesajları), T-45 (`v_isg_durum`).
 
@@ -2906,7 +2873,6 @@ Yeniden görülen eski bulgular: T-68 (çıkmış çalışana kart ve geçici ka
 - Asıl kart: aynı numara aynı anda ve farklı zamanda, iptal (ikinci kez, geçersiz ve boş neden), kart geçmişi, kartı değişen çalışanın eski kartıyla okutma, iptal kartla bütün gün.
 - Geçici kart: aynı kart iki kişiye, iki kart bir kişiye, açık seed zimmeti, olmayan kart / çalışan, iade yetkisi ve ikinci iade, doğrudan yazma, kayıp yapma.
 - Zaman senaryoları: zimmet içinde, zimmetten önce, iadeden sonra, iade edilmeyen (asıl kart da okutuldu), gece vardiyasında gece yarısını geçen zimmet (normal, erken iade, iade yok), geçmişe zimmet, ileri tarihli veriliş ve iade, iade verilişten önce, yetkisiz veren.
-- Kart paylaşımı: eşikte (5 sn, 5 gün), eşik + 1 sn, 4 gün; kim görür (6 rol), kim karar verir (6 rol), kararın güne etkisi.
 - İSG: belge yok, dolmuş, bitiş günü sınırı, beyaz yaka, aynı belgeyle iki gün, eski tarihli ikinci kayıt, tarih aralığı, tür / boş / çıkmış çalışan, kim girer (6 rol + doğrudan), `v_isg_durum`'u kim görür.
 - Bölge: yetkisiz giriş, yetki sonrası giriş, ver / ikinci kez ver / kaldır / olmayanı kaldır ve iz, kim verir (6 rol × 2 + doğrudan).
 - Görevler ayrılığı: güvenlik (kendine kart, kendi iadesi), İK (kendine geçici kart, kendi kartını iptal, kendine kart tanımlama), İSG (kendi belgesi).
@@ -2916,8 +2882,6 @@ Yeniden görülen eski bulgular: T-68 (çıkmış çalışana kart ve geçici ka
 ### Denemediklerim
 - **Ekrandan (HTTP) çağrı:** Hepsi SQL ile rol taklidi.
 - **İki güvenlik görevlisinin aynı anda aynı kartı vermesi:** Tetikleyicide kilit yok (`for update` ya da `exclude` kısıtı değil, `select … limit 1`); eşzamanlı iki INSERT'in ikisinin de geçebileceği düşünülüyor ama denenmedi.
-- **Kart paylaşımında ay sınırı ve mükerrer okutma:** Ayın son günleriyle sonraki ayın ilk günlerine bölünen paylaşım ve mükerrer işaretli okutmanın sayılmaması denenmedi (kod okundu).
-- **Kapı okuyucusundaki (kanıt) paylaşım:** `kart_paylasim_kontrol` yalnızca PDKS okuyucularına bakıyor; kapıda paylaşım denenmedi.
 - **`v_isg_durum` gece penceresi:** Yalnızca kod okundu (planın istediği gibi).
 - **Bölge yetkisinin geçmiş güne etkisi:** Yetki kaldırıldıktan sonra o güne ait eski okutmalar için gece işi yeniden çalışırsa ne olduğu.
 - **`sik_kart_unutma` uyarısı (ayda 3 geçici kart):** Bu adımda denenmedi.
@@ -2925,7 +2889,6 @@ Yeniden görülen eski bulgular: T-68 (çıkmış çalışana kart ve geçici ka
 ### Şüpheler
 - **Aynı belgeyle her gün okutma yalnızca bir kez uyarılıyor:** `isg_dolmus:<belge_id>` tekilliği yüzünden, eğitimi dolmuş biri aylarca çalışsa da tek uyarı çıkıyor. İK uyarıyı "görüldü" yaptıktan sonra hatırlatma yok. Bilinçli olabilir (uyarı yorgunluğu), belgede yazmıyor.
 - **İSG uyarısı bölgeye bakmıyor:** → T-88 olarak bulgulara alındı. Belgesi dolmuş biri sıradan PDKS'de okutsa da yüksek gerilim laboratuvarına girse de aynı uyarı çıkıyor. Riskli bölgeye girişin ayrıca işaretlenmesi beklenebilir.
-- **Paylaşım uyarısı yalnızca çiftin birine bağlı:** `calisan_id = least(a, b)`. Çalışan bazlı uyarı listesinde (ör. PB'nin sayfası) uyarı görünmeyebilir.
 - **Eski kartla gelen çalışanın günü sorulu kalıyor:** Doğru davranış (iptal kart sayılmaz), ama amire giden soru "giriş yok"; uyarıdaki "iptal kartla okuttu" bilgisi soruya eklenmiyor. Amir "geldi" derse gün düzeliyor; amirin bunu bilmesi kolaylaşabilir.
 - **Bölge yetkisini veren İSG uzmanı kendi departmanına da yetki verebilir:** Departman düzeyinde olduğu için görevler ayrılığı kapsamına girmiyor; bilinçli kabul edilebilir.
 
@@ -2994,7 +2957,7 @@ Yeniden görülen eski bulgular: T-68 (çıkmış çalışana kart ve geçici ka
 | 43 | Kullanıcı değişikliğinin izi | geçmiş tablosu, sütunlar | İz | Yok (G#157–158), T-33 ile aynı | ❌ T-33 |
 | 44 | Ayar: negatif, boş, olmayan ad | −1, null, `yok_boyle_ayar` | Ret | 3/3 Türkçe ret (E#1–3) | ✅ |
 | 45 | Ayar: metin, ondalık, int taşması | 'abc', 10.5, 2147483648 | Ret | Ret, ama ham İngilizce (`invalid input syntax`, `function … does not exist`) (E#16–19). '12' metni kabul (E#17) | ✅ (mesaj ham, T-16) |
-| 46 | Ayar: aşırı büyük / anlamsız | tolerans 100000 ve 2147483647, günlük 1440, yıllık 60000, gece sınırı 0, bayrak 7, yüzde 500, mola sınırları tersine, uzun mola 0, eskalasyon 0, paylaşım 0 sn | Ret | **13/13 kabul** (E#5–15, #20) | ❌ T-74 |
+| 46 | Ayar: aşırı büyük / anlamsız | tolerans 100000 ve 2147483647, günlük 1440, yıllık 60000, gece sınırı 0, bayrak 7, yüzde 500, mola sınırları tersine, uzun mola 0, eskalasyon 0 | Ret | **12/12 kabul** (E#5–15, #20) | ❌ T-74 |
 | 47 | Aşırı ayarın etkisi | tolerans 100000, mola_uzun 0 iken 08:00 vardiyasına 10:30 giriş | — | Geç kalma 0 (tolerans 10 iken aynı gün 150) (E#26, G#182) | ❌ T-74 |
 | 48 | Ayar geri alınınca | tolerans 10'a döndü | İşlenmiş gün düzelir ya da uyarı | Gün geç kalma 0 ile kaldı (E#29) | ❌ T-74 |
 | 49 | `ayar_gecmisi` | 13 değişiklik; İK dener; doğrudan `UPDATE` / `DELETE` | İz yazılır, değişmez | 13 satır, eski → yeni, yapan admin; İK ret; `permission denied`; postgres da silemiyor ve değiştiremiyor (E#22–24, G#177–180) | ✅ |
@@ -3155,7 +3118,7 @@ Yeniden görülen eski bulgular: T-68 (çıkmış çalışana kart ve geçici ka
   - Yasal sınırlar: `gunluk_azami_calisma_dk` 660 → 1440 (İş Kanunu m.63: 11 saat), `fm_yillik_sinir_dk` 16200 → 60000 (m.41: 270 saat), `gece_calisma_sinir_dk` 450 → 0.
   - Puantaj: `gec_kalma_tolerans_dk` 100000 ve 2147483647, `mola_uzun_dk` 0, `mola_kisa_sinir_dk` 600 (orta sınırdan büyük).
   - Bayrak ve yüzde: `cumartesi_hafta_sonu` 7, `fm_yaklasma_uyari_yuzde` 500.
-  - Diğer: `soru_eskalasyon_gun` 0, `kart_paylasim_sn` 0.
+  - Diğer: `soru_eskalasyon_gun` 0.
   - Etki: tolerans 100000 iken 08:00 vardiyasına 10:30'da gelen T1'in geç kalması **0**. Aynı gün tolerans 10 iken 150 dk. Ayar 10'a geri alınınca işlenmiş gün 0'da kaldı.
 - **Ne olmalıydı:** Her ayarın bir aralığı olmalı (ör. tolerans 0–60, bayrak 0/1, yüzde 1–100, mola sınırları sıralı). Yasal üst sınırlar (660, 16200, 450) yasa değerinin üstüne çıkamamalı. Reddedilen metin ve ondalık değerler de Türkçe mesajla dönmeli (bugün ham İngilizce).
 - **Kanıt:** E#5–15, #20 hepsi `OK` · E#23 `ayar_gecmisi … gunluk_azami_calisma_dk 660→1440 (sistem.yoneticisi@example.com); fm_yillik_sinir_dk 16200→60000 …` · E#26 `T1 21.10: … giriş 10:30, tolerans 100000 → tamam gec=0` · G#182 aynı gün tolerans 10: `gec=150` · E#29 geri aldıktan sonra `gec=0` · E#16, #18, #19 `invalid input syntax for type integer`, `function … does not exist`.
@@ -3290,7 +3253,6 @@ Yeniden görülen eski bulgular: T-09 (pasif kullanıcı `ayar_al`), T-16 (ham �
 | Q3 | tek saatli cevap, askıda gün (08.09, T-41) | E41 | tek saatli cevap, askıda gün (09.10, T-41) |
 | Q4 | soru açıkken İK "tamam" yaptı, hesap ✗ (09.09, T-39 Z1) | | |
 | IT1, FM1, FT1, GP1 | açık itiraz, onaysız FM, FM talebi, işlenmiş güne bekleyen plan | | |
-| PA/PB | kart paylaşımı şüphesi (T-81) | | |
 | L2 | kilitli Eylül'e düşen işten çıkış (15.09) | | |
 | F1 | 08:00–17:00; kilitten sonra düzeltmeler (22, 23, 24.09) | | |
 
@@ -3308,7 +3270,6 @@ Kanıtlardaki `#n` = `a12_puantaj_sonuc.txt`'deki çağrı numarası; `İ#n` = `
 | 6 | Engel: açık soru + açık itiraz | EQ1, EI1 | Zorlamadan geçilmez | "açık soru veya itirazı olan 2 gün" → 1 → kilit (#67–72) | ✅ |
 | 7 | Engel: eskale soru (T-39) | Q2 07.09 üst amirde | Zorlamadan geçilmez | Açık sorulu gün sayısına giriyor; zorla geçti (#8, #12) | ✅ |
 | 8 | Bekleyen FM talebi (T-63) | FT1, ET1 | Engel ya da uyarı | Engel değil, özette yok; kilitten sonra karar verilemiyor: "kilitli bir döneme ait; fazla mesai planı değişmez" (#33); ET1 sonsuza kadar `talep` (#80) | ❌ T-63 (yeniden doğrulandı) |
-| 9 | Kararı verilmemiş kart paylaşımı (T-81) | PA/PB + Eylül'de 73 görülmemiş paylaşım uyarısı | Engel ya da uyarı | Engel değil, özette yok (#8, #30) | ❌ T-81 (yeniden doğrulandı) |
 | 10 | Engeller tek tek mi bildiriliyor | Ekim, 7 deneme | Hepsi birden | Her denemede yalnızca ilk engel; 7 kilit denemesi gerekti (#54–72) | ⚠️ T-96 |
 | 11 | Zorlamadan kilit | Ekim, bütün engeller kapandıktan sonra | Kilit; özet doğru | Kilitlendi; `zorla_gecilen` hepsi 0, `kodsuz_gun: 1` (E41, T-41) (#72) | ✅ özet / ❌ T-90 |
 | 12 | Zorla kilit özeti | Eylül | Sayılar gerçekte kalanla aynı | Özet 6 açık sorulu gün / 1 itiraz / 1 FM / 1 plan / 7 kodsuz; bağımsız sayım 6 / 1 / 1 / 1 / 7 (#8, #12, #15) | ✅ |
@@ -3349,7 +3310,7 @@ Kanıtlardaki `#n` = `a12_puantaj_sonuc.txt`'deki çağrı numarası; `İ#n` = `
 - **`ay_kilitle`:** Sırayla: hesaplanmamış günleri hesapla; işlenmemiş planlı gün (zorla geçilmez); işlenmiş güne bekleyen plan ve onaysız FM (zorla geçilir); açık soru / itiraz (`donem_kilitle`'de, zorla geçilir); puantaj; kodsuz gün sayımı.
   - Ayın bitip bitmediğine bakmıyor (T-89).
   - Kodsuz günü engel saymıyor, yalnızca sayıyor (T-90).
-  - FM talebine (T-63) ve paylaşım şüphesine (T-81) bakmıyor.
+  - FM talebine (T-63) bakmıyor.
   - Engelleri tek tek `raise` ediyor (T-96).
   - Döndürdüğü özet hiçbir yere yazılmıyor (T-92).
 - **`donem_kilitle` / `donem_kontrol`:** Kilitli dönem değiştirilemez ve silinemez, kilidi yalnızca İK koyar; doğru.
@@ -3517,8 +3478,7 @@ Kanıtlardaki `#n` = `a12_puantaj_sonuc.txt`'deki çağrı numarası; `İ#n` = `
 | E8 | `v_esnek_mesai` = elle | 4 çalışan: hedef gün, hedef dk, gerçekleşen, fark, bekleyen | Birebir | 0 fark (ör. 6002: hedef 21 gün / 10080 dk, gerçekleşen 9928, fark −152) (Ek#22) | ✅ |
 | E9 | `v_esnek_mesai` = `v_puantaj_canli` | `esnek_hedef_dk`, `esnek_fark_dk` | Aynı | 0 fark (Ek#23) | ✅ |
 | E10 | `v_esnek_mesai`'yi kim görüyor | 8 rol | Esnek çalışanın amiri, yönetici, İK | arge.amiri 2 (kendi), satış çalışanlarını yalnızca yönetici ve İK görüyor; montaj, bobinaj, güvenlik, İSG, admin 0 (Ek#25–33) | ✅ |
-| E11 | Saniyesiz okutma zamanı | `dosya_yukle` ile `07:55+03:00` (saniyesiz) | Kabul ya da ret, bilinçli | Kabul; `07:55:00` olarak yazıldı (Ek#34–41) | ⚠️ T-99 |
-| E12 | Saniyesiz okutma ve kart paylaşımı | SA ve SB 5 gün aynı dakikada, saniyesiz. SC ve SD aynı dakikada, saniyeli, 30 sn arayla | Paylaşım uyarısı yok | SA/SB: **"5 farklı günde 5 saniye içinde"** uyarısı; SC/SD: uyarı yok (Ek#43) | ❌ T-99 |
+| E11 | Saniyesiz okutma zamanı | `dosya_yukle` ile `07:55+03:00` (saniyesiz) | Kabul ya da ret, bilinçli | Kabul; `07:55:00` olarak yazıldı (Ek#34–41) | ✅ |
 | E13 | Kilitten sonra ayar değişince fark | H1 22.09 giriş 08:05 (tolerans 10 → geç 0), Eylül kilitlendi. Admin toleransı 0 yaptı; İK girişi 08:12 olarak düzeltti; Ekim kilitlendi | Geç kalma 12 dk (eski kuralla da yeni kuralla da) | Ekim fark satırı: geç **+7**, çalışma −7. Kilit + fark = geç **7** dk. `gun_katkisi`'nın "önce" değeri bugünkü ayarla geç 5 (Ek#47–54) | ❌ T-100 |
 
 **Üst amir görünümü (Görüş, bulgu değil):** uretim.muduru 7 departmanın üst amiri, ama yönetici panelinde yalnızca amiri olduğu İdari İşler'i görüyor (Ek#11). RLS'e göre doğru (`oturum_departmanlari` yalnızca `amir_id` / `vekil_amir_id`). Üst amirin bağlı departmanları görmesi isteniyorsa bilinçli bir karar gerekir.
@@ -3535,17 +3495,6 @@ Kanıtlardaki `#n` = `a12_puantaj_sonuc.txt`'deki çağrı numarası; `İ#n` = `
 - **Sade dille:** Montaj amiri panelde "2 açık soru" görüyor, fabrika müdürü aynı departman için "3" görüyor. Amir, üst amire giden sorunun hâlâ açık olduğunu panelden anlayamıyor. Vekil amir de vekili olduğu departmanda hiç açık soru yokmuş gibi görüyor (T-43 ile aynı kök).
 - **Öneri:** `acik_soru` alt sorgusu bir `security definer` yardımcı fonksiyonla (yalnızca sayı döner, satır göstermez) departmanın bütün açık sorularını saysın; ya da sütun ikiye ayrılsın: "departmanda açık" ve "bana atanmış".
 - **Karar:** Bilinçli tercih. Panelde amir yetkisi dahilindeki açık soruları, İK ve yönetici departmanın bütün açık sorularını görür; soruların takibi İK'nın sorumluluğundadır.
-- **Durum:** ✅ Sınırlılık olarak kabul edildi (karar yukarıda; bkz. Bilinen sınırlılıklar).
-
-### T-99 · Saniyesiz okutma zamanı kabul ediliyor; dosya saniyesiz gelirse aynı dakikada okutan herkes "kart paylaşımı şüphesi"ne düşüyor
-- **Adım:** 12 (ek; Adım 12 şüphesinden) · **Önem:** Orta
-- **Yer:** `pdks.dosya_yukle`: zaman deseni `HH:MM(:SS)?` (saniye isteğe bağlı); `pdks.kart_paylasim_kontrol`: aynı okuyucuda ardışık iki farklı kart arasındaki süre `≤ kart_paylasim_sn` (5 sn).
-- **Ne oldu:** SA ve SB 5 gün boyunca aynı okuyucuda aynı dakikada okuttu, dosyada saniye yok. İkisi de `07:55:00` olarak yazıldı; aralarındaki süre 0 sn sayıldı ve "5 farklı günde 5 saniye içinde" uyarısı çıktı. Aynı dakikada ama saniyeli, 30 sn arayla okutan SC ve SD için uyarı çıkmadı. Günlerin kendisi doğru hesaplandı.
-- **Ne olmalıydı:** Paylaşım kontrolü dakika hassasiyetli veriyle çalışamaz. Ya dosya saniyeli olmak zorunda olmalı (deseni zorunlu saniye), ya da dosyanın hassasiyeti (ör. `aktarim.saniyeli`) kaydedilip saniyesiz dosyada paylaşım kontrolü atlanmalı ve bu İK'ya söylenmeli.
-- **Kanıt:** Ek#34–40 `dosya_yukle … OK` (saniyesiz satırlar) · Ek#41 `07:55:00, 17:05:00` · Ek#43 `Kart paylaşımı şüphesi: S12SA … ve S12SB … 5 farklı günde 5 saniye içinde …` · SC/SD için uyarı yok · Adım 12'de aynı saniyede okutan 17 kişiden 73 uyarı (#8).
-- **Sade dille:** Fabrikanın PDKS cihazı dosyayı saniyesiz verirse, vardiya başında aynı dakikada kart okutan yüzlerce işçi sistemin gözünde "aynı anda" okutmuş olur. Her ay her gün yan yana gelen çiftler için "kart paylaşımı şüphesi" çıkar. İK bu yanlış alarmlarda boğulur, gerçek paylaşımı gözden kaçırır. Kararın kaydedilememesi (T-81) bunu daha da kötüleştiriyor.
-- **Öneri:** Önce gerçek PDKS çıktısının biçimi öğrenilsin (Atlas Trafo BT'si). Saniyeli ise `dosya_yukle`'de saniye zorunlu olsun; saniyesizse kart paylaşımı kontrolü bu dosyalar için kapatılsın ve İK ekranında "dosya dakika hassasiyetinde; paylaşım kontrolü yapılamıyor" yazsın. Kalıcı test: saniyesiz dosya reddedilir (ya da paylaşım uyarısı üretmez).
-- **Karar:** Firma bilgisine bağlı varsayım. PDKS çıktısının saniyeli olduğu kabul edilmiştir; gerçek kurulumda biçim teyit edilir, saniyesiz ise kart paylaşımı denetimi kullanılmaz.
 - **Durum:** ✅ Sınırlılık olarak kabul edildi (karar yukarıda; bkz. Bilinen sınırlılıklar).
 
 ### T-100 · Fark hesabı kilitli ayın "önce" değerini bugünkü ayarla hesaplıyor; ayar kilitten sonra değişmişse fark yanlış çıkıyor
@@ -3577,7 +3526,6 @@ Kanıtlardaki `#n` = `a12_puantaj_sonuc.txt`'deki çağrı numarası; `İ#n` = `
 - **T-39 / T-41:** Kilitte ne olduğu bu adımda görüldü. Eskale soru (Q2) zorla geçiliyor; tek saatli cevap (Q3, E41) zorla bile gerekmeden geçiyor. İkisi de kodsuz giriyor ve ERP'de görünmüyor (T-90). T-39'daki Z1 vakası (Q4) ayrıca satır / kalem çelişkisi yaratıyor (T-91).
 - **T-63:** Yeniden doğrulandı. Bekleyen FM talebi kilidi engellemiyor, özette yok; kilitten sonra karar verilemiyor (#33). Tutarsızlık: aynı kilitli ayda havuz onayı (#34) ve vardiya planı onayı (#31) kabul edilip fark olarak yazılıyor; yalnızca FM planı kararı reddediliyor.
 - **T-79:** Plansız Cumartesi puantajda HT olarak görünüyor (#28); emek kaybı ERP'ye kadar gidiyor.
-- **T-81:** Kararı verilmemiş paylaşım şüphesi kilidi engellemiyor, özette yok.
 - **T-67:** Kilitli aya düşen çıkışın fark kısmı burada sınandı: düzeltmeler Ekim'e gidiyor, ama satır oluşmuyor (T-95).
 - **T-48:** Kilitli aya izin girilebiliyor; ileri ay kilidinde de (İ#4).
 
@@ -3593,16 +3541,15 @@ Kanıtlardaki `#n` = `a12_puantaj_sonuc.txt`'deki çağrı numarası; `İ#n` = `
 9. **T-96** · Görüş · Kilit engelleri tek tek; ön kontrol yok.
 
 Ek denemelerden (onaydan sonra eklendi):
-- **T-99** · Orta · Saniyesiz okutma zamanı kabul ediliyor; aynı dakikada okutan herkes kart paylaşımı şüphesine düşüyor.
 - **T-100** · Orta · Fark hesabı kilitli ayı bugünkü ayarla yeniden hesaplıyor; ayar değişince fark yanlış (T-74 ile bağlantılı).
 - **T-98** · Düşük · Yönetici panelindeki açık soru sayısı bakan kişiye göre değişiyor.
 - **T-101** · Görüş · Kilit kodsuz günlerin listesini vermiyor.
 
-Yeniden görülen eski bulgular: T-39, T-41, T-48, T-63, T-67, T-79, T-81.
+Yeniden görülen eski bulgular: T-39, T-41, T-48, T-63, T-67, T-79.
 
 ### Denediklerim
 - 119 + 6 çağrı (`scratch/a12_puantaj_sonuc.txt`, `scratch/a12_ileri_sonuc.txt`).
-- Engeller tek tek: işlenmemiş planlı gün, işlenmemiş güne bekleyen plan (zorla da), işlenmiş güne bekleyen plan, onaysız FM, açık soru, eskale soru, açık itiraz, bekleyen FM talebi, paylaşım şüphesi, askıdaki gün.
+- Engeller tek tek: işlenmemiş planlı gün, işlenmemiş güne bekleyen plan (zorla da), işlenmiş güne bekleyen plan, onaysız FM, açık soru, eskale soru, açık itiraz, bekleyen FM talebi, askıdaki gün.
 - Zorlamadan kilit (Ekim) ve zorla kilit (Eylül, Kasım); özet ile bağımsız sayım; kodsuz gün sayısı ile gerçek kodsuz günler; zorla kilidin izi; kim kilitler (6 rol).
 - Kapsama (733 çalışan-gün; eksik ve çift kod), satır = `v_puantaj_canli`, satır = kalem; ay ortası giriş ve çıkış; plansız Cumartesi; planı olmayan izin günü.
 - Kilitli ayda: gün kaydının değişmemesi (RPC ve doğrudan), plan girişi, tek ve çift düzeltmenin farkı (elle hesapla), aynı güne başka aylara giden düzeltmeler, iki ay sonra gelen düzeltme; kilitten sonra soru cevabı, havuz onayı, plan onayı, FM talebi kararı, itiraz kararı; kilitli aya düşen çıkış.
@@ -3619,7 +3566,6 @@ Yeniden görülen eski bulgular: T-39, T-41, T-48, T-63, T-67, T-79, T-81.
 - **Saat dilimi:** `ay_kilitle` ve fark hesabında İstanbul / UTC farkı (gün sınırındaki gece vardiyası).
 
 ### Şüpheler
-- **Kart paylaşımı yanlış alarm üretebilir:** → T-99 olarak bulgulara alındı (saniyesiz dosyayla kanıtlandı). Bu adımda çalışanlar aynı okuyucuda aynı saniyede (07:55:00) okuttuğu için Eylül'de 73, Ekim'de 28 "kart paylaşımı şüphesi" çıktı (#8, #53). Benim kurduğum veri gerçekçi değil; ama `dosya_yukle` saniyesiz zamanı da kabul ediyor (`HH:MM`). Gerçek PDKS dosyası saniyesiz gelirse, aynı dakikada okutan herkes "0 sn arayla" sayılır. Vardiya başında tek okuyucunun önündeki kuyrukta sürekli yan yana duran iki işçi de 5 sn eşiğine takılabilir. Gerçek bir PDKS dosyasının zaman biçimi ve vardiya başı okutma sıklığıyla bakılmalı (T-81 ile birlikte).
 - **Fark hesabı bugünkü ayarla yapılıyor:** → T-100 olarak bulgulara alındı (kanıtlandı). `gun_katkisi`, kilitli ayın "önce" durumunu da `gun_hesabi`'nı yeniden çağırarak hesaplıyor. Kilitten sonra bir ayar (tolerans, mola) değişmişse (T-74), "önce" değeri kilit anındaki puantajla tutmayabilir; fark, düzeltmeden değil ayar değişikliğinden de pay alır.
 - **Boş geçmiş ay kilitlenebiliyor:** Ağustos 2026 (veri yok) kilitlendi. Canlıya geçişten önceki aylar için zararsız; ama yanlışlıkla kilitlenen boş bir ay, sonradan geçmiş veri aktarılmak istenirse (geç gelen dosya, T-19) fark yoluna zorlar.
 - **Kilit, gün hesabı yapılamayan günleri sessizce yeniden hesaplamayı deniyor:** → liste eksikliği T-101 olarak bulgulara alındı. `ay_kilitle`'nin ilk adımı hesaplanmamış her gün için `gun_hesapla` çağırıyor; hesaplanamayanlar sessizce kalıyor. Sonuç özetin sonundaki "kodsuz gün" sayısında görünüyor, ama hangi günler olduğu söylenmiyor (T-96 ile birlikte).
@@ -3656,7 +3602,7 @@ Yeniden görülen eski bulgular: T-39, T-41, T-48, T-63, T-67, T-79, T-81.
 | A6 | İtiraz ret | kalite.amiri → `itiraz_gir` (Gizem 20.11); ik.uzmani → `itiraz_karar(ret)` | Gün değişmez | Değişmedi; itiraz `red` (A#14, #18–19) | ✅ |
 | A7 | Havuz kararı | ik.muduru → `fazla_mesai_inceleme_karar`: Ece 150 dk onay (yazılı onay var), Merve 100 ret, Erkan 485 ret (yazılı onay yok) | Kabul | 3/3 OK (A#20–23) | ✅ |
 | A8 | S13 planı | ik.uzmani (planı giren) onaylamayı dener; ik.muduru onaylar (`vardiya_plani_onayla`) | Giren onaylayamaz; müdür onaylar, gün işlenir | "kendi girdiğiniz planı onaylayamazsınız"; müdür OK; Okan 13.11 V2 ile `tamam`, 420 dk; yeni havuz kaydı yok (A#24–27) | ✅ |
-| A9 | Zorlamadan kilit | ik.muduru → `ay_kilitle(2026, 11, false)` | Kilit | **Kilitlendi**, kodsuz 0, zorla geçilen 0. Kalan tek şey görülmemiş 1 paylaşım uyarısı (engel değil, T-81 ile aynı) (A#28–30) | ✅ |
+| A9 | Zorlamadan kilit | ik.muduru → `ay_kilitle(2026, 11, false)` | Kilit | **Kilitlendi**, kodsuz 0, zorla geçilen 0 (A#28–30) | ✅ |
 | A10 | Her gün tam bir kez | 76 çalışan × 30 gün | 0 eksik, 0 çift | 2280 / 2280 tam 1 (A#31) | ✅ |
 | A11 | Çalışılan gün | satır / gün kaydı (hesap ✓) | Aynı | 1591 / 1591; NÇ 1589 + FM100 2 = 1591 (A#32) | ✅ |
 | A12 | Devamsız | | 1 (Kaan) | Satır 1, DVMSZ 1, gün kaydı 1 (A#32) | ✅ |
@@ -3678,7 +3624,7 @@ Yeniden görülen eski bulgular: T-39, T-41, T-48, T-63, T-67, T-79, T-81.
 |---|---|---|---|---|
 | B1 | 1. Kasım'ın 4 açık sorusu | S2, S4, S19, S22 | 4 soru, aynı kişiler (B#2) | ✅ |
 | B2 | 1. S22 | Hasan'ın kendi kaydı; üst amiri Levent Sarı'ya gitti | Atanan Levent Sarı ✅; ama gece işi bütün Kasım'ı işleyince soru **İK'ya (Elif Şen) eskale olmuş**. S2, S4, S19 de Levent'e eskale (B#2–3) | ⚠️ T-103 |
-| B3 | 1. Uyarılar | S6 İbrahim ve S9 Burak çakışma; S9 iade yok; S7 Osman 3 kez; S11 paylaşım; S23 zimmetsiz | Altısı da var, kişiler aynı (B#5) | ✅ |
+| B3 | 1. Uyarılar | S6 İbrahim ve S9 Burak çakışma; S9 iade yok; S7 Osman 3 kez; S23 zimmetsiz | Beşi de var, kişiler aynı (B#5) | ✅ |
 | B4 | 2. İbrahim 10 Kasım | Gün boyu GK-01, okutmalar ona | GK-01 07:42 ve 17:09 İbrahim'e; gün tamam 480 (B#7) | ✅ |
 | B5 | 2. Osman | 11, 17, 19 Kasım | GK-03 11.11, GK-03 17.11, GK-01 19.11 (B#8) | ✅ |
 | B6 | 2.1 GK-02 iade | S9 kapanır | Zimmet kapandı; S9'un iki uyarısı "görülmedi" olarak duruyor (B#9–10) | ✅ (ifade: "zimmet kapanır") |
@@ -3723,7 +3669,6 @@ Yeniden görülen eski bulgular: T-39, T-41, T-48, T-63, T-67, T-79, T-81.
 | T-56 | 6. adım | ✅ Düzeltildi: İK Merve'nin ya da Erkan'ın havuz kaydını onaylarsa süre puantaja girer, kayıt "Yazılı onay yok" diye işaretlenir ve uyarı oluşur | Etiket ve uyarı gösterilebilir |
 | T-102 | 6. adım, Puantaj / Excel | ✅ Düzeltildi: Erkan'ın havuzu reddedilirse 29 Kasım "HT 1 gün" kodlanır, çalışılan güne sayılmaz (Puantaj'da 21 gün) | Ret de onay da gösterilebilir; onayda gün FM100 1 gün / 480 dk olur |
 | T-79 | — | 7 Aralık'ta plansız çalışan yok | Yeni veri eklenmesin |
-| T-81 | 1. adım, Uyarılar | Paylaşım uyarısında İK yalnızca "görüldü" diyebilir; "karar nerede?" sorusunun cevabı yok | "Sistem uyarır, karar İK'nın elle düzeltmesiyle olur" diye anlatılsın; "görüldü" butonu sonuç bekleniyormuş gibi gösterilmesin |
 | T-83 | 2. adım | Osman'a kart demo saatiyle verilir; geçmiş saat seçilemez | Belgedeki gibi "o anın saatiyle" anlatılsın |
 | T-86 | 2.4 | Aynı kişiye ikinci geçici kart denenirse mesaj başka kartı anlatır | Çakışmayı belgedeki gibi **başka bir kişiyle** (ör. Burak) ve 2.2 ile 2.3 arasında göster |
 | T-89 | 9. adım, Puantaj | Canlıda yanlış ay seçilip "Ayı kilitle"ye basılırsa ay (gelecek ay bile) kalıcı kilitlenir | ✅ Düzeltildi (PR #39 ekran, PR #49 veritabanı; canlıya 20261207010000 uygulandıktan sonra): bitmemiş ay kilitlenemez. Belgedeki kural yine geçerli: canlıda kilit düğmesine basılmaz (bitmiş ay kalıcı kilitlenir) |
@@ -3731,7 +3676,6 @@ Yeniden görülen eski bulgular: T-39, T-41, T-48, T-63, T-67, T-79, T-81.
 | T-104 | 8. adım, yönetici paneli | Amir hesabıyla Departmanlar açılırsa sayfa 8 sn'de "Sayfa açılamadı"ya düşer (İK ve yönetici 3,5–4 sn) | ✅ Düzeltildi (PR #48; canlıya 20261206010000 uygulandıktan sonra geçerli): Departmanlar ve Vardiya planı amir hesabıyla da gösterilebilir |
 | T-24 | 3. adım | Gece işi ekrandan çok günle çalıştırılırsa 8 sn zaman aşımı | Yalnızca 07.12 – 07.12 çalıştırılsın (belgedeki gibi). Kasım canlı kurulumda SQL Editor'den işlenir |
 | T-45 | 3. adım | Demo İstanbul 00:00–03:00 arasında yapılmaz; risk yok | — |
-| T-99 | 3. adım | Demo CSV'leri saniyeli; risk yok | Dosyalar değiştirilmesin |
 | T-12 | Sorular / Çalışanlar, amir hesabı | Montaj amiri bir çalışanın izin türünü (rapor) görebilir. Belgede yok, ama `docs/ornek_veri.md` S18 "amir türü göremez" diyor | Amir hesabıyla izin ayrıntısı açılmasın; "amir türü göremez" denmesin |
 | T-80 | 8. adım | Sistem yöneticisi çalışan listesini görüyor | "Çalışanın gün kaydını, iznini, puantajını göremez" (belgedeki ifade) doğru; "çalışan kayıtlarını hiç görmez" denmesin |
 | T-71 / T-72 | 8. adım | Kullanıcılar ekranında çıkmış birinin hesabı açılabilir, başka çalışana İK hesabı açılabilir | Kullanıcılar ekranında hesap açma / aktif yapma gösterilmesin |
@@ -3782,7 +3726,6 @@ Yeniden görülen eski bulgular: T-39, T-41, T-48, T-63, T-67, T-79, T-81.
 
 ### Bilinen bulgulara takılanlar (yeniden numara verilmedi)
 - **T-39 ile aynı:** Kasım soruları ayın tamamı tek seferde işlenince üst amire, S22 İK'ya eskale oluyor. Atanan amir yine cevaplayabildiği için A'da sorun çıkmadı.
-- **T-81 ile aynı:** Kilit öncesi görülmemiş 1 paylaşım uyarısı (S11) kaldı; kilidi engellemedi.
 - **T-89 ile aynı:** Aralık 22 Kasım'da kilitlenebildi (A21).
 - **T-80 ile aynı:** Sistem yöneticisi çalışan listesini görüyor (B32).
 - **T-24 ile ilgili:** Kasım'ın gece işi SQL ile çalıştırıldı. Ekrandan 30 gün tek seferde 8 sn sınırını aşabilir; demo bunu ekrandan yapmıyor.
@@ -3858,7 +3801,6 @@ Durumu değişen bulgular:
   - **Test süreleri (Montaj amiri):** departman özeti 643 → 56 ms, esnek mesai 1472 → 49 ms, vardiya planları 1650 → 50 ms, kanıt kayıtları 771 → 0 ms.
   - **Devamı (25 Kasım):** politikaların çağırdığı yardımcı fonksiyonların içi bu PR'da çevrilmemişti; amirde okumalar 50 ms'den 400–850 ms'ye çıktı. T-108'de düzeltildi.
 - **Kalan (ayrı iş, 26 Kasım – 3 Aralık):** Diğer 26 tablonun 46 politikası hâlâ satır başına denetliyor. Bugün amirde her biri 0,2 sn'nin altında; 2000 çalışanlık yük testi ölçeğinde yavaşlayabilir. Aynı kalıpla çevrilecek; `rls_hizi_testi.sql`'deki tablo listesi genişletilecek.
-- **Not (test ortamı):** `gecici_kart_ve_paylasim_testi.sql`, Kasım gece işinden geçmiş bir veritabanında ("kart paylaşımı günlük kaydı değiştirmedi") düşüyor; eski kodda da aynı. Test temiz veritabanı bekliyor (`db reset` sonrası geçiyor). Bu PR ile ilgili değil.
 
 
 ## Normalizasyon incelemesi — `kullanici` tablosu (23 Kasım 2026)
@@ -3894,7 +3836,6 @@ Durumu değişen bulgular:
   - `isten_cikis_gir` çıkış açıklamasını kapattığı soruya ve fazla mesai talebine yazıyor; amir okuyabilir.
   - İtiraz ve fazla mesai karar açıklamaları amire açık (karar, çalışana / talep edene bildirilen metindir).
   - Elle saat düzeltmesinin gerekçesi açık (T-12 sınırlılığı). Amirin adının silinmesi T-32'de.
-- **Numara notu:** T-107, planlanan "kart paylaşımı kanıt kuralı" için ayrıldı.
 
 
 ## T-104 devamında bulunan (25 Kasım 2026)
@@ -3925,4 +3866,4 @@ Durumu değişen bulgular:
   - Beş yardımcının içinde oturum fonksiyonları `(select pdks.f())` ile çağrılır (sorgu başına bir kez, InitPlan). İmza, özellikler (STABLE, SECURITY DEFINER, search_path) ve yetkiler aynı.
   - `rls_hizi_testi`: yardımcıların yapısı da denetlenir (1b); hız sınırları ölçülen değere yakın: "çalışanlarım" listesi < 30 ms, sayfa okumaları < 150 ms (eskiden 500 ms).
   - `fazla_mesai_plani` ve `fazla_mesai_inceleme`'nin `amirin_calisani_mi` politikaları da hızlandı (T-104'ün "kalan 46 politika" listesindeydiler).
-- **Numara notu:** T-107, Fırat'ın planladığı "kart paylaşımı kanıt kuralı" için ayrılmış olduğundan bu bulgu T-108.
+- **Numara notu:** T-107 kullanılmadı; bu bulgu T-108.

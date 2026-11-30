@@ -9,7 +9,7 @@ Demo canlı sistemde (**atlas-pdks-sunum**) yalnızca **sahte veriyle** yapılı
 
 ## Hazırlık
 
-- **Canlıda 6 Aralık kurulumu yapılmış olmalı:** `--bit 2026-12-05`, gece işi 1 Ekim–5 Aralık `basarili | 66` (`docs/canli_kurulum.md`). Demo dosyaları 29 Kasım kurulumuyla kullanılmaz; 1–5 Aralık eksik kalır ve kart paylaşımının ilk 4 Aralık günü olmaz.
+- **Canlıda 6 Aralık kurulumu yapılmış olmalı:** `--bit 2026-12-05`, gece işi 1 Ekim–5 Aralık `basarili | 66` (`docs/canli_kurulum.md`). Demo dosyaları 29 Kasım kurulumuyla kullanılmaz; 1–5 Aralık eksik kalır.
 - **Prova yalnızca yerelde yapılır:** repo kökünde `node scripts/demo_prova.mjs` (aşağıda). 7 Aralık dosyaları canlıya provada yüklenirse demo günü "Bu dosya daha önce yüklenmiş." hatası çıkar ve sorular önceden açılmış olur. Canlıda prova yapıldıysa canlı yeniden kurulur.
 - **Dosyalar sunum bilgisayarında hazır olmalı:** `demo/` altındaki 7 CSV. Dosyanın günü adından okunur; adlar değiştirilmez.
 - **Gün kuralı:** 7 Aralık dosyaları ekrandan ancak 7 Aralık'ta yüklenir. Dosyanın günü bugünden ileri olamaz (T-18). Satırları başka bir güne ait dosya reddedilir (T-17).
@@ -63,8 +63,8 @@ Başlangıç ve bitiş **07.12.2026**. Yalnızca 7 Aralık çalıştırılır; 6
 - **Gün kayıtları:** 7 Aralık'ta 178 kişi planlı. 145'inin gün kaydı açılır: 140 tamam, 4 soru bekliyor, 1 izinli.
 - **Açılmayan 33 gün:** 16–24 (13), 14–22 (10) ve 22–06 (10) vardiyalarının çıkışı 8 Aralık'ta. O dosya gelmeden gün açılmaz; soru da açılmaz.
 - **Gece vardiyası (00:00–08:00, 15 kişi):** hepsi "tamam". Pazar gecesi girişleri 6 Aralık dosyasından bulunur, **"giriş yok" sorusu açılmaz**.
-- **Dosya yükleme ve gece işinden sonra yeni uyarılar (10):**
-  - Senaryolardan: `kart_paylasim_suphesi` 1, `iptal_kart_okutma` 1, `yetkisiz_bolge_okutmasi` 1, `fm_plansiz_calisma` 1.
+- **Dosya yükleme ve gece işinden sonra yeni uyarılar (9):**
+  - Senaryolardan: `iptal_kart_okutma` 1, `yetkisiz_bolge_okutmasi` 1, `fm_plansiz_calisma` 1.
   - Yüklemeden: `kendi_okutmasi_yuklendi` 2.
   - Olağan işleyişten: `soru_eskale` 3 (1–2 Aralık sorularının süresi doldu), `isg_belgesi_suresi_dolmus` 1.
 
@@ -86,10 +86,9 @@ Her senaryo bir kişide. Kişiler kadro dışındandır; 6. senaryo bilerek bir 
 | 10 | Belirgin geç kalma ve erken çıkış | Okan Aytekin | 20240028 | Kalite · 08–17 | 0013567322 | Giriş 09:20, çıkış 15:40 | Gün tamam, soru yok; **geç kalma 80 dk, erken çıkış 79 dk**, çalışma 350 dk | İK → Çalışanlar; Puantaj |
 | 11 | Vardiya sonrası ≈1 saat kaldı | Ahmet Can Gül | 20190009 | Finans · 08:30–18:00 | 0005583563 | Çıkış 19:05 | **Onaysız fazla mesai havuzu** (65 dk, İK kararı); `fm_plansiz_calisma` uyarısı | İK → Fazla mesai |
 | 12 | Yetkisiz İSG bölgesine giriş | Eren Sarı | 20210026 | Depo · 08–16 | 0006345509 | BOYA-KAPI 11:06 | `yetkisiz_bolge_okutmasi` uyarısı (Depo'nun Boyahane yetkisi yok) | Tuba Erkoç → İSG; İK → Uyarılar |
-| 13 | Kart paylaşımının 5. günü | Mustafa Özdemir ve Muhammet Emin Bakır | 20190018 · 20180028 | Bobinaj · 06–14 | 0003611022 · 0011543373 | PDKS-2 05:35:34 ve 05:35:37 (o dakikada başka okutma yok) | **Aralık için yeni** `kart_paylasim_suphesi`: 5 gün (1–4 ve 7 Aralık). Kasım'daki uyarı (6 gün) ayrıdır | İK → Uyarılar → karar ("paylaşım var" / "yanlış alarm", gerekçeyle) |
 
 ### Önerilen anlatım sırası
-1. **İK, Uyarılar:** kart paylaşımı (13). Önce Kasım uyarısı (6 gün), sonra 7 Aralık ile oluşan Aralık uyarısı (5 gün). Sonra iptal kart (8) ve kendi okutmasını yükleme. Kart paylaşımında karar İK'dadır (KVKK m.11), sistem karar vermez.
+1. **İK, Uyarılar:** iptal kart (8) ve kendi okutmasını yükleme.
 2. **İK, Çalışanlar:** 1 ve 2 (kanıtla düzeltme izi, silinemez). Ardından 10 (geç kalma ve erken çıkış dakikaları).
 3. **Amir soruları:**
    - Aylin Kaplan (3): "Geldi, saat farklı" → çıkış saati girilir (ör. 18:10). Soru "cevaplandı" olur, gün hemen hesaplanır ("tamam").

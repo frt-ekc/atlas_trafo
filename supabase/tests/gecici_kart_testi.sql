@@ -1,8 +1,8 @@
 -- =====================================================================
--- Geçici kart (sorun 4) ve kart paylaşımı (sorun 6) testleri
--- Migration: 20261117020000_gecici_kart.sql, 20261117030000_kart_paylasimi.sql
+-- Geçici kart (sorun 4) testleri
+-- Migration: 20261117020000_gecici_kart.sql
 -- Her şey tek işlemde çalışır ve sonda geri alınır (ROLLBACK), iz bırakmaz.
--- Çalıştırma: psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/gecici_kart_ve_paylasim_testi.sql
+-- Çalıştırma: psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/gecici_kart_testi.sql
 -- =====================================================================
 \pset tuples_only on
 \pset format unaligned
@@ -68,7 +68,7 @@ values ('pdks', 'pdks_eylul.csv', 'ozet-pdks', '2026-09-30'),
        ('kapi', 'kapi_eylul.csv', 'ozet-kapi', '2026-09-30');
 
 -- =====================================================================
--- A) GEÇİCİ KART VE ZİMMET
+-- GEÇİCİ KART VE ZİMMET
 -- =====================================================================
 select test.hata_bekle('geçici kart numarası asıl kartla aynı olamaz',
     $$insert into pdks.gecici_kart (kart_no) values ('TK1001')$$);
@@ -189,54 +189,9 @@ select test.dogrula('ayda 3 geçici kart alan çalışan → bilgi uyarısı',
 select test.dogrula('uygulama (authenticated) zimmete doğrudan yazamaz',
     not has_table_privilege('authenticated', 'pdks.gecici_kart_zimmet', 'insert'));
 
--- =====================================================================
--- B) KART PAYLAŞIMI ŞÜPHESİ
--- =====================================================================
--- T1005 ve T1006: 5 farklı günde 3 saniye arayla arka arkaya → şüphe
--- T1007 ve T1008: 4 farklı günde arka arkaya → eşik altı, şüphe yok
--- T1001 ve T1002: 5 günde ama 20 saniye arayla → ardışık sayılmaz
--- T1003 ve T1004: tek seferlik ardışık okutma → şüphe yok
-insert into pdks.ham_okutma (aktarim_id, okuyucu_id, kart_no, okutma_zamani, yon)
-select (select id from pdks.aktarim where dosya_ozeti = 'ozet-pdks'), (select id from pdks.okuyucu where kod = 'T-PDKS'),
-       k, (g || ' ' || s)::timestamptz, 'giris'
-from (
-    select g::date::text as g, k, s
-    from generate_series('2026-09-16'::date, '2026-09-20'::date, '1 day') g,
-         (values ('TK1005', '07:40:00+03'), ('TK1006', '07:40:03+03'),
-                 ('TK1001', '07:45:00+03'), ('TK1002', '07:45:20+03')) v(k, s)
-    union all
-    select g::date::text, k, s
-    from generate_series('2026-09-16'::date, '2026-09-19'::date, '1 day') g,
-         (values ('TK1007', '07:50:00+03'), ('TK1008', '07:50:02+03')) v(k, s)
-    union all
-    select '2026-09-16', k, s from (values ('TK1003', '07:55:00+03'), ('TK1004', '07:55:01+03')) v(k, s)
-) x;
-
-select pdks.kart_paylasim_kontrol('2026-09-30');
-select test.dogrula('kart paylaşımı şüphesi: tek çift için tek uyarı',
-    test.uyari_sayisi('kart_paylasim_suphesi') = 1);
-select test.dogrula('şüpheli çift T1005–T1006',
-    exists (select 1 from pdks.uyari where tur = 'kart_paylasim_suphesi'
-            and calisan_id = test.c('T1005') and mesaj like '%T1006%'));
-select test.dogrula('eşik altı (4 gün) çift uyarı almadı',
-    not exists (select 1 from pdks.uyari where tur = 'kart_paylasim_suphesi' and mesaj like '%T1007%'));
-select test.dogrula('20 saniye arayla okutanlar ardışık sayılmadı',
-    not exists (select 1 from pdks.uyari where tur = 'kart_paylasim_suphesi' and calisan_id = test.c('T1001')));
-select test.dogrula('tek seferlik ardışık okutma uyarı almadı',
-    not exists (select 1 from pdks.uyari where tur = 'kart_paylasim_suphesi' and mesaj like '%T1003%'));
-select test.dogrula('tekrar çalıştırınca uyarı çoğalmıyor',
-    pdks.kart_paylasim_kontrol('2026-09-30') = 0 and test.uyari_sayisi('kart_paylasim_suphesi') = 1);
-select test.dogrula('kart paylaşımı günlük kaydı değiştirmedi (ceza yok)',
-    not exists (select 1 from pdks.gun_kaydi) and not exists (select 1 from pdks.duzeltme));
-
-update pdks.ayar set deger = 4 where anahtar = 'kart_paylasim_gun';
-select pdks.kart_paylasim_kontrol('2026-09-30');
-select test.dogrula('eşik ayardan değişince (4 gün) T1007–T1008 da uyarı aldı',
-    exists (select 1 from pdks.uyari where tur = 'kart_paylasim_suphesi' and calisan_id = test.c('T1007')));
-
 select test.dogrula('pdks fonksiyonlarının hiçbiri herkese (PUBLIC) açık değil',
     not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                 where n.nspname = 'pdks' and has_function_privilege('public', p.oid, 'execute')));
 
-do $$ begin raise notice 'GEÇİCİ KART VE KART PAYLAŞIMI TESTLERİ GEÇTİ'; end $$;
+do $$ begin raise notice 'GEÇİCİ KART TESTLERİ GEÇTİ'; end $$;
 rollback;

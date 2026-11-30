@@ -64,7 +64,6 @@ export const UYARI_TURU: Record<string, string> = {
   gecici_kart_cakisma: "Geçici ve asıl kartın birlikte kullanımı",
   gecici_kart_zimmetsiz: "Zimmetsiz geçici kart okutuldu",
   gecici_kart_iade_edilmedi: "Geçici kart iade edilmedi",
-  kart_paylasim_suphesi: "Kart paylaşımı şüphesi",
   gece_calisma_siniri_asildi: "Gece çalışma sınırı aşıldı",
   fm_yillik_sinir_asildi: "Yıllık fazla mesai sınırı aşıldı",
   isg_belgesi_yok: "İSG belgesi eksik",
@@ -77,13 +76,16 @@ export const UYARI_TURU: Record<string, string> = {
   amirsiz_departman: "Departman amiri soru alamıyor",
 };
 
+// Ekranın tanımadığı bir tür (ör. veritabanında eskiden kalmış bir uyarı) kod adıyla gösterilmez.
+export const uyariTuruBilinir = (tur: string) => Object.hasOwn(UYARI_TURU, tur);
+export const uyariTuruAdi = (tur: string) => (uyariTuruBilinir(tur) ? UYARI_TURU[tur] : "Diğer uyarı");
+
 // Uyarı özetinde türler konuya göre gruplanır. Listede olmayan tür "Diğer" altında görünür.
 export const UYARI_KONULARI: { ad: string; turler: string[] }[] = [
   { ad: "Soru ve vardiya", turler: ["soru_eskale", "geriye_donuk_vardiya", "izin_gununde_okutma", "cikis_kilitli_ay", "amirsiz_departman"] },
   {
     ad: "Kart",
     turler: [
-      "kart_paylasim_suphesi",
       "sik_kart_unutma",
       "iptal_kart_okutma",
       "gecici_kart_iade_edilmedi",

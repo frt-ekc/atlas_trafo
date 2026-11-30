@@ -16,8 +16,8 @@ begin
     raise notice 'GEÇTİ  %', p_ad;
 end $$;
 
-select test.dogrula('26 ayarın adı, kategorisi ve tekil sırası var',
-    (select count(*) >= 26 and bool_and(ad <> '' and kategori <> '' and aciklama <> '')
+select test.dogrula('24 ayarın adı, kategorisi ve tekil sırası var',
+    (select count(*) >= 24 and bool_and(ad <> '' and kategori <> '' and aciklama <> '')
             and count(distinct sira) = count(*) and count(distinct ad) = count(*) from pdks.ayar));
 select test.dogrula('ayar metninde iç numara, kategori öneki, formül ya da 1 / 0 ifadesi yok',
     not exists (select 1 from pdks.ayar where ad || ' ' || aciklama ~ '(Sorun \d|^[^.]*: |1 ise|0 ise|bu değer\)|×|=|_dk|m\.\d)'));

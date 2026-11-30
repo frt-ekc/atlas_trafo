@@ -432,14 +432,6 @@ delete from o where sistem = 'servis' and kart like 'GK-%';
 -- S10 19 Kasım 05:30-09:30: Atölye PDKS (PDKS-2) arızalı, okutma düşmedi; kapı kayıtları var
 delete from o where okuyucu = 'PDKS-2'
   and zaman >= pg_temp.saat('2026-11-19', '05:30') and zaman < pg_temp.saat('2026-11-19', '09:30');
--- S11 Kemal ve Murat 2-6 Kasım: iki kart aynı okuyucuda 3 sn arayla okutuldu (kart paylaşımı);
---     Murat kapıdan 35 dk geç girdi
-update o m set zaman = k.zaman + interval '3 seconds'
-from o k
-where m.sicil = '2003' and k.sicil = '2002' and m.tarih = k.tarih and m.tarih between '2026-11-02' and '2026-11-06'
-  and m.sistem = 'pdks' and k.sistem = 'pdks' and m.yon = 'giris' and k.yon = 'giris';
-update o set zaman = pg_temp.saat(tarih, '06:35')
-where sicil = '2003' and tarih between '2026-11-02' and '2026-11-06' and sistem = 'kapi' and yon = 'giris';
 -- S14 Selin 9 Kasım geç geldi (08:35), 13 Kasım erken çıktı (16:20)
 update o set zaman = pg_temp.saat('2026-11-09', '08:35') where sicil = '3002' and tarih = '2026-11-09' and sistem = 'pdks' and yon = 'giris';
 update o set zaman = pg_temp.saat('2026-11-09', '08:31') where sicil = '3002' and tarih = '2026-11-09' and sistem = 'kapi' and yon = 'giris';

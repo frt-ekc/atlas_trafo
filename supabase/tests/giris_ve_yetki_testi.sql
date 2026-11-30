@@ -67,7 +67,7 @@ insert into pdks.amir_sorusu (gun_kaydi_id, soru_turu, aciklama, atanan_id, son_
 select g.id, 'giris_yok', 'Örnek soru', d.amir_id, '2026-11-17'
 from pdks.gun_kaydi g join pdks.calisan c on c.id = g.calisan_id join pdks.departman d on d.id = c.departman_id
 where c.sicil_no in ('R01', 'R03');
-insert into pdks.uyari (tur, calisan_id, mesaj) values ('kart_paylasim_suphesi', test.c('R01'), 'Örnek uyarı');
+insert into pdks.uyari (tur, calisan_id, mesaj) values ('sik_kart_unutma', test.c('R01'), 'Örnek uyarı');
 insert into pdks.gecici_kart (kart_no) values ('R-GK1');
 -- Onaylı fazla mesai: R01 (Montaj) ve R03 (Bobinaj), birer saat
 insert into pdks.vardiya_plani (calisan_id, tarih, vardiya_id)

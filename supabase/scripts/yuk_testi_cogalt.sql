@@ -6,8 +6,8 @@
 -- izin, İSG belgesi, PDKS okutması ve kanıt kaydı (kapı, yemekhane, servis). Seed'in 4 haneli
 -- demo kişileri ve geçici kart zimmetleri kopyalanmaz.
 --   * Kopya k'nin sicili ve kart numarası 'Y<k>-' önekiyle başlar (ör. Y3-20180014).
---   * Kopya k'nin bütün okutmaları k × 13 saniye sonraya kaydırılır: kart paylaşımı eşiği
---     (ayar.kart_paylasim_sn = 5) altında kalıp sahte "kart paylaşımı" uyarısı üretmesinler.
+--   * Kopya k'nin bütün okutmaları k × 13 saniye sonraya kaydırılır: kopyalar aslıyla aynı okuyucuda
+--     aynı saniyede okutmasın, okuyucu sırası gerçekçi kalsın.
 --   * Kopyalar aynı departmanlardadır: departmanlar 10 kat büyür (amirin gördüğü satır da 10 kat).
 --
 -- Çalıştırma (repo kökünden):
