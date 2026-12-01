@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 
-export type GirisDurumu = { hata?: string; eposta?: string };
+export type GirisDurumu = { hata?: string; eposta?: string; tamam?: boolean };
 
 // Giriş formu bu fonksiyonu sunucuda çalıştırır; şifre tarayıcıda saklanmaz.
 export async function girisYap(_onceki: GirisDurumu, form: FormData): Promise<GirisDurumu> {
@@ -22,7 +22,9 @@ export async function girisYap(_onceki: GirisDurumu, form: FormData): Promise<Gi
     return { hata: "E-posta veya şifre hatalı.", eposta };
   }
 
-  redirect("/");
+  // Oturum çerezi bu noktada yazıldı. Yönlendirmeyi tarayıcı yapar: önce kısa geçiş efekti oynar,
+  // sonra ana sayfaya gidilir (giris-formu.tsx).
+  return { tamam: true };
 }
 
 export async function cikisYap() {
