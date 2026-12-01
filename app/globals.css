@@ -768,3 +768,158 @@ main :is(h2, h3) + p {
     transform-origin: bottom;
   }
 }
+
+/* ---------------------------------------------------------------------------------------------
+   Giriş sayfası
+   --------------------------------------------------------------------------------------------- */
+/* Başlık: lacivertten indigoya belirgin geçiş */
+main h1.giris-baslik {
+  background: linear-gradient(100deg, #1c2058 0%, #2c3178 40%, #4352c4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Kart sayfa açılınca hafifçe yükselerek belirir */
+@keyframes giris-karti-gir {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+.giris-karti {
+  animation: giris-karti-gir 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/* Giriş düğmesi: üzerine gelince parlak ışık soldan sağa geçer */
+.giris-dugmesi .giris-isik {
+  transform: translateX(0) skewX(-12deg);
+  /* Işık yavaşça gider ve aynı yavaşlıkta geri döner */
+  transition: transform 1600ms cubic-bezier(0.25, 0.6, 0.3, 1);
+}
+.giris-dugmesi:hover .giris-isik {
+  transform: translateX(320%) skewX(-12deg);
+}
+
+/* Başarılı giriş geçişi
+   1. Düğmenin ortasından başlayan daire ekranı kaplar (0–700 ms), tam ekran zemin belirir
+   2. Logo belirir, ardından onay halkası çizilir, içi dolar ve tik işareti çizilir;
+      halka hafifçe "zıplar" (Apple Pay / Face ID onayı gibi)
+   3. "Başarıyla giriş yapıldı" yazısı belirir; sonra ana sayfa açılır */
+/* Daire yalnızca büyür (scale) ve tam ekran zemin yalnızca saydamlıkla belirir: ikisi de ekran kartında
+   çalışır, sayfa yeniden boyanmaz (eski clip-path her karede bütün ekranı yeniden boyuyordu).
+   Dairenin yarıçapı ekranın en uzak köşesine göre hesaplanır (giris-formu.tsx); pencere boyutu
+   değişse bile tam ekran zemin ekranın tamamını kaplar. */
+@keyframes giris-daire-buyu {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes giris-zemin-belir {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes giris-gecisi-belir {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+@keyframes onay-halka-ciz {
+  from {
+    stroke-dashoffset: 251;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes onay-ic-dol {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes onay-tik-ciz {
+  from {
+    stroke-dashoffset: 60;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes onay-zipla {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.giris-daire {
+  background: radial-gradient(circle, #6f80ea 0%, #4352c4 35%, #2c3178 70%, #1c2058 100%);
+  transform: scale(0);
+  will-change: transform;
+  animation: giris-daire-buyu 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.giris-zemin {
+  background:
+    /* Işımalar ekran boyutuna göre ölçeklenir: küçük dizüstünde de büyük monitörde de aynı oranda görünür */
+    radial-gradient(55vmax 40vmax at 50% 42%, rgb(130 170 255 / 0.7), transparent 62%),
+    radial-gradient(50vmax 40vmax at 0% 100%, rgb(90 200 220 / 0.55), transparent 68%),
+    radial-gradient(50vmax 40vmax at 100% 0%, rgb(120 110 240 / 0.7), transparent 68%),
+    linear-gradient(150deg, #5b6de0 0%, #2c3178 48%, #10123a 100%);
+  will-change: opacity;
+  animation: giris-zemin-belir 380ms ease-out 520ms both;
+}
+.giris-gecisi-logo {
+  animation: giris-gecisi-belir 380ms ease-out 450ms both;
+}
+.giris-onay {
+  animation: giris-gecisi-belir 300ms ease-out 600ms both;
+}
+.giris-onay svg {
+  overflow: visible;
+  animation: onay-zipla 420ms cubic-bezier(0.3, 1.4, 0.5, 1) 1380ms both;
+}
+.giris-onay .onay-halka {
+  stroke-dasharray: 251;
+  animation: onay-halka-ciz 520ms cubic-bezier(0.65, 0, 0.35, 1) 650ms both;
+}
+.giris-onay .onay-ic {
+  transform-origin: 50% 50%;
+  transform-box: fill-box;
+  animation: onay-ic-dol 280ms ease-out 1100ms both;
+}
+.giris-onay .onay-tik {
+  stroke-dasharray: 60;
+  animation: onay-tik-ciz 320ms cubic-bezier(0.65, 0, 0.35, 1) 1150ms both;
+}
+.giris-gecisi-yazi {
+  animation: giris-gecisi-belir 380ms ease-out 1350ms both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .giris-karti,
+  .giris-daire,
+  .giris-zemin,
+  .giris-gecisi-logo,
+  .giris-onay,
+  .giris-onay svg,
+  .giris-onay .onay-halka,
+  .giris-onay .onay-ic,
+  .giris-onay .onay-tik,
+  .giris-gecisi-yazi {
+    animation: none;
+  }
+  .giris-dugmesi .giris-isik {
+    transition: none;
+  }
+}
