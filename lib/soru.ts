@@ -12,5 +12,11 @@ export function ikteBekliyor(s: SoruDurumBilgisi): boolean {
   return (s.durum === "acik" || s.durum === "eskale") && (s.eskale ?? s.atanan)?.rol === "ik";
 }
 
+// Amir cevabı bekleyen soru: açık ya da üst amire iletilmiş, sorumlusu İK değil (amir ya da üst amir).
+// ikteBekliyor ile birlikte bütün kapanmamış soruları ayrık iki gruba böler.
+export function amirdeBekliyor(s: SoruDurumBilgisi): boolean {
+  return (s.durum === "acik" || s.durum === "eskale") && !ikteBekliyor(s);
+}
+
 // İK kararı bekleyen soru bu durumlardan birindedir; sorgu önce bunlarla daraltılır, sonra ikteBekliyor süzer
 export const IK_SORU_DURUMLARI = ["ik_karari_bekliyor", "acik", "eskale"] as const;

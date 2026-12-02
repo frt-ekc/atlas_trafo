@@ -1,5 +1,5 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { GrafikKarti, ParcaliCubuk } from "@/components/panel/grafik";
+import { GrafikKarti } from "@/components/panel/grafik";
 import { GununOzeti } from "@/components/panel/gunun-ozeti";
 import { KartListesi } from "@/components/panel/kart-listesi";
 import { GeceIsiGrafigi, type GeceIsiGunu } from "@/components/panel/gece-isi-grafigi";
@@ -11,7 +11,8 @@ import { tarih, tarihSaat, uzunTarih } from "@/lib/bicim";
 import { ekibiAyir, type EkipPlani } from "@/lib/gunun-ozeti";
 import { bugun } from "@/lib/hafta";
 import { ROL_ADI, oturumKullanicisi } from "@/lib/oturum";
-import { IK_SORU_DURUMLARI, ikteBekliyor, type SoruDurumBilgisi } from "@/lib/soru";
+import { IK_SORU_DURUMLARI, amirdeBekliyor, ikteBekliyor, type SoruDurumBilgisi } from "@/lib/soru";
+import { cn } from "@/lib/utils";
 import { tumSatirlar } from "@/lib/supabase/sayfali";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 
@@ -69,7 +70,18 @@ export default async function AnaSayfa({ searchParams }: PageProps<"/">) {
 
 // ---------------------------------------------------------------------
 // İK ve yönetici: fabrika geneli. Yönetici aynı sayıları görür ama karar vermez.
+// Yukarıdan aşağıya: yapılacak işler → son işlenen günün panosu → otomatik düzeltme oranı → son gece işi.
 // ---------------------------------------------------------------------
+
+// Yapılacak işler ızgarası: kart sayısına göre sütun (≤4 tek satır; 5–6 → 3 sütun; 7–8 → 4 sütun).
+// Kartlar satırı doldurmak için genişler, son satırda tek kart yalnız kalmaz (5 → 3 + 2, 7 → 4 + 3).
+const SUTUN_GENISLIGI: Record<number, string> = {
+  1: "lg:basis-full",
+  2: "lg:basis-[calc(50%-0.3125rem)]",
+  3: "lg:basis-[calc(33.333%-0.4167rem)]",
+  4: "lg:basis-[calc(25%-0.46875rem)]",
+};
+
 async function IkOzeti({
   supabase,
   bugunTarih,
@@ -83,54 +95,67 @@ async function IkOzeti({
   istenenListe: string | undefined;
   saltOkur: boolean;
 }) {
-  const [
-    ikKarariBekleyenSoru,
-    acikSoru,
-    acikItiraz,
-    gorulmemisUyari,
-    vardiyaOnayi,
-    fmTalebi,
-    acikZimmet,
-    bugunIzinli,
-    ilkBekleyenPlan,
-    sonGeceIsi,
-  ] = await Promise.all([
-    // Sorular ekranının "İK kararı bekleyenler" süzgeciyle aynı tanım (ikteBekliyor)
-    tumSatirlar<SoruDurumBilgisi>((bas, son) =>
-      supabase
-        .from("amir_sorusu")
-        .select("durum, atanan:kullanici!atanan_id(rol), eskale:kullanici!eskale_edilen_id(rol)")
-        .in("durum", [...IK_SORU_DURUMLARI])
-        .order("id")
-        .range(bas, son),
-    ).then((satirlar) => satirlar.filter(ikteBekliyor).length),
-    say(supabase.from("amir_sorusu").select("id", SAYIM).in("durum", ["acik", "eskale"]), "Sorular"),
-    say(supabase.from("itiraz").select("id", SAYIM).in("durum", ["acik", "inceleniyor"]), "İtirazlar"),
-    say(supabase.from("uyari").select("id", SAYIM).eq("goruldu", false), "Uyarılar"),
-    say(supabase.from("vardiya_plani").select("id", SAYIM).eq("ik_onay_durumu", "bekliyor"), "Vardiya onayları"),
-    say(supabase.from("fazla_mesai_plani").select("id", SAYIM).eq("durum", "talep"), "Fazla mesai talepleri"),
-    say(supabase.from("gecici_kart_zimmet").select("id", SAYIM).is("iade_zamani", null), "Zimmetler"),
-    say(
-      supabase
-        .from("izin")
-        .select("id", SAYIM)
-        .is("iptal_zamani", null) // iptal edilen izin silinmez, yalnızca işaretlenir
-        .lte("baslangic", bugunTarih)
-        .gte("bitis", bugunTarih),
-      "İzinler",
-    ),
-    supabase.from("vardiya_plani").select("tarih").eq("ik_onay_durumu", "bekliyor").order("tarih").limit(1).maybeSingle(),
-    supabase.from("gece_isi").select("islenen_gun, durum, bitis").order("baslangic", { ascending: false }).order("islenen_gun", { ascending: false }).limit(1).maybeSingle(),
-  ]);
+  // Fazla mesai ekranı seçili yılı (varsayılan bu yıl) listeler; kartlar da bu yılı sayar
+  const yilBasi = `${bugunTarih.slice(0, 4)}-01-01`;
+  const yilSonu = `${bugunTarih.slice(0, 4)}-12-31`;
+  const [sorular, gorulmemisUyari, onaysizFm, fmTalebi, vardiyaOnayi, acikItiraz, zimmetSonucu, iadeSaati, ilkBekleyenPlan, sonGeceIsi, otomatik] =
+    await Promise.all([
+      // Açık sorular, sorumlu rolüyle: İK kararı bekleyen / amir cevabı bekleyen (lib/soru.ts; Sorular ekranıyla aynı)
+      tumSatirlar<SoruDurumBilgisi>((bas, son) =>
+        supabase
+          .from("amir_sorusu")
+          .select("durum, atanan:kullanici!atanan_id(rol), eskale:kullanici!eskale_edilen_id(rol)")
+          .in("durum", [...IK_SORU_DURUMLARI])
+          .order("id")
+          .range(bas, son),
+      ),
+      say(supabase.from("uyari").select("id", SAYIM).eq("goruldu", false), "Uyarılar"),
+      say(
+        supabase.from("fazla_mesai_inceleme").select("id", SAYIM).eq("durum", "inceleme_bekliyor").gte("is_gunu", yilBasi).lte("is_gunu", yilSonu),
+        "Onaysız fazla mesai",
+      ),
+      say(
+        supabase.from("fazla_mesai_plani").select("id", SAYIM).eq("durum", "talep").gte("is_gunu", yilBasi).lte("is_gunu", yilSonu),
+        "Fazla mesai talepleri",
+      ),
+      say(supabase.from("vardiya_plani").select("id", SAYIM).eq("ik_onay_durumu", "bekliyor"), "Vardiya onayları"),
+      say(supabase.from("itiraz").select("id", SAYIM).in("durum", ["acik", "inceleniyor"]), "İtirazlar"),
+      supabase.from("gecici_kart_zimmet").select("gecici_kart_id, verilis_zamani").is("iade_zamani", null),
+      geciciKartIadeSaati(supabase),
+      supabase.from("vardiya_plani").select("tarih").eq("ik_onay_durumu", "bekliyor").order("tarih").limit(1).maybeSingle(),
+      supabase.from("gece_isi").select("islenen_gun, durum, bitis").order("baslangic", { ascending: false }).order("islenen_gun", { ascending: false }).limit(1).maybeSingle(),
+      otomatikDuzeltmeOrani(supabase, bugunTarih),
+    ]);
+  if (zimmetSonucu.error) throw new Error(`Zimmetler okunamadı: ${zimmetSonucu.error.message}`);
 
+  const kararBekleyen = sorular.filter(ikteBekliyor).length;
+  const amirdeBekleyen = sorular.filter(amirdeBekliyor).length;
+  const gecikenIade = gecikenIadeSayisi(zimmetSonucu.data ?? [], iadeSaati);
   const geceIsi = sonGeceIsi.data as { islenen_gun: string; durum: string; bitis: string | null } | null;
   const ilkPlanTarihi = (ilkBekleyenPlan.data as { tarih: string } | null)?.tarih;
-  const geceIsiYok = !geceIsi;
   const bekliyorMetni = saltOkur ? "İK kararı bekliyor" : "Karar bekliyor";
+
+  // Kart sayısı = kartın açtığı listedeki kayıt sayısı (her bağlantı aynı tanımla süzülmüş açar)
+  const isler = [
+    { baslik: "Karar bekleyen soru", deger: kararBekleyen, aciklama: bekliyorMetni, href: "/sorular?durum=ik" },
+    { baslik: "Amir cevabı bekleyen soru", deger: amirdeBekleyen, aciklama: "Amir ya da üst amirde", href: "/sorular?durum=amirde" },
+    { baslik: "Yeni uyarı", deger: gorulmemisUyari, aciklama: "Henüz görüldü olarak işaretlenmedi", href: "/uyarilar" },
+    { baslik: "Onaysız fazla mesai", deger: onaysizFm, aciklama: bekliyorMetni, href: "/fazla-mesai?sekme=havuz&durum=inceleme_bekliyor" },
+    { baslik: "Geciken geçici kart iadesi", deger: gecikenIade, aciklama: `${iadeSaati} saatten uzun süredir zimmetli`, href: "/gecici-kartlar?durum=geciken" },
+    {
+      baslik: "Geriye dönük vardiya değişikliği",
+      deger: vardiyaOnayi,
+      aciklama: bekliyorMetni,
+      href: ilkPlanTarihi ? `/vardiya-plani?hafta=${ilkPlanTarihi}#onay-baslik` : "/vardiya-plani",
+    },
+    { baslik: "Fazla mesai talebi", deger: fmTalebi, aciklama: bekliyorMetni, href: "/fazla-mesai?durum=talep" },
+    { baslik: "Açık itiraz", deger: acikItiraz, aciklama: bekliyorMetni, href: "/itirazlar" },
+  ].filter((k) => k.deger > 0);
+  const sutun = isler.length <= 4 ? isler.length : isler.length <= 6 ? 3 : 4;
 
   return (
     <>
-      {geceIsiYok && (
+      {!geceIsi && (
         <Alert>
           <AlertTitle>Gece işlemi henüz çalıştırılmadı</AlertTitle>
           <AlertDescription>
@@ -139,96 +164,49 @@ async function IkOzeti({
         </Alert>
       )}
 
-      <GununOzeti supabase={supabase} istenenGun={istenenGun} istenenListe={istenenListe} bugunTarih={bugunTarih} />
-
-      <section aria-labelledby="bekleyen-baslik" className="flex flex-col gap-3">
-        <h2 id="bekleyen-baslik" className="text-lg font-semibold">Bekleyen işlemler</h2>
-        <OzetIzgarasi>
-          <OzetKarti
-            baslik="Geriye dönük vardiya değişikliği"
-            deger={vardiyaOnayi}
-            aciklama={vardiyaOnayi ? bekliyorMetni : "Bekleyen kayıt bulunmuyor"}
-            href={ilkPlanTarihi ? `/vardiya-plani?hafta=${ilkPlanTarihi}#onay-baslik` : "/vardiya-plani"}
-            ton={vardiyaOnayi ? "dikkat" : "notr"}
-          />
-          <OzetKarti
-            baslik="Fazla mesai talebi"
-            deger={fmTalebi}
-            aciklama={fmTalebi ? bekliyorMetni : "Bekleyen kayıt bulunmuyor"}
-            href="/fazla-mesai?durum=talep"
-            ton={fmTalebi ? "dikkat" : "notr"}
-          />
-          <OzetKarti
-            baslik="İK kararı bekleyen soru"
-            deger={ikKarariBekleyenSoru}
-            aciklama="Karar bekliyor"
-            href="/sorular?durum=ik"
-            ton={ikKarariBekleyenSoru ? "dikkat" : "notr"}
-          />
-          <OzetKarti
-            baslik="Açık itiraz"
-            deger={acikItiraz}
-            aciklama={acikItiraz ? "Karar bekliyor" : "Açık itiraz bulunmuyor"}
-            href="/itirazlar"
-            ton={acikItiraz ? "dikkat" : "notr"}
-          />
-        </OzetIzgarasi>
-      </section>
-
-      <section aria-labelledby="durum-baslik" className="flex flex-col gap-3">
-        <h2 id="durum-baslik" className="text-lg font-semibold">Bugün</h2>
-        <OzetIzgarasi>
-          {/* İzinler ekranını yalnızca İK açabilir; yöneticide kart tıklanamaz */}
-          <OzetKarti
-            baslik="İzinli çalışan"
-            deger={bugunIzinli}
-            aciklama={tarih(bugunTarih)}
-            href={saltOkur ? undefined : `/izinler?ay=${bugunTarih.slice(0, 7)}&gun=${bugunTarih}`}
-          />
-          <OzetKarti
-            baslik="Zimmetli geçici kart"
-            deger={acikZimmet}
-            aciklama={acikZimmet ? "İade bekleniyor" : "Zimmetli kart bulunmuyor"}
-            href="/gecici-kartlar?durum=zimmetli"
-          />
-          <OzetKarti
-            baslik="Cevap bekleyen soru"
-            deger={acikSoru}
-            aciklama="Amir cevabı bekleniyor"
-            href="/sorular?durum=bekleyen"
-          />
-          <OzetKarti
-            baslik="Yeni uyarı"
-            deger={gorulmemisUyari}
-            aciklama="Henüz görüldü olarak işaretlenmedi"
-            href="/uyarilar"
-            ton={gorulmemisUyari ? "dikkat" : "notr"}
-          />
-        </OzetIzgarasi>
-        {geceIsi && (
-          <p className="text-sm text-muted-foreground">
-            Son gece işlemi: {tarih(geceIsi.islenen_gun)} günü ·{" "}
-            {geceIsi.durum === "basarili"
-              ? `başarılı (${tarihSaat(geceIsi.bitis)})`
-              : geceIsi.durum === "calisiyor"
-                ? "çalışıyor"
-                : "işlem tamamlanamadı"}
-          </p>
+      <section aria-labelledby="isler-baslik" className="flex flex-col gap-3">
+        <h2 id="isler-baslik" className="text-lg font-semibold">Yapılacak işler</h2>
+        {isler.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Bekleyen iş yok.</p>
+        ) : (
+          <div className="flex flex-wrap gap-2.5">
+            {isler.map((k) => (
+              <div key={k.baslik} className={cn("grow basis-full sm:basis-[calc(50%-0.3125rem)]", SUTUN_GENISLIGI[sutun])}>
+                <OzetKarti baslik={k.baslik} deger={k.deger} aciklama={k.aciklama} href={k.href} ton="dikkat" />
+              </div>
+            ))}
+          </div>
         )}
       </section>
 
-      <DuzeltmeGrafigi supabase={supabase} bugunTarih={bugunTarih} />
+      <GununOzeti supabase={supabase} istenenGun={istenenGun} istenenListe={istenenListe} bugunTarih={bugunTarih} />
+
+      {otomatik !== null && (
+        <p className="text-sm text-muted-foreground">
+          Son 30 günde kayıtların <strong className="text-foreground">%{otomatik}</strong>&apos;i sistem tarafından otomatik düzeltildi.
+        </p>
+      )}
+
+      {geceIsi && (
+        <p className="text-xs text-muted-foreground">
+          Son gece işlemi: {tarih(geceIsi.islenen_gun)} günü ·{" "}
+          {geceIsi.durum === "basarili"
+            ? `başarılı (${tarihSaat(geceIsi.bitis)})`
+            : geceIsi.durum === "calisiyor"
+              ? "çalışıyor"
+              : "işlem tamamlanamadı"}
+        </p>
+      )}
     </>
   );
 }
 
-// Son 30 günde hatalı / eksik kayıtların kimin eliyle düzeldiği. Sistemin asıl işi bu:
-// kanıt varsa kendisi düzeltir, yoksa amire sorar; çalışan aleyhine karar İK'dadır.
-async function DuzeltmeGrafigi({ supabase, bugunTarih }: { supabase: Istemci; bugunTarih: string }) {
+// Son 30 günde düzeltilen ya da cevap bekleyen kayıtlardan sistemin kanıtla kendisinin düzelttiği pay (%).
+// Payda: gece işi + amir + İK düzeltmeleri + kapanmamış sorular (eski "Kayıt düzeltme dağılımı" grafiğiyle aynı).
+async function otomatikDuzeltmeOrani(supabase: Istemci, bugunTarih: string): Promise<number | null> {
   const d = new Date(`${bugunTarih}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - 29);
   const baslangic = d.toISOString().slice(0, 10);
-
   const duzeltme = (kaynak: string) =>
     say(
       supabase.from("duzeltme").select("id, gun:gun_kaydi_id!inner(is_gunu)", SAYIM).eq("kaynak", kaynak).gte("gun.is_gunu", baslangic),
@@ -247,30 +225,8 @@ async function DuzeltmeGrafigi({ supabase, bugunTarih }: { supabase: Istemci; bu
       "Sorular",
     ),
   ]);
-  if (sistem + amir + ik + bekleyen === 0) return null;
-
-  const otomatikOran = Math.round((sistem / (sistem + amir + ik + bekleyen)) * 100);
-
-  return (
-    <GrafikKarti
-      baslik="Kayıt düzeltme dağılımı"
-      aciklama={
-        <>
-          Son 30 gün ({tarih(baslangic)} – {tarih(bugunTarih)}). Sistem tarafından otomatik düzeltilen kayıt oranı: <strong className="text-foreground">%{otomatikOran}</strong>
-        </>
-      }
-    >
-      <ParcaliCubuk
-        birim="kayıt"
-        dilimler={[
-          { etiket: "Otomatik düzeltme", deger: sistem, renk: "var(--grafik-sistem)" },
-          { etiket: "Amir cevabı ile düzeltme", deger: amir, renk: "var(--grafik-amir)" },
-          { etiket: "İK düzeltmesi", deger: ik, renk: "var(--grafik-ik)" },
-          { etiket: "Cevap bekliyor", deger: bekleyen, renk: "color-mix(in srgb, var(--grafik-bekliyor) 25%, transparent)", desenli: true, href: `/sorular?durum=kapanmamis&bas=${baslangic}&bit=${bugunTarih}` },
-        ]}
-      />
-    </GrafikKarti>
-  );
+  const toplam = sistem + amir + ik + bekleyen;
+  return toplam ? Math.round((sistem / toplam) * 100) : null;
 }
 
 // ---------------------------------------------------------------------
