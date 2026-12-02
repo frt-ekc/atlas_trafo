@@ -43,6 +43,8 @@ const TARIH = /^\d{4}-\d{2}-\d{2}$/;
 export default async function UyarilarSayfasi({ searchParams }: PageProps<"/uyarilar">) {
   const kullanici = await rolGerekli(["ik", "yonetici", "isg", "amir"]);
   const ik = kullanici.rol === "ik";
+  // Amir bu sayfada yalnızca ekibinin plansız çalışmalarını görür (RLS); İK incelemesi ve tür dağılımı ona gösterilmez
+  const amir = kullanici.rol === "amir";
   // Çalışan ayrıntısı sayfasını İSG uzmanı açamaz; ona ad bağlantı olarak verilmez
   const calisanSayfasi = kullanici.rol !== "isg";
 
@@ -187,7 +189,10 @@ export default async function UyarilarSayfasi({ searchParams }: PageProps<"/uyar
     );
   };
 
-  const liste = (
+  const liste = amir ? (
+    // Amirin listesi tek türdür: bölüm başlıkları olmadan doğrudan kartlar
+    <div className="flex flex-col gap-3">{uyarilar.map(kart)}</div>
+  ) : (
     <div className="flex flex-col gap-6">
       {kararGerekli.length > 0 && (
         <section aria-labelledby="karar-baslik" className="flex flex-col gap-3">
@@ -219,9 +224,9 @@ export default async function UyarilarSayfasi({ searchParams }: PageProps<"/uyar
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         {/* Amir bu sayfada yalnızca ekibinin plansız çalışmalarını görür; başlık ve açıklama ona göre */}
-        <h1 className="text-2xl font-semibold">{kullanici.rol === "amir" ? "Plansız çalışmalar" : "Uyarılar"}</h1>
+        <h1 className="text-2xl font-semibold">{amir ? "Plansız çalışmalar" : "Uyarılar"}</h1>
         <p className="text-sm text-muted-foreground">
-          {kullanici.rol === "amir"
+          {amir
             ? "Ekibinizden planı olmayan bir günde çalışanlar. Çalışma sizin bilginizle olduysa geriye dönük plan veya fazla mesai talebi girin."
             : "Sistem tarafından oluşturulan uyarılar. Çalışan aleyhine kararlar yalnızca İK tarafından verilir."}
         </p>
@@ -246,9 +251,11 @@ export default async function UyarilarSayfasi({ searchParams }: PageProps<"/uyar
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground" aria-live="polite">
-          {uyarilar.length} uyarı · {kararGerekli.length} İK incelemesi bekliyor · {bilgi.length} bilgilendirme
+          {amir
+            ? `${uyarilar.length} plansız çalışma`
+            : `${uyarilar.length} uyarı · ${kararGerekli.length} İK incelemesi bekliyor · ${bilgi.length} bilgilendirme`}
         </p>
-        {ozet.length > 1 && (
+        {!amir && ozet.length > 1 && (
           <details className="group w-full rounded-xl border bg-card/60 open:p-3 sm:w-auto sm:open:w-full">
             <summary className="cursor-pointer list-none rounded-xl px-3 py-1.5 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring group-open:mb-2 group-open:px-0 group-open:py-0">
               Türlere göre dağılım
