@@ -1895,6 +1895,7 @@ Okunan fonksiyonlar: `soru_cevapla`, `soru_ik_karari`, `kayit_duzelt`, `duzeltme
   - Yerelde yeniden üretildi ve ekranda doğrulandı: Ali Demir (S2) ve Mustafa Şahin (S4) soruları 1 Aralık gecesi eskalasyonunda Levent Sarı'dan İK'ya geçti; Elif Şen "Karar ver" ile kapattı.
   - Örnek veride Kasım sonunda S2 ve S4 artık İK'da (`ay_kilidi_testi`, `ornek_veri_testi`, `docs/demo_akisi.md` buna göre güncellendi).
   - Not (karar gerekir, bu PR'da değil): üst amir, başka departmanın çalışanını RLS yüzünden göremiyor; Sorularım'da "Görüntülenemiyor" çıkıyor (bkz. Adım 12 "Üst amir görünümü" görüşü). Üst amirin cevaplamamasının bir sebebi bu olabilir.
+    - **Düzeldi (02.12.2026, `20270105010000_ust_amir_soru_gorunumu.sql`):** Dar çözüm seçildi. Üst amir kendisine atanan ya da eskale edilen sorunun gününü ve çalışanın sicil, ad, soyadını `v_soru_gunu`'ndan görür; `calisan` / `gun_kaydi` politikaları değişmedi, çalışanın başka kayıtları açılmadı. Ekranda Levent Sarı ile denendi: "Hasan Yılmaz · 26.11.2026", cevap penceresinde plan 08:00–17:00. Test: `ust_amir_soru_gorunumu_testi.sql` (17).
 
 ### T-40 · İK'nın kayıt düzeltmesi açık soruyu kapatmıyor; sonraki amir cevabı İK'nın düzeltmesini ve devamsızlık kararını bozuyor
 - **Adım:** 7 · **Önem:** Orta

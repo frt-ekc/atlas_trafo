@@ -185,6 +185,7 @@ Next.js uygulaması eklendiğinde planlanan yapı:
 | `20270103020000_gece_isi_hata_mesaji.sql` | Gece işi hata verirse mesaj adımı söyler; atanacak kimse olmayan soruda çalışanın sicili, adı ve günüyle Türkçe hata (T-25) |
 | `20270104010000_kart_paylasim_kaldir.sql` | Gece işinin uyarı adımı ve uyarı türleri son hâlinde; art arda kart okutma tek başına uyarı üretmez, geçici kart çakışması uyarısı sürer |
 | `20270104020000_uyari_mesajlari.sql` | Uyarı mesajları ne olduğunu, neden önemli olduğunu ve kimin ne yapması gerektiğini isimlerle söyler; kurallar aynı |
+| `20270105010000_ust_amir_soru_gorunumu.sql` | Üst amir kendisine gelen sorunun gününü ve çalışanın adını görür (`v_soru_gunu`); çalışanın başka kayıtları açılmaz |
 
 ---
 
@@ -298,6 +299,7 @@ Uygulama yerelde çalıştığı için bu değişkenler yalnızca `.env.local`'e
 | Hesabı tamamlanmamış gün (T-91): canlı puantaj, panel, zorla kilitte satır = kalem (8 test) | ✅ |
 | Zorla kilit izi (T-92): gerekçe zorunlu, iz ve özet, değiştirilemez, amir göremez (18 test) | ✅ |
 | Kilitli ayda vardiya (T-93): plan onayı ve kayıt düzeltmesi reddi, saat düzeltmesi fark, açık ayda havuz (11 test) | ✅ |
+| Üst amirin soru görünümü: atanan / eskale soruda gün ve çalışan, eskale edilmemiş soru ve başka kayıtlar kapalı, diğer roller boş (17 test) | ✅ |
 | Postman ile backend testi: 6 rol, oturumsuz istek, yetki, görevler ayrılığı, RLS, T-55 / T-73 (43 istek, 85 kontrol; `docs/postman_testi.md`) | ✅ |
 | Yük testi: gerçek ölçek (263 çalışan) ve 10 kat (1.946 çalışan); gece işi, 13 ekran sorgusu, 25 / 100 eşzamanlı kullanıcı (`docs/yuk_testi.md`) | ✅ |
 | Vercel'de yayın | ➖ Kapsam dışı (proje canlıya alınmaz; demo yerelden, veritabanı atlas-pdks-sunum) |

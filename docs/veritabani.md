@@ -189,6 +189,8 @@ olarak veritabanının içinde çalışır.
 | `supabase/tests/kart_paylasimi_uyari_yok_testi.sql` | Aynı okuyucuda 2 sn arayla art arda okutan iki çalışan için 5 günlük gece işinin uyarı üretmemesi, geçici kart çakışma uyarısının sürmesi, uyarıda görevler ayrılığı için 14 test |
 | `supabase/migrations/20270104020000_uyari_mesajlari.sql` | Uyarı yazan 19 fonksiyonun yalnızca mesaj metni: ne oldu (kim, hangi gün, okuyucu / kart, süre), neden önemli, kimin ne yapması gerekiyor; sayı ve sınırlar ayar tablosundan; tarihten sonra ek yok. Metin yardımcıları `soru_turu_metni`, `rol_metni`, `isg_belge_metni`. Kurallar ve davranış aynı (metinler: `docs/metin_envanteri.md`) |
 | `supabase/tests/uyari_mesajlari_testi.sql` | Uyarı yazan 26 türün hepsi testin kendi verisiyle üretilir; her mesaj boş değil, kod adı ve yer tutucu yok, yapılacak işi söylüyor, tarihte ek yok; soru eskalasyonunun üç yolunda amir, üst amir ve İK adları |
+| `supabase/migrations/20270105010000_ust_amir_soru_gorunumu.sql` | `v_soru_gunu`: amire atanan ya da eskale edilen soruların günü (plan, kayıtlı saat) ve çalışanın sicil, ad, soyadı. Üst amir başka departmanın çalışanını `calisan` / `gun_kaydi`'dan göremediği için Sorularım buradan okur; bu tabloların politikaları değişmedi |
+| `supabase/tests/ust_amir_soru_gorunumu_testi.sql` | Üst amir kendi kaydı sorusu ve eskale soruda gün ve çalışanı görür; eskale edilmemiş soruyu, çalışanın başka günlerini ve `calisan` satırını görmez; alt amir kendi kaydının sorusunu görmez; İK, yönetici, admin ve bağlı olmayan oturumda görünüm boş; yetki ve yapı (17 test) |
 
 > **Migration** = veritabanını adım adım kuran, sırayla çalıştırılan SQL dosyası.
 > **Trigger** = bir tabloya ekleme/değiştirme/silme yapılırken kendiliğinden çalışan kontrol.
@@ -599,6 +601,7 @@ Değerler fonksiyona parametre olarak gider; kullanıcı girdisi SQL metnine ekl
 - İtirazı incelemeye alan ve zamanı (`itiraz.inceleyen_id`, `inceleme_zamani`), arıza şüphesine karar veren ve zamanı (`ariza.karar_veren_id`, `karar_zamani`) ayrı tutulur; `ariza.giren_id` yalnızca elle girendir (T-35).
 - İz sütunlarına ("giren / yapan / karar veren") index konmaz; index yalnızca çalışma sırasında arama yapılan ve ölçülen yabancı anahtarlardadır (T-02).
 - Sistem yöneticisi (admin) `calisan` tablosunu okuyamaz; hesap açmak için `v_calisan_admin`'den yalnızca aktif çalışanın sicil, ad, soyad ve departmanını görür. İşe giriş / çıkış tarihi ve ayrılmış çalışanlar ona görünmez (T-80).
+- Üst amire gelen soruda (amirin kendi kaydı ya da süresinde cevaplanmayan soru) çalışan başka departmanda olabilir. Üst amir o sorunun gününü ve çalışanın sicil, ad, soyadını `v_soru_gunu`'ndan görür; çalışanın başka günleri, itirazı, izni, vardiya planı ve çalışan sayfası ona kapalıdır.
 - Çalışanın "o gün işte miydi?" sorusu `aktif` alanıyla değil `ise_giris_tarihi` / `isten_cikis_tarihi` ile cevaplanır (gece işi ve puantaj kodları). `aktif`, çıkış girildiği anda `false` olur ve yalnızca yeni işlemleri (İSG belgesi, hesap bağlama, İSG uyarıları) durdurur.
 - İleri tarihli işten çıkış ve departman değiştirme yok. Departmanın geçmişi tutulmadığı için değiştirmek geçmiş günleri de yeni departmana taşırdı (amir görünürlüğü, departman özeti).
 - Giriş Supabase Auth ile yapılır; rol `kullanici.rol` sütunundan okunur ve RLS politikalarında kullanılır.
