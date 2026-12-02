@@ -14,7 +14,7 @@ import { tekDeger } from "@/lib/arama";
 import { saat, tarih, tarihSaat, yerelZamanGirdisi } from "@/lib/bicim";
 import { IK_KARARI, SORU_CEVABI, SORU_DURUMU, SORU_TURU } from "@/lib/etiketler";
 import { bugun } from "@/lib/hafta";
-import { IK_SORU_DURUMLARI, ikteBekliyor } from "@/lib/soru";
+import { IK_SORU_DURUMLARI, amirdeBekliyor, ikteBekliyor } from "@/lib/soru";
 import { rolGerekli } from "@/lib/oturum";
 import { tumSatirlar } from "@/lib/supabase/sayfali";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
@@ -73,6 +73,8 @@ const SUZGECLER = {
   bekleyen: { ad: "Cevap bekleyenler", durumlar: ["acik", "eskale"] },
   // Açık / eskale sorulardan İK'da duranlar aşağıda ayrıca süzülür (ikteBekliyor)
   ik: { ad: "İK kararı bekleyenler", durumlar: IK_SORU_DURUMLARI },
+  // Amir ya da üst amirde bekleyen (sorumlusu İK olmayan açık / iletilmiş sorular; aşağıda amirdeBekliyor süzer)
+  amirde: { ad: "Amir cevabı bekleyenler", durumlar: ["acik", "eskale"] },
   // Henüz kapanmamış: amir cevabı ya da İK kararı bekleyen (ana sayfadaki düzeltme grafiğinin "Cevap bekliyor" dilimi)
   kapanmamis: { ad: "Cevap ya da karar bekleyenler", durumlar: ["acik", "eskale", "ik_karari_bekliyor"] },
   kapanan: { ad: "Cevaplanan ve kapananlar", durumlar: ["cevaplandi", "kapandi"] },
@@ -138,7 +140,7 @@ export default async function SorularSayfasi({ searchParams }: PageProps<"/sorul
     }
   }
   // Gün aralığı ve ad / sicil araması ekranda süzülür (gün ve çalışan, gün kaydının içinden gelir)
-  const sorular = (suzgec === "ik" ? tumSorular.filter(ikteBekliyor) : tumSorular).filter(
+  const sorular = (suzgec === "ik" ? tumSorular.filter(ikteBekliyor) : suzgec === "amirde" ? tumSorular.filter(amirdeBekliyor) : tumSorular).filter(
     (s) => aralikta(s.gun?.is_gunu, bas, bit) && uyar(s.gun?.calisan?.ad, s.gun?.calisan?.soyad, s.gun?.calisan?.sicil_no),
   );
 

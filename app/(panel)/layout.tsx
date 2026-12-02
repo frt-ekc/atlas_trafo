@@ -9,6 +9,8 @@ import { MenuGrubu } from "@/components/panel/menu-grubu";
 import { MobilMenu } from "@/components/panel/mobil-menu";
 import { MENU, gruplanmisMenu } from "@/lib/menu";
 import { ROL_ADI, oturumKullanicisi, type OturumKullanicisi } from "@/lib/oturum";
+import { IK_SORU_DURUMLARI, ikteBekliyor, type SoruDurumBilgisi } from "@/lib/soru";
+import { tumSatirlar } from "@/lib/supabase/sayfali";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 
 // Menüdeki rozetler: bekleyen iş sayıları. Her sayı RLS'e göre kullanıcının görebildiğidir
@@ -20,9 +22,21 @@ async function bekleyenSayilar(kullanici: OturumKullanicisi): Promise<Record<str
   const sorgular: [string, PromiseLike<{ count: number | null }>][] = [];
   if (yollar.has("/uyarilar")) sorgular.push(["/uyarilar", supabase.from("uyari").select("id", SAYIM).eq("goruldu", false)]);
   if (yollar.has("/sorular")) {
-    // Amir cevaplayacağı soruları, İK ve yönetici kapanmamış bütün soruları sayar
-    const durumlar = kullanici.rol === "amir" ? ["acik", "eskale"] : ["acik", "eskale", "ik_karari_bekliyor"];
-    sorgular.push(["/sorular", supabase.from("amir_sorusu").select("id", SAYIM).in("durum", durumlar)]);
+    if (kullanici.rol === "amir") {
+      // Amir cevaplayacağı (kendisine atanmış ya da iletilmiş) soruları sayar; RLS süzer
+      sorgular.push(["/sorular", supabase.from("amir_sorusu").select("id", SAYIM).in("durum", ["acik", "eskale"])]);
+    } else {
+      // İK ve yönetici: İK kararı bekleyen sorular. Ana sayfadaki "Karar bekleyen soru" kartı ve
+      // Sorular ekranının "İK kararı bekleyenler" süzgeciyle aynı tanım (lib/soru.ts → ikteBekliyor).
+      sorgular.push(["/sorular", tumSatirlar<SoruDurumBilgisi>((bas, son) =>
+        supabase
+          .from("amir_sorusu")
+          .select("durum, atanan:kullanici!atanan_id(rol), eskale:kullanici!eskale_edilen_id(rol)")
+          .in("durum", [...IK_SORU_DURUMLARI])
+          .order("id")
+          .range(bas, son),
+      ).then((satirlar) => ({ count: satirlar.filter(ikteBekliyor).length }))]);
+    }
   }
   if (yollar.has("/itirazlar")) sorgular.push(["/itirazlar", supabase.from("itiraz").select("id", SAYIM).in("durum", ["acik", "inceleniyor"])]);
   const sonuclar = await Promise.all(sorgular.map(([, s]) => s));
@@ -76,7 +90,7 @@ export default async function PanelDuzeni({ children }: LayoutProps<"/">) {
             WebkitMaskRepeat: "no-repeat",
           }}
         />
-        <span className="text-sm text-sidebar-foreground/70">PDKS Kayıt Düzeltme</span>
+        <span className="text-sm text-sidebar-foreground/70">PDKS</span>
       </div>
 
       {/* Ana sayfa tek başına en üstte; diğer sayfalar açılır-kapanır gruplarda. Tek sayfalık grup başlıksız görünür. */}
