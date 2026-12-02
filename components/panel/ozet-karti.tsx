@@ -24,14 +24,14 @@ export function OzetKarti({
   // false: bağlantı sayfayı başa kaydırmaz (aynı sayfada liste açan kartlar için)
   kaydirma?: boolean;
 }) {
-  // Sade, kısa kart: solda başlık ve tek satırlık açıklama, sağda sayı. Açıklama sığmazsa
-  // kesilir; tamamı fareyle üzerine gelince ve ekran okuyucuda okunur.
+  // Sade, kısa kart: solda başlık ve açıklama, sağda sayı. Dar ekranda (ör. 13" dizüstü) başlık ve
+  // açıklama "…" ile kesilmez, alt satıra geçer; açıklama en fazla iki satır olur.
   // Uzun değer (ör. "12.416 sa 41 dk") başlığı sıkıştırmasın diye başlığın altına iner.
   const uzun = typeof deger === "string" && deger.length > 7;
   // Izgara: kısa değerde sayı sağda iki satırı kaplar; uzun değerde başlık, sayı ve açıklama alt alta.
   const icerik = (
     <>
-      <div className="min-w-0 truncate text-[0.8125rem] font-medium">{baslik}</div>
+      <div className="min-w-0 text-[0.8125rem] leading-snug font-medium text-pretty">{baslik}</div>
       <div
         className={cn(
           "font-semibold whitespace-nowrap tabular-nums",
@@ -43,7 +43,7 @@ export function OzetKarti({
         {deger}
       </div>
       {aciklama && (
-        <div className="min-w-0 truncate text-xs text-muted-foreground" title={typeof aciklama === "string" ? aciklama : undefined}>
+        <div className="line-clamp-2 min-w-0 text-xs leading-snug text-pretty text-muted-foreground" title={typeof aciklama === "string" ? aciklama : undefined}>
           {aciklama}
         </div>
       )}

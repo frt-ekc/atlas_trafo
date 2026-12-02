@@ -16,6 +16,7 @@ import { IK_KARARI, SORU_CEVABI, SORU_DURUMU, SORU_TURU } from "@/lib/etiketler"
 import { bugun } from "@/lib/hafta";
 import { IK_SORU_DURUMLARI, amirdeBekliyor, ikteBekliyor } from "@/lib/soru";
 import { rolGerekli } from "@/lib/oturum";
+import { gorunumYok } from "@/lib/supabase/gorunum-yok";
 import { tumSatirlar } from "@/lib/supabase/sayfali";
 import { sunucuIstemcisi } from "@/lib/supabase/server";
 import { soruCevapla, soruIkKarari } from "./actions";
@@ -123,8 +124,9 @@ export default async function SorularSayfasi({ searchParams }: PageProps<"/sorul
         .from("v_soru_gunu")
         .select("soru_id, is_gunu, planli_baslangic, planli_bitis, giris_zamani, cikis_zamani, sicil_no, ad, soyad")
         .in("soru_id", eksik);
-      if (error) throw new Error(`Soruların günü okunamadı: ${error.message}`);
-      const gunler = new Map((data as SoruGunu[]).map((g) => [g.soru_id, g]));
+      // Görünüm henüz kurulmamış bir veritabanında sayfa çökmez; bu soruların günü eskisi gibi boş kalır
+      if (error && !gorunumYok(error)) throw new Error(`Soruların günü okunamadı: ${error.message}`);
+      const gunler = new Map(((data ?? []) as SoruGunu[]).map((g) => [g.soru_id, g]));
       for (const s of tumSorular) {
         const g = gunler.get(s.id);
         if (!g || s.gun?.calisan) continue;
