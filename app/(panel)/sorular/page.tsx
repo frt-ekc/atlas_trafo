@@ -52,8 +52,21 @@ type Soru = {
     planli_bitis: string | null;
     giris_zamani: string | null;
     cikis_zamani: string | null;
-    calisan: { id: number; sicil_no: string; ad: string; soyad: string } | null;
+    // id null: başka bölümün çalışanı (üst amire gelen soru); ad görünür, çalışan sayfası amire kapalı
+    calisan: { id: number | null; sicil_no: string; ad: string; soyad: string } | null;
   } | null;
+};
+
+type SoruGunu = {
+  soru_id: number;
+  is_gunu: string;
+  planli_baslangic: string | null;
+  planli_bitis: string | null;
+  giris_zamani: string | null;
+  cikis_zamani: string | null;
+  sicil_no: string;
+  ad: string;
+  soyad: string;
 };
 
 const SUZGECLER = {
@@ -99,6 +112,31 @@ export default async function SorularSayfasi({ searchParams }: PageProps<"/sorul
     if (durumlar) q = q.in("durum", [...durumlar]);
     return q;
   });
+  // Üst amire gelen soruda çalışan başka departmanda olduğu için gün kaydı RLS'ye takılır.
+  // Gün ve çalışanın adı yalnızca bu sorular için v_soru_gunu'ndan okunur.
+  if (kullanici.rol === "amir") {
+    const eksik = tumSorular.filter((s) => !s.gun?.calisan).map((s) => s.id);
+    if (eksik.length) {
+      const { data, error } = await supabase
+        .from("v_soru_gunu")
+        .select("soru_id, is_gunu, planli_baslangic, planli_bitis, giris_zamani, cikis_zamani, sicil_no, ad, soyad")
+        .in("soru_id", eksik);
+      if (error) throw new Error(`Soruların günü okunamadı: ${error.message}`);
+      const gunler = new Map((data as SoruGunu[]).map((g) => [g.soru_id, g]));
+      for (const s of tumSorular) {
+        const g = gunler.get(s.id);
+        if (!g || s.gun?.calisan) continue;
+        s.gun = {
+          is_gunu: g.is_gunu,
+          planli_baslangic: g.planli_baslangic,
+          planli_bitis: g.planli_bitis,
+          giris_zamani: g.giris_zamani,
+          cikis_zamani: g.cikis_zamani,
+          calisan: { id: null, sicil_no: g.sicil_no, ad: g.ad, soyad: g.soyad },
+        };
+      }
+    }
+  }
   // Gün aralığı ve ad / sicil araması ekranda süzülür (gün ve çalışan, gün kaydının içinden gelir)
   const sorular = (suzgec === "ik" ? tumSorular.filter(ikteBekliyor) : tumSorular).filter(
     (s) => aralikta(s.gun?.is_gunu, bas, bit) && uyar(s.gun?.calisan?.ad, s.gun?.calisan?.soyad, s.gun?.calisan?.sicil_no),
@@ -171,12 +209,16 @@ export default async function SorularSayfasi({ searchParams }: PageProps<"/sorul
                   <TableRow key={s.id}>
                     <TableCell className="tarih-hucre">{s.gun ? tarih(s.gun.is_gunu) : "—"}</TableCell>
                     <TableCell>
-                      {c ? (
+                      {c?.id != null ? (
                         <Link href={`/calisanlar/${c.id}?ay=${s.gun!.is_gunu.slice(0, 7)}`} className="underline-offset-4 hover:underline">
                           {c.ad} {c.soyad} <span className="block font-mono text-xs font-normal text-muted-foreground">{c.sicil_no}</span>
                         </Link>
+                      ) : c ? (
+                        // Başka bölümün çalışanı (üst amire gelen soru): ad görünür, çalışan sayfası açılmaz
+                        <span>
+                          {c.ad} {c.soyad} <span className="block font-mono text-xs font-normal text-muted-foreground">{c.sicil_no}</span>
+                        </span>
                       ) : (
-                        // Eskale edilen üst amir, başka bölümün gün kaydını RLS yüzünden göremeyebilir
                         <span className="text-muted-foreground">Görüntülenemiyor</span>
                       )}
                     </TableCell>
