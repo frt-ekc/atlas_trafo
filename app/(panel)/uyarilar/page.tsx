@@ -1,19 +1,16 @@
 import Link from "next/link";
-import { TarihSecici } from "@/components/panel/tarih-secici";
 import { buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { HizliIslem } from "@/components/panel/hizli-islem";
-import { Secim } from "@/components/panel/secim";
 import { BosDurum } from "@/components/liste/bos-durum";
 import { DurumRozeti } from "@/components/liste/durum-rozeti";
-import { FiltreAlani, FiltreCubugu } from "@/components/liste/filtre-cubugu";
 import { ListeKarti } from "@/components/liste/liste-karti";
 import { UyariMesaji } from "@/components/liste/uyari-mesaji";
 import { Sekmeler } from "@/components/liste/sekmeler";
 import { SecimKutusu, TopluSecim } from "@/components/liste/toplu-secim";
 import { Zaman } from "@/components/liste/zaman";
 import { aramaTemizle, tekDeger } from "@/lib/arama";
-import { UYARI_KONULARI, UYARI_TURU, uyariTuruAdi, uyariTuruBilinir } from "@/lib/etiketler";
+import { tarih } from "@/lib/bicim";
+import { UYARI_KONULARI, uyariTuruAdi, uyariTuruBilinir } from "@/lib/etiketler";
 import { rolGerekli } from "@/lib/oturum";
 import { uyariBaglantilari } from "@/lib/uyari-baglantilari";
 import { tumSatirlar } from "@/lib/supabase/sayfali";
@@ -121,6 +118,18 @@ export default async function UyarilarSayfasi({ searchParams }: PageProps<"/uyar
 
   const secilebilir = ik && !gorulenler;
 
+  // Ekranda süzgeç alanı yoktur; süzgeç yalnızca adresten gelir (ana sayfa kartları, gün özeti listesi,
+  // türlere göre dağılım). Adreste süzgeç varsa ne gösterildiği tek satırla yazılır.
+  const tarihMetni =
+    bas && bit ? (bas === bit ? `${tarih(bas)} günü kaydedilenler` : `${tarih(bas)} – ${tarih(bit)} arasında kaydedilenler`)
+      : bas ? `${tarih(bas)} ve sonrasında kaydedilenler`
+        : bit ? `${tarih(bit)} ve öncesinde kaydedilenler` : "";
+  const suzgecMetni = [
+    gecerliTur ? uyariTuruAdi(gecerliTur) : "",
+    tarihMetni,
+    kelimeler.length ? `“${araMetni.trim()}” aramasına uyanlar` : "",
+  ].filter(Boolean).join(", ");
+
   const kart = (u: Uyari) => {
     const karar = incelemeBekliyor(u);
     const turAdi = uyariTuruAdi(u.tur);
@@ -216,6 +225,14 @@ export default async function UyarilarSayfasi({ searchParams }: PageProps<"/uyar
             ? "Ekibinizden planı olmayan bir günde çalışanlar. Çalışma sizin bilginizle olduysa geriye dönük plan veya fazla mesai talebi girin."
             : "Sistem tarafından oluşturulan uyarılar. Çalışan aleyhine kararlar yalnızca İK tarafından verilir."}
         </p>
+        {suzgecVar && (
+          <p className="text-sm">
+            {suzgecMetni} gösteriliyor ·{" "}
+            <Link href={adres({ tur: "", bas: "", bit: "", ara: "" })} scroll={false} className="font-medium underline-offset-4 hover:underline">
+              Tümünü göster
+            </Link>
+          </p>
+        )}
       </div>
 
       <Sekmeler
@@ -226,33 +243,6 @@ export default async function UyarilarSayfasi({ searchParams }: PageProps<"/uyar
         ]}
       />
 
-      <FiltreCubugu temizleAdres={gorulenler ? "/uyarilar?goster=goruldu" : "/uyarilar"} suzgecVar={suzgecVar}>
-        {gorulenler && <input type="hidden" name="goster" value="goruldu" />}
-        <FiltreAlani etiket="Tür" htmlFor="tur">
-          <Secim id="tur" name="tur" defaultValue={gecerliTur} className="max-w-72">
-            <option value="">Tüm türler</option>
-            <optgroup label="İK incelemesi bekleyenler">
-              {[...KARAR_GEREKLI].map((k) => <option key={k} value={k}>{UYARI_TURU[k]}</option>)}
-            </optgroup>
-            <optgroup label="Bilgilendirme">
-              {Object.entries(UYARI_TURU)
-                .filter(([k]) => !KARAR_GEREKLI.has(k))
-                .map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </optgroup>
-          </Secim>
-        </FiltreAlani>
-        <div className="flex gap-3">
-          <FiltreAlani etiket="Kayıt tarihi, başlangıç" htmlFor="bas">
-            <TarihSecici id="bas" name="bas" defaultValue={bas} className="w-36 sm:w-40" />
-          </FiltreAlani>
-          <FiltreAlani etiket="Bitiş" htmlFor="bit">
-            <TarihSecici id="bit" name="bit" defaultValue={bit} className="w-36 sm:w-40" />
-          </FiltreAlani>
-        </div>
-        <FiltreAlani etiket="Çalışan ara" htmlFor="ara" className="min-w-48 flex-1 sm:max-w-xs">
-          <Input id="ara" name="ara" type="search" defaultValue={araMetni} placeholder="Ad, soyad veya sicil" />
-        </FiltreAlani>
-      </FiltreCubugu>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-muted-foreground" aria-live="polite">
@@ -269,7 +259,7 @@ export default async function UyarilarSayfasi({ searchParams }: PageProps<"/uyar
                   <dt className="w-36 shrink-0 text-sm font-medium">{k.ad}</dt>
                   <dd className="flex flex-wrap gap-1.5">
                     {k.turler.map((t) =>
-                      // Tanınmayan türe göre süzülemez (Tür süzgecinde yok): bağlantı değil, yalnızca sayı
+                      // Tanınmayan türe göre süzülemez: bağlantı değil, yalnızca sayı
                       uyariTuruBilinir(t.tur) ? (
                         <Link
                           key={t.tur}
@@ -299,7 +289,7 @@ export default async function UyarilarSayfasi({ searchParams }: PageProps<"/uyar
         <BosDurum
           aciklama={
             suzgecVar
-              ? "Seçilen filtrelere uygun kayıt bulunmuyor."
+              ? "Bu süzgece uygun kayıt bulunmuyor."
               : gorulenler
                 ? "Kayıt bulunmuyor."
                 : "Kayıt bulunmuyor."
