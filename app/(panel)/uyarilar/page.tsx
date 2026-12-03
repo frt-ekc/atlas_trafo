@@ -27,6 +27,8 @@ type Uyari = {
   olusturma_zamani: string;
   goruldu: boolean;
   gorulme_zamani: string | null;
+  // Sistem kapattıysa nedeni (ör. "Ay kilitlendi"); elle görüldü yapılanda boş
+  kapanis_nedeni: string | null;
   calisan: { id: number; sicil_no: string; ad: string; soyad: string } | null;
   okuyucu: { kod: string } | null;
   goren: { ad_soyad: string } | null;
@@ -64,7 +66,7 @@ export default async function UyarilarSayfasi({ searchParams }: PageProps<"/uyar
       let q = supabase
         .from("uyari")
         .select(
-          "id, tur, mesaj, olusturma_zamani, goruldu, gorulme_zamani, " +
+          "id, tur, mesaj, olusturma_zamani, goruldu, gorulme_zamani, kapanis_nedeni, " +
             "calisan:calisan_id(id, sicil_no, ad, soyad), okuyucu:okuyucu_id(kod), goren:kullanici!goren_id(ad_soyad)",
         )
         .eq("goruldu", gorulenler)
@@ -168,7 +170,10 @@ export default async function UyarilarSayfasi({ searchParams }: PageProps<"/uyar
           u.goruldu ? (
             <span className="flex flex-wrap items-center gap-2">
               <DurumRozeti ton="notr">Görüldü</DurumRozeti>
-              {u.goren?.ad_soyad ?? "—"} · <Zaman deger={u.gorulme_zamani} />
+              {/* Ay kilidinde sistem kapattıysa neden yazılır; gören, ayı kilitleyen İK'dır */}
+              {u.kapanis_nedeni && <DurumRozeti ton="notr">{u.kapanis_nedeni}</DurumRozeti>}
+              {u.kapanis_nedeni ? `Kilitleyen: ${u.goren?.ad_soyad ?? "—"}` : (u.goren?.ad_soyad ?? "—")} ·{" "}
+              <Zaman deger={u.gorulme_zamani} />
             </span>
           ) : undefined
         }
