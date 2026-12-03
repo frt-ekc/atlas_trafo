@@ -194,11 +194,12 @@ export async function GununOzeti({
         </nav>
       </div>
 
-      <OzetIzgarasi>
-        <OzetKarti baslik="Aktif çalışan" deger={aktif} aciklama={`${pasif} pasif · ${aktif + pasif} toplam`} href="/calisanlar" />
-        <OzetKarti baslik="Sorunsuz kayıt" deger={o.gruplar.dogru} aciklama="Düzeltme gerekmedi" ton="iyi" {...listeKarti("dogru")} />
-        <OzetKarti baslik="Otomatik düzeltildi" deger={o.gruplar.kanitla} aciklama="Kapı, yemekhane ya da servis kaydıyla" {...listeKarti("kanitla")} />
+      <OzetIzgarasi ikiSutun>
+        <OzetKarti sabitDuzen baslik="Aktif çalışan" deger={aktif} aciklama={`${pasif} pasif · ${aktif + pasif} toplam`} href="/calisanlar" />
+        <OzetKarti sabitDuzen baslik="Sorunsuz kayıt" deger={o.gruplar.dogru} aciklama="Düzeltme gerekmedi" ton="iyi" {...listeKarti("dogru")} />
+        <OzetKarti sabitDuzen baslik="Otomatik düzeltildi" deger={o.gruplar.kanitla} aciklama="Kapı, yemekhane ya da servis kaydıyla" {...listeKarti("kanitla")} />
         <OzetKarti
+          sabitDuzen
           baslik="Amir teyidi"
           deger={amirTeyidi}
           aciklama={amirTeyidi ? `${o.gruplar.teyitBekliyor} bekliyor · ${o.gruplar.teyitSonuclandi} sonuçlandı` : "Soru açılmadı"}
@@ -206,24 +207,28 @@ export async function GununOzeti({
           {...listeKarti("soruldu")}
         />
         <OzetKarti
+          sabitDuzen
           baslik="Geç kalan"
           deger={o.gecKalanKisi}
           aciklama={o.gecKalanKisi ? `Toplam ${sureMetni(o.gecKalmaDk)}` : "Geç kalan yok"}
           {...listeKarti("gec")}
         />
         <OzetKarti
+          sabitDuzen
           baslik="Fazla mesai"
           deger={sureMetni(o.onayliFmDk + o.bekleyenFmDk)}
           aciklama={o.bekleyenFmDk ? `${sureMetni(o.bekleyenFmDk)} İK onayı bekliyor` : "Onaylı"}
           {...listeKarti("fm")}
         />
         <OzetKarti
+          sabitDuzen
           baslik="Eksik çalışma"
           deger={sureMetni(o.gecKalmaDk + o.erkenCikisDk)}
           aciklama={`Geç giriş ${sureMetni(o.gecKalmaDk)} · erken çıkış ${sureMetni(o.erkenCikisDk)}`}
           {...listeKarti("eksik")}
         />
         <OzetKarti
+          sabitDuzen
           baslik="Yeni uyarı"
           deger={uyarilar.length}
           aciklama="O gece oluşan; başka günlere ait olabilir"
