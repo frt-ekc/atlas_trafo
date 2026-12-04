@@ -15,7 +15,7 @@ const jakarta = Plus_Jakarta_Sans({
 
 
 export const metadata: Metadata = {
-  title: { default: "Atlas Trafo PDKS", template: "%s · Atlas Trafo PDKS" },
+  title: { default: "PDKS", template: "%s · PDKS" },
   description: "PDKS kayıt düzeltme sistemi",
 };
 

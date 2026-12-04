@@ -120,7 +120,7 @@ function DokumBelgesi({ rp, dokum, hazirlayan }: { rp: ReactPdf; dokum: Dokum; h
   );
 
   return (
-    <Document title={`PDKS dökümü ${calisan.sicil} ${dokum.ay}`} author="Atlas Trafo PDKS" language="tr">
+    <Document title={`PDKS dökümü ${calisan.sicil} ${dokum.ay}`} author="PDKS" language="tr">
       <Page size="A4" style={s.sayfa}>
         <View style={s.ust}>
           <View>
@@ -128,7 +128,7 @@ function DokumBelgesi({ rp, dokum, hazirlayan }: { rp: ReactPdf; dokum: Dokum; h
             <Text style={s.ustAlt}>{dokum.ayMetni}</Text>
           </View>
           {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf Image'ında alt yok */}
-          <Image style={s.logo} src={`${window.location.origin}/logo/atlas_isaret_beyaz.png?v=2`} />
+          <Image style={s.logo} src={`${window.location.origin}/logo/pdks-beyaz.png`} />
         </View>
 
         <View style={s.bilgi}>

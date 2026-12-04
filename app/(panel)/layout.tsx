@@ -76,21 +76,19 @@ export default async function PanelDuzeni({ children }: LayoutProps<"/">) {
       style={{ background: "var(--kenar-zemin)" }}
     >
       <div className="flex flex-col gap-1 px-6 pt-6 pb-5">
-        {/* Orijinal Atlas logosu: lacivert zeminde beyaz (beyaz PNG maske olarak kullanılır) */}
         <span
           role="img"
-          aria-label="Atlas Trafo"
-          className="block h-8 w-[127px] bg-sidebar-primary"
+          aria-label="PDKS"
+          className="block h-8 w-[127px] bg-white"
           style={{
-            maskImage: "url(/logo/atlas_isaret_beyaz.png?v=2)",
+            maskImage: "url(/logo/pdks-mavi.png)",
             maskSize: "contain",
             maskRepeat: "no-repeat",
-            WebkitMaskImage: "url(/logo/atlas_isaret_beyaz.png?v=2)",
+            WebkitMaskImage: "url(/logo/pdks-mavi.png)",
             WebkitMaskSize: "contain",
             WebkitMaskRepeat: "no-repeat",
           }}
         />
-        <span className="text-sm text-sidebar-foreground/70">PDKS</span>
       </div>
 
       {/* Ana sayfa tek başına en üstte; diğer sayfalar açılır-kapanır gruplarda. Tek sayfalık grup başlıksız görünür. */}

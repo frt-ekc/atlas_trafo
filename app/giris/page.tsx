@@ -1,30 +1,11 @@
 import Image from "next/image";
 import { ShieldCheckIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import fabrika from "@/public/gorsel/atlas_fabrika.jpg";
+import fabrika from "@/public/gorsel/fabrika-giris.jpg";
 import { supabaseAyarlari } from "@/lib/supabase/ayarlar";
 import { GirisFormu } from "./giris-formu";
 
 export const metadata = { title: "Giriş" };
-
-// Atlas işareti temanın vurgu rengine boyanır (beyaz PNG maske olarak kullanılır)
-function AtlasIsareti({ className }: { className?: string }) {
-  return (
-    <span
-      role="img"
-      aria-label="Atlas Trafo"
-      className={className}
-      style={{
-        maskImage: "url(/logo/atlas_isaret_beyaz.png?v=2)",
-        maskSize: "contain",
-        maskRepeat: "no-repeat",
-        WebkitMaskImage: "url(/logo/atlas_isaret_beyaz.png?v=2)",
-        WebkitMaskSize: "contain",
-        WebkitMaskRepeat: "no-repeat",
-      }}
-    />
-  );
-}
 
 export default function GirisSayfasi() {
   const ayarlarHazir = supabaseAyarlari() !== null;
@@ -70,8 +51,7 @@ export default function GirisSayfasi() {
           aria-hidden
         />
         <div className="flex flex-col items-center gap-4 text-center">
-          {/* Orijinal logo: logonun laciverti */}
-          <AtlasIsareti className="block h-8 w-[127px] bg-[#2c3178]" />
+          <Image src="/logo/pdks-mavi.png" alt="PDKS" width={508} height={140} className="h-8 w-[127px] object-contain" unoptimized />
           <div className="flex flex-col items-center gap-3">
             <h1 className="giris-baslik text-[1.2rem] leading-tight font-bold tracking-tight sm:whitespace-nowrap">Personel Devam Kontrol Sistemi</h1>
             {/* Alt yazı: ince ayraç çizgilerinin arasında, kalkan simgeli sade yazı */}
