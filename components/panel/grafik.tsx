@@ -25,7 +25,8 @@ export function GrafikKarti({ baslik, aciklama, children }: { baslik: string; ac
 // kaydirma: false ise bağlantı sayfayı başa kaydırmaz (aynı sayfada liste açan dilimler için)
 export type Dilim = { etiket: string; deger: number; renk: string; desenli?: boolean; href?: string; kaydirma?: boolean };
 
-export function ParcaliCubuk({ dilimler, birim }: { dilimler: Dilim[]; birim: string }) {
+// Toplam, grafiğin üstündeki açıklamada yazılır (ör. "178 gün kaydı · ...").
+export function ParcaliCubuk({ dilimler }: { dilimler: Dilim[] }) {
   const toplam = dilimler.reduce((t, d) => t + d.deger, 0);
   const gorunen = dilimler.filter((d) => d.deger > 0);
 
@@ -64,9 +65,6 @@ export function ParcaliCubuk({ dilimler, birim }: { dilimler: Dilim[]; birim: st
           );
         })}
       </ul>
-      <p className="text-xs text-muted-foreground">
-        Toplam {toplam} {birim}
-      </p>
     </div>
   );
 }
