@@ -239,11 +239,15 @@ export async function GununOzeti({
 
       {liste && <GunListesi liste={liste} gun={gun} ay={ay} o={o} uyarilar={uyarilar} kapatAdres={gunAdresi} />}
 
-      <GrafikKarti baslik="O günün kayıtları" aciklama={`${tarih(gun)} ${gunAdi(gun)} için oluşturulan gün kayıtları. Her kayıt tek bir grupta sayılır.`}>
+      {/* Tarih yalnızca bölümün üst başlığında yazılır; burada tekrar edilmez */}
+      <GrafikKarti
+        baslik="Kayıtların durumu"
+        aciklama={`${o.toplamKayit.toLocaleString("tr-TR")} gün kaydı · her kayıt tek bir grupta sayılır`}
+      >
         {o.toplamKayit === 0 ? (
           <p className="text-sm text-muted-foreground">Bu gün için gün kaydı bulunmuyor.</p>
         ) : (
-          <ParcaliCubuk birim="gün kaydı" dilimler={dilimler} />
+          <ParcaliCubuk dilimler={dilimler} />
         )}
       </GrafikKarti>
     </section>
